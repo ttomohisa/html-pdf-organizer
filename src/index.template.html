@@ -2505,6 +2505,9 @@ body.is-sorting .page-card.drag-source {
       importStatus: $("#importStatus"),
       selectAllButton: $("#selectAllButton"),
       selectPageRangesButton: $("#selectPageRangesButton"),
+      pageInsertButton: $("#pageInsertButton"),
+      paperSizeButton: $("#paperSizeButton"),
+      paperSizeState: $("#paperSizeState"),
       pageRangesDialog: $("#pageRangesDialog"),
       pageRangesInput: $("#pageRangesInput"),
       pageRangesError: $("#pageRangesError"),
@@ -3611,14 +3614,14 @@ body.is-sorting .page-card.drag-source {
       elements.saveSelectedButton.title = saveSelectedText;
       elements.selectAllButton.disabled = locked || (!hasPages || selectedCount === pageCount);
       elements.selectPageRangesButton.disabled = locked || !hasPages;
-      const insertButton = $("#pageInsertButton");
+      const insertButton = elements.pageInsertButton;
       if (insertButton) insertButton.disabled = locked || !hasPages;
-      const paperButton = $("#paperSizeButton");
+      const paperButton = elements.paperSizeButton;
       if (paperButton) {
         paperButton.disabled = lockSaveOptions;
         const activePaper = state.paperSize && state.paperSize !== "original";
         paperButton.classList.toggle("is-active", !!activePaper);
-        $("#paperSizeState").textContent = activePaper ? t(paperSizeLabel(state.paperSize)) : "";
+        elements.paperSizeState.textContent = activePaper ? t(paperSizeLabel(state.paperSize)) : "";
       }
       elements.clearAllButton.disabled = locked || (!hasPages);
       elements.saveAllButton.disabled = locked || (!hasPages);
