@@ -1039,6 +1039,11 @@
     #pageRangesHint { margin: 0 0 16px; }
     #pageRangesDialog .password-field { gap: 8px; }
     #pageRangesError { color: var(--danger); }
+    .page-quick-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .page-quick-actions .button { flex:1 1 auto; }
+    #paperSizeState { margin-inline-start:auto; font-size:12px; }
+    #selectSourceInput, #paperSizeInput, #blankPaperInput { min-width:0; max-width:100%; }
+    #pageInsertDialog .password-file { margin:0 0 8px; }
     .password-note { margin: 10px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.55; }
     .output-protect-toggle {
       display: flex;
@@ -1759,7 +1764,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="brand-favicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#16624f"/><path d="M18 14h20l8 8v28H18z" fill="#fff" opacity=".96"/><path d="M38 14v8h8" fill="#dbe9e5"/><text x="32" y="39" text-anchor="middle" fill="#16624f" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" letter-spacing="-.4">PDF</text></svg>
         </div>
         <div class="brand-copy">
-          <h1>PDF Organizer <span class="version-badge" title="Version 1.6.0">v1.6.0</span></h1>
+          <h1>PDF Organizer <span class="version-badge" title="Version 1.7.0">v1.7.0</span></h1>
           <p data-i18n="brandSubtitle">PDF・画像ページの並び替え・回転・削除・結合</p>
         </div>
       </div>
@@ -1809,6 +1814,7 @@ body.is-sorting .page-card.drag-source {
         <div class="toolbar-group">
           <button class="button" id="moveStartButton" type="button" data-i18n-title="moveSelectionStart" data-i18n-aria-label="moveSelectionStart" title="選択ページを先頭へ" aria-label="選択ページを先頭へ"><span id="moveStartIcon" aria-hidden="true"></span><span class="button-label optional" data-i18n="moveStart">先頭へ</span></button>
           <button class="button" id="moveEndButton" type="button" data-i18n-title="moveSelectionEnd" data-i18n-aria-label="moveSelectionEnd" title="選択ページを末尾へ" aria-label="選択ページを末尾へ"><span id="moveEndIcon" aria-hidden="true"></span><span class="button-label optional" data-i18n="moveEnd">末尾へ</span></button>
+          <button class="button icon-only" id="pageInsertButton" type="button" aria-haspopup="dialog" aria-controls="pageInsertDialog" data-i18n-title="pageInsert" data-i18n-aria-label="pageInsert"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M4 7v14h12m-2-14v8m-4-4h8"/></svg></button>
           <button class="button icon-only" id="moveTargetButton" type="button" aria-haspopup="dialog" aria-controls="moveTargetDialog" data-i18n-title="moveTarget" data-i18n-aria-label="moveTarget"></button>
           <button class="button" id="rotateLeftButton" type="button" data-i18n-title="rotateLeft" data-i18n-aria-label="rotateLeft"><span id="rotateLeftIcon"></span><span class="button-label optional" data-i18n="rotateLeft">左回転</span></button>
           <button class="button" id="rotateRightButton" type="button" data-i18n-title="rotateRight" data-i18n-aria-label="rotateRight"><span id="rotateRightIcon"></span><span class="button-label optional" data-i18n="rotateRight">右回転</span></button>
@@ -1854,6 +1860,7 @@ body.is-sorting .page-card.drag-source {
         <span id="saveOptionsIcon" aria-hidden="true"></span><span data-i18n="saveOptions">保存設定</span><span class="save-options-indicator" aria-hidden="true"></span>
       </button>
       <div class="save-options-panel" id="saveOptionsPanel" hidden>
+        <button class="button ghost save-option" id="paperSizeButton" type="button" aria-haspopup="dialog" aria-controls="paperSizeDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 17h8M8 10v4m8-4v4"/></svg><span data-i18n="paperSize">用紙サイズ</span><span id="paperSizeState"></span></button>
         <button class="button ghost save-option" id="splitButton" type="button" aria-haspopup="dialog" aria-controls="splitDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.1 8.1 11.9 11.9M8.1 15.9 20 4"/></svg><span data-i18n="splitSave">分割して保存</span></button>
         <button class="button ghost save-option" id="watermarkButton" type="button" aria-haspopup="dialog" aria-controls="watermarkDialog"><span id="watermarkIcon" aria-hidden="true"></span><span data-i18n="watermark">透かし</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
         <button class="button ghost save-option" id="pageNumbersButton" type="button" aria-pressed="false"><span id="pageNumbersIcon" aria-hidden="true"></span><span data-i18n="pageNumbers">ページ番号</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
@@ -1910,7 +1917,7 @@ body.is-sorting .page-card.drag-source {
 
   <dialog class="password-dialog" id="pageRangesDialog" aria-labelledby="pageRangesTitle">
     <form id="pageRangesForm">
-      <div class="dialog-header"><h2 id="pageRangesTitle" data-i18n="selectPageRanges">ページ番号で選択</h2></div>
+      <div class="dialog-header"><h2 id="pageRangesTitle" data-i18n="selectPagesTitle">ページ番号で選択</h2></div>
       <div class="dialog-body">
         <p class="password-file" id="pageRangesHint"></p>
         <div class="password-field">
@@ -1918,11 +1925,57 @@ body.is-sorting .page-card.drag-source {
           <input class="password-input" id="pageRangesInput" type="text" placeholder="2-5, 9, 12" autocomplete="off" spellcheck="false" aria-describedby="pageRangesHint pageRangesError" autofocus>
         </div>
         <p class="password-error" id="pageRangesError" role="alert" hidden></p>
+        <div class="password-field" style="margin-top:12px">
+          <div class="page-quick-actions">
+            <button class="button" id="selectOddButton" type="button" data-i18n="selectOdd">奇数ページ</button>
+            <button class="button" id="selectEvenButton" type="button" data-i18n="selectEven">偶数ページ</button>
+            <button class="button" id="invertSelectionButton" type="button" data-i18n="invertSelection">選択を反転</button>
+          </div>
+          <label for="selectSourceInput" data-i18n="selectSource">元ファイルで選択</label>
+          <select class="password-input" id="selectSourceInput"></select>
+          <button class="button" id="selectSourceButton" type="button" data-i18n="selectSourceApply">このファイルのページを選択</button>
+        </div>
       </div>
       <div class="dialog-actions">
         <button class="button ghost" id="pageRangesCancel" type="button" data-i18n="cancel">キャンセル</button>
         <button class="button primary" type="submit" data-i18n="pageRangesApply">選択</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog class="password-dialog" id="pageInsertDialog" aria-labelledby="pageInsertTitle">
+    <div class="dialog-header"><h2 id="pageInsertTitle" data-i18n="pageInsert">ページを追加</h2></div>
+    <div class="dialog-body">
+      <div class="password-field">
+        <button class="button" id="duplicatePagesButton" type="button" data-i18n="duplicatePages">選択ページを複製</button>
+        <p class="password-file" data-i18n="duplicateHint">選択した各ページの直後に複製します。</p>
+        <label for="blankPaperInput" data-i18n="blankPaper">白紙の用紙サイズ</label>
+        <select class="password-input" id="blankPaperInput"><option value="a4p" data-i18n="paperA4Portrait">A4 縦</option><option value="a4l" data-i18n="paperA4Landscape">A4 横</option><option value="letterp" data-i18n="paperLetterPortrait">Letter 縦</option><option value="letterl" data-i18n="paperLetterLandscape">Letter 横</option></select>
+        <button class="button" id="insertBlankButton" type="button" data-i18n="insertBlank">白紙を挿入</button>
+        <p class="password-file" data-i18n="blankHint">選択した最後のページの直後に挿入します。未選択なら末尾に追加します。</p>
+      </div>
+    </div>
+    <div class="dialog-actions"><button class="button ghost" id="pageInsertClose" type="button" data-i18n="cancel">閉じる</button></div>
+  </dialog>
+  <dialog class="password-dialog" id="paperSizeDialog" aria-labelledby="paperSizeTitle">
+    <form id="paperSizeForm">
+      <div class="dialog-header"><h2 id="paperSizeTitle" data-i18n="paperSize">用紙サイズ</h2></div>
+      <div class="dialog-body">
+        <div class="password-field">
+          <label for="paperSizeInput" data-i18n="paperSize">用紙サイズ</label>
+          <select class="password-input" id="paperSizeInput">
+            <option value="original" data-i18n="paperOriginal">元のサイズを維持</option>
+            <option value="a4auto" data-i18n="paperA4Auto">A4（縦横自動）</option>
+            <option value="a4p" data-i18n="paperA4Portrait">A4 縦</option>
+            <option value="a4l" data-i18n="paperA4Landscape">A4 横</option>
+            <option value="letterauto" data-i18n="paperLetterAuto">Letter（縦横自動）</option>
+            <option value="letterp" data-i18n="paperLetterPortrait">Letter 縦</option>
+            <option value="letterl" data-i18n="paperLetterLandscape">Letter 横</option>
+          </select>
+          <p class="password-file" data-i18n="paperSizeHint">保存時に縦横比を維持して中央に配置します。一覧とプレビューは元のサイズで表示します。サイズを統一すると、リンク・フォーム・注釈などが引き継がれません。</p>
+        </div>
+      </div>
+      <div class="dialog-actions"><button class="button ghost" id="paperSizeCancel" type="button" data-i18n="cancel">キャンセル</button><button class="button primary" type="submit" data-i18n="applyPaper">適用</button></div>
     </form>
   </dialog>
 
@@ -2535,6 +2588,7 @@ body.is-sorting .page-card.drag-source {
       watermark: null,
       compressImages: false,
       pageNumbers: false,
+      paperSize: "original",
       pages: [],
       selected: new Set(),
       lastSelectedId: null,
@@ -2607,6 +2661,29 @@ body.is-sorting .page-card.drag-source {
         selectAll: "すべて選択",
         clearSelection: "選択解除",
         selectPageRanges: "ページ番号で選択",
+        pageInsert: "ページを追加",
+        duplicatePages: "選択ページを複製",
+        duplicateHint: "選択した各ページの直後に複製します。",
+        blankPaper: "白紙の用紙サイズ",
+        insertBlank: "白紙を挿入",
+        blankHint: "選択した最後のページの直後に挿入します。未選択なら末尾に追加します。",
+        blankName: "白紙",
+        selectOdd: "奇数ページ",
+        selectEven: "偶数ページ",
+        invertSelection: "選択を反転",
+        selectSource: "元ファイルで選択",
+        selectSourceApply: "このファイルのページを選択",
+        paperSize: "用紙サイズ",
+        paperOriginal: "元のサイズを維持",
+        paperA4Auto: "A4（縦横自動）",
+        paperA4Portrait: "A4 縦",
+        paperA4Landscape: "A4 横",
+        paperLetterAuto: "Letter（縦横自動）",
+        paperLetterPortrait: "Letter 縦",
+        paperLetterLandscape: "Letter 横",
+        paperSizeHint: "保存時に縦横比を維持して中央に配置します。一覧とプレビューは元のサイズで表示します。サイズを統一すると、リンク・フォーム・注釈などが引き継がれません。",
+        applyPaper: "適用",
+        selectPagesTitle: "ページを選択",
         pageRangesLabel: "ページ番号",
         pageRangesHint: "カード左上の番号（1〜{total}）を使います。複数の番号はカンマで区切り、連続するページはハイフンでつなげます。",
         pageRangesError: "1〜{total} の範囲で入力してください。範囲は小さい番号から指定します。",
@@ -2842,6 +2919,29 @@ body.is-sorting .page-card.drag-source {
         selectAll: "Select all",
         clearSelection: "Clear selection",
         selectPageRanges: "Select by page number",
+        pageInsert: "Add pages",
+        duplicatePages: "Duplicate selected pages",
+        duplicateHint: "Place a copy immediately after each selected page.",
+        blankPaper: "Blank page size",
+        insertBlank: "Insert blank page",
+        blankHint: "Insert after the last selected page, or at the end if none are selected.",
+        blankName: "Blank page",
+        selectOdd: "Odd pages",
+        selectEven: "Even pages",
+        invertSelection: "Invert selection",
+        selectSource: "Select by source file",
+        selectSourceApply: "Select pages from this file",
+        paperSize: "Paper size",
+        paperOriginal: "Keep original sizes",
+        paperA4Auto: "A4 (auto orientation)",
+        paperA4Portrait: "A4 portrait",
+        paperA4Landscape: "A4 landscape",
+        paperLetterAuto: "Letter (auto orientation)",
+        paperLetterPortrait: "Letter portrait",
+        paperLetterLandscape: "Letter landscape",
+        paperSizeHint: "Fit and center pages when saving without stretching them. Cards and previews show original sizes. Links, forms, and annotations are not preserved when standardizing sizes.",
+        applyPaper: "Apply",
+        selectPagesTitle: "Select pages",
         pageRangesLabel: "Page numbers",
         pageRangesHint: "Use the numbers on the cards (1–{total}). Separate entries with commas and use a dash for a range.",
         pageRangesError: "Enter page numbers from 1 to {total}. For a range, enter the lower number first.",
@@ -3068,6 +3168,7 @@ body.is-sorting .page-card.drag-source {
 
     function applyLanguage(language, rerender = true) {
       currentLanguage = language === "en" ? "en" : "ja";
+      for (const doc of state.documents.values()) if (doc.blank) doc.name = t("blankName");
       document.documentElement.lang = currentLanguage;
       document.title = t("documentTitle");
       document.querySelector('meta[name="description"]')?.setAttribute("content", t("metaDescription"));
@@ -3402,6 +3503,7 @@ body.is-sorting .page-card.drag-source {
         state.watermark = null;
         state.compressImages = false;
         state.pageNumbers = false;
+        state.paperSize = "original";
       }
       const validIds = new Set(state.pages.map((page) => page.id));
       for (const id of state.selected) {
@@ -3503,6 +3605,15 @@ body.is-sorting .page-card.drag-source {
       elements.saveSelectedButton.title = saveSelectedText;
       elements.selectAllButton.disabled = locked || (!hasPages || selectedCount === pageCount);
       elements.selectPageRangesButton.disabled = locked || !hasPages;
+      const insertButton = $("#pageInsertButton");
+      if (insertButton) insertButton.disabled = locked || !hasPages;
+      const paperButton = $("#paperSizeButton");
+      if (paperButton) {
+        paperButton.disabled = lockSaveOptions;
+        const activePaper = state.paperSize && state.paperSize !== "original";
+        paperButton.classList.toggle("is-active", !!activePaper);
+        $("#paperSizeState").textContent = activePaper ? t(paperSizeLabel(state.paperSize)) : "";
+      }
       elements.clearAllButton.disabled = locked || (!hasPages);
       elements.saveAllButton.disabled = locked || (!hasPages);
       elements.undoButton.disabled = locked || (state.history.length === 0);
@@ -3665,7 +3776,7 @@ body.is-sorting .page-card.drag-source {
       setIcon("saveOptionsPasswordIcon", active ? "lock" : "lockOpen");
       const label = t(active ? "outputPasswordButtonActive" : "outputPasswordButtonInactive");
       elements.saveOptionsPasswordButton.setAttribute("aria-label", label);
-      const optionsActive = !!(active || state.watermark || state.compressImages || state.pageNumbers);
+      const optionsActive = !!(active || state.watermark || state.compressImages || state.pageNumbers || (state.paperSize && state.paperSize !== "original"));
       elements.saveOptionsButton.classList.toggle("is-active", optionsActive);
       elements.saveOptionsButton.setAttribute("aria-label", t(optionsActive ? "saveOptionsActive" : "saveOptions"));
     }
@@ -4144,6 +4255,19 @@ body.is-sorting .page-card.drag-source {
       elements.pageRangesInput.placeholder = total >= 12 ? "2-5, 9, 12" : total >= 3 ? "1-2, 3" : "1";
       $("#pageRangesHint").textContent = t("pageRangesHint", { total });
       clearPageRangesError();
+      const sourceInput = $("#selectSourceInput");
+      if (sourceInput) {
+        const ids = [...new Set(state.pages.map(page => page.docId))];
+        sourceInput.replaceChildren(...ids.map(id => {
+          const option = document.createElement("option");
+          option.value = id;
+          const doc = state.documents.get(id);
+          option.textContent = (doc?.blank ? t("blankName") : doc?.name || "PDF") + " (" + state.pages.filter(page => page.docId === id).length + ")";
+          return option;
+        }));
+        const selected = state.pages.find(page => state.selected.has(page.id));
+        if (selected) sourceInput.value = selected.docId;
+      }
       elements.pageRangesDialog.showModal();
     }
 
@@ -4163,6 +4287,75 @@ body.is-sorting .page-card.drag-source {
       state.lastSelectedId = pages.at(-1).id;
       refreshSelectionUi();
       elements.pageRangesDialog.close();
+    }
+
+    function selectMatchingPages(predicate) {
+      if (state.isBusy || !state.pages.length) return;
+      cancelPointerDrag();
+      const pages = state.pages.filter(predicate);
+      state.selected = new Set(pages.map(page => page.id));
+      state.lastSelectedId = pages.at(-1)?.id || null;
+      refreshSelectionUi();
+      elements.pageRangesDialog.close();
+    }
+
+    function duplicateSelectedPages() {
+      if (state.isBusy || !state.selected.size) return;
+      performEdit(() => {
+        const selected = new Set();
+        state.pages = state.pages.flatMap(page => {
+          if (!state.selected.has(page.id)) return [page];
+          const copy = { ...page, id: makeId() };
+          selected.add(copy.id);
+          return [page, copy];
+        });
+        state.selected = selected;
+        state.lastSelectedId = [...selected].at(-1) || null;
+      });
+    }
+
+    function paperSizeLabel(value) {
+      return ({ original:"paperOriginal", a4auto:"paperA4Auto", a4p:"paperA4Portrait", a4l:"paperA4Landscape", letterauto:"paperLetterAuto", letterp:"paperLetterPortrait", letterl:"paperLetterLandscape" })[value] || "paperOriginal";
+    }
+
+    function paperDimensions(value, width = 0, height = 0) {
+      const letter = value.startsWith("letter");
+      const short = letter ? 612 : A4_WIDTH;
+      const long = letter ? 792 : A4_HEIGHT;
+      const landscape = value.endsWith("auto") ? width > height : value.endsWith("l");
+      return landscape ? [long, short] : [short, long];
+    }
+
+    async function insertBlankPage(size) {
+      if (state.isBusy || !state.pages.length) return;
+      const before = clonePages();
+      let task;
+      setBusy(true, t("readingPdf"), t("blankName"));
+      try {
+        const pdf = await PDFDocument.create();
+        const [width, height] = paperDimensions(size);
+        const page = pdf.addPage([width, height]);
+        // A white rectangle ensures a valid content stream even when embedded later.
+        page.drawRectangle({ x:0, y:0, width, height, color:PDFLib.rgb(1,1,1) });
+        const bytes = await pdf.save();
+        const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        task = createPdfLoadingTask(buffer);
+        const pdfjsDoc = await task.promise;
+        const docId = makeId();
+        const item = { id:makeId(), docId, pageIndex:0, rotation:0 };
+        state.documents.set(docId, { id:docId, kind:"pdf", blank:true, name:t("blankName"), size:bytes.length, buffer, pdfjsDoc, pageCount:1 });
+        const index = state.pages.reduce((last, page, i) => state.selected.has(page.id) ? i : last, -1);
+        state.pages.splice(index < 0 ? state.pages.length : index + 1, 0, item);
+        state.selected = new Set([item.id]);
+        state.lastSelectedId = item.id;
+        pushHistory(before);
+        renderGrid();
+      } catch (error) {
+        try { await task?.destroy(); } catch {}
+        showToast(error?.message || t("loadFailed"), "error", 0);
+      } finally {
+        setBusy(false);
+      }
     }
 
     function selectAll() {
@@ -5671,7 +5864,30 @@ body.is-sorting .page-card.drag-source {
       return candidate.length < originalBytes.length ? candidate : originalBytes;
     }
 
-    async function buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, sourceCache }) {
+    async function normalizeOutputPaper(output, size) {
+      if (!size || size === "original") return;
+      const originals = output.getPages().slice();
+      for (const page of originals) {
+        const view = getPdfPageView(page);
+        const [width, height] = paperDimensions(size, view.width, view.height);
+        const normalized = output.addPage([width, height]);
+        if (!page.node.Contents()) continue;
+        const corners = [view.toPdfPoint(0, 0), view.toPdfPoint(view.width, view.height)];
+        const bounds = { left:Math.min(corners[0].x,corners[1].x), bottom:Math.min(corners[0].y,corners[1].y), right:Math.max(corners[0].x,corners[1].x), top:Math.max(corners[0].y,corners[1].y) };
+        const embedded = await output.embedPage(page, bounds);
+        const scale = Math.min(width / view.width, height / view.height);
+        const w = view.width * scale, h = view.height * scale;
+        const left = (width - w) / 2, bottom = (height - h) / 2;
+        normalized.drawPage(embedded, {
+          x:left + ([180,270].includes(view.rotation) ? w : 0),
+          y:bottom + ([90,180].includes(view.rotation) ? h : 0),
+          xScale:scale, yScale:scale, rotate:degrees(-view.rotation)
+        });
+      }
+      for (let i = 0; i < originals.length; i++) output.removePage(0);
+    }
+
+    async function buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, sourceCache, paperSize }) {
         const protectOutput = !!exportPassword;
         const output = await PDFDocument.create();
         const copiedByPageId = new Map();
@@ -5734,6 +5950,7 @@ body.is-sorting .page-card.drag-source {
           elements.busyDetail.textContent = t("pageProgress", { current: processed, total: targetPages.length });
         }
 
+        await normalizeOutputPaper(output, paperSize);
         if (watermark) {
           const canvas = createWatermarkCanvas(watermark);
           const image = await output.embedPng(canvas.toDataURL("image/png"));
@@ -5800,7 +6017,7 @@ body.is-sorting .page-card.drag-source {
       const protectOutput = !!exportPassword;
       setBusy(true, t("generatingPdf"), t("pageCount", { count: targetPages.length }));
       try {
-        const { bytes, compressionMessage } = await buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword });
+        const { bytes, compressionMessage } = await buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, paperSize: state.paperSize });
         const blob = new Blob([bytes], { type: "application/pdf" });
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
@@ -5914,7 +6131,7 @@ body.is-sorting .page-card.drag-source {
       if (ranges.length < 2) return;
       const names = uniqueSplitNames([...$("#splitParts").querySelectorAll("input")].map(input => input.value));
       const pages = [...state.pages];
-      const settings = { watermark: state.watermark, compressImages: state.compressImages, pageNumbers: state.pageNumbers, exportPassword: outputProtection.enabled ? outputProtection.password : "" };
+      const settings = { watermark: state.watermark, compressImages: state.compressImages, pageNumbers: state.pageNumbers, paperSize: state.paperSize, exportPassword: outputProtection.enabled ? outputProtection.password : "" };
       const zipName = sanitizeFilename(elements.filenameInput.value, "-split", ".zip");
       $("#splitDialog").close();
       setBusy(true, t("generatingPdf"));
@@ -6507,6 +6724,46 @@ body.is-sorting .page-card.drag-source {
       openOutputPasswordDialog();
     });
     elements.selectPageRangesButton.addEventListener("click", openPageRangesDialog);
+    $("#selectOddButton").addEventListener("click", () => selectMatchingPages((_, i) => i % 2 === 0));
+    $("#selectEvenButton").addEventListener("click", () => selectMatchingPages((_, i) => i % 2 === 1));
+    $("#invertSelectionButton").addEventListener("click", () => selectMatchingPages(page => !state.selected.has(page.id)));
+    $("#selectSourceButton").addEventListener("click", () => selectMatchingPages(page => page.docId === $("#selectSourceInput").value));
+    $("#pageInsertButton").addEventListener("click", () => {
+      if (state.isBusy || !state.pages.length) return;
+      $("#duplicatePagesButton").disabled = !state.selected.size;
+      $("#pageInsertDialog").showModal();
+    });
+    $("#duplicatePagesButton").addEventListener("click", () => {
+      $("#pageInsertDialog").close();
+      duplicateSelectedPages();
+    });
+    $("#insertBlankButton").addEventListener("click", () => {
+      const size = $("#blankPaperInput").value;
+      $("#pageInsertDialog").close();
+      insertBlankPage(size);
+    });
+    $("#pageInsertClose").addEventListener("click", () => $("#pageInsertDialog").close());
+    $("#paperSizeButton").addEventListener("click", () => {
+      if (state.isBusy || !state.pages.length) return;
+      closeSaveOptions(true);
+      $("#paperSizeInput").value = state.paperSize || "original";
+      $("#paperSizeDialog").showModal();
+    });
+    $("#paperSizeForm").addEventListener("submit", event => {
+      event.preventDefault();
+      if (state.isBusy) return;
+      state.paperSize = $("#paperSizeInput").value;
+      $("#paperSizeDialog").close();
+      updateUiState();
+    });
+    $("#paperSizeCancel").addEventListener("click", () => $("#paperSizeDialog").close());
+    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog")]) {
+      dialog.addEventListener("click", event => {
+        if (event.target !== dialog) return;
+        const {left,right,top,bottom} = dialog.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+      });
+    }
     $("#pageRangesForm").addEventListener("submit", applyPageRanges);
     elements.pageRangesInput.addEventListener("input", clearPageRangesError);
     $("#pageRangesCancel").addEventListener("click", () => elements.pageRangesDialog.close());
@@ -7031,6 +7288,7 @@ body.is-sorting .page-card.drag-source {
         mobileToolsList.replaceChildren(
           createMobileTool(elements.addButton, icons.addFile, t("addPdf")),
           createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
+          createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert")),
           createMobileTool(elements.clearSelectionButton, icons.clearSelection, t("clearSelection")),
           createMobileTool(elements.moveStartButton, icons.moveStart, t("moveSelectionStart")),
           createMobileTool(elements.moveEndButton, icons.moveEnd, t("moveSelectionEnd")),
