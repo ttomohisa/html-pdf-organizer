@@ -51,7 +51,7 @@ function harness(filename) {
     cleanupDragVisuals: () => cleanup.push(['visuals']), createPointerDragPreview: () => ({ style: {} }), requestPointerDragFrame: noop,
     loadPdfForEditing: async buffer => ({ buffer, pdfjsDoc: { numPages: (await PDFLib.PDFDocument.load(new Uint8Array(buffer))).getPageCount() } })
   });
-  const names = ['setBusy', 'pushHistory', 'performEdit', 'reconcileSelection', 'undo', 'redo', 'selectPage', 'ensureTargetSelected', 'rotateSelected', 'deleteSelected', 'selectAll', 'clearSelection', 'addFiles', 'beginPointerDrag', 'finishPointerDrag', 'exportPdf', 'sanitizeFilename', 'updateUiState'];
+  const names = ['setBusy', 'pushHistory', 'performEdit', 'reconcileSelection', 'restoreEdit', 'undo', 'redo', 'selectPage', 'ensureTargetSelected', 'rotateSelected', 'deleteSelected', 'selectAll', 'clearSelection', 'addFiles', 'beginPointerDrag', 'finishPointerDrag', 'exportPdf', 'sanitizeFilename', 'updateUiState'];
   const optional = ['cancelPointerDrag', 'getSelectionEdgeOrder', 'canMoveSelectionToEdge', 'moveSelectionToEdge', 'askToDeleteAll', 'commitDeleteSelected', 'getWatermarkPlacement', 'drawPdfWatermark'];
   optional.push('getPdfJpegSize', 'inspectPdfJpeg', 'reencodePdfJpeg', 'compressPdfImages', 'formatBytes', 'closeSaveOptions');
   optional.push('getPdfPageView', 'getPageNumberLayout', 'drawPdfPageNumber', 'buildPdfBytes', 'normalizeOutputPaper', 'paperDimensions', 'paperSizeLabel', 'duplicateSelectedPages');

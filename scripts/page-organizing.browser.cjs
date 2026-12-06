@@ -64,13 +64,15 @@ async function run(browser) {
     const blank = await save(page,'#saveAllButton');
     assert.deepEqual(blank[4],[792,612,0]);
     await page.locator('#undoButton').click();
-    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 5);
+    await count(page,5,2);
     await page.locator('#redoButton').click();
-    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 6);
+    await count(page,6,1);
+    assert.equal(await page.locator('.page-card').nth(4).evaluate(card => card.classList.contains('selected')), true, 'Redo selects the restored blank page');
     await page.locator('#saveOptionsButton').click();
     await page.locator('#paperSizeButton').click();
     await page.locator('#paperSizeInput').selectOption('a4p');
     await page.locator('#paperSizeForm button[type=submit]').click();
+    assert.equal(await page.locator('#exportPaperSummary').innerText(), '保存時の用紙：A4 縦');
     const standardized = await save(page,'#saveAllButton');
     assert.equal(standardized.length,6);
     for (const [w,h,r] of standardized) {
@@ -91,6 +93,15 @@ async function run(browser) {
     await page.locator('.mobile-tools-action').filter({hasText:'ページ番号で選択'}).click();
     await page.locator('#selectEvenButton').click();
     await count(page,6,3);
+    await page.setViewportSize({width:320,height:620});
+    assert.ok(await page.locator('#exportPaperSummary').isVisible());
+    assert.ok(await page.locator('#exportBar').evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      return [...el.querySelectorAll('button')].filter(button=>button.getClientRects().length).every(button=>{
+        const b=button.getBoundingClientRect();
+        return b.left>=bounds.left && b.right<=bounds.right;
+      });
+    }), 'Paper summary does not push save buttons outside the 320px bar');
     console.log('Page organizing browser regression passed.');
   } finally { await context.close(); }
 }

@@ -80,7 +80,7 @@ async function exercise(browser, buffer, width, height, mobile) {
     }
     if (!mobile) {
       const originalViewport = page.viewportSize();
-      for (const width of [1451, 1600]) {
+      for (const width of [761, 820, 1000, 1100, 1101, 1220, 1221, 1280, 1381, 1451, 1600]) {
         await page.setViewportSize({ width, height: 680 });
         assert.ok(await editingBar.evaluate(bar => bar.scrollWidth <= bar.clientWidth + 1),
           'Editing actions fit at ' + width + 'px');
@@ -100,6 +100,17 @@ async function exercise(browser, buffer, width, height, mobile) {
         'All actions fit at the desktop width');
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#addButton').click()]);
       assert.ok(chooser.isMultiple());
+      await page.setViewportSize({width:820,height:680});
+      const compactMore = page.locator('#compactMoreButton');
+      assert.ok(await compactMore.isVisible(), 'Narrow desktop has More actions');
+      await compactMore.click();
+      const compactMenu = page.locator('#extraEditActions[open]');
+      assert.ok(await compactMenu.getByRole('button', {name:/Remove every page|全ページを一覧から削除/}).isVisible());
+      await compactMenu.getByRole('button', {name:/Select by page number|ページ番号で選択/}).click();
+      await page.locator('#pageRangesDialog[open]').waitFor();
+      await page.keyboard.press('Escape');
+      await page.setViewportSize(originalViewport);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
     }
     await page.locator('.page-card [data-action="preview"]').first().click({ force: true });
     await page.locator('#previewDialog[open] .preview-content-frame').waitFor({ timeout: 30000 });

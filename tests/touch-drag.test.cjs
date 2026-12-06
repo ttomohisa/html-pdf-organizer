@@ -36,6 +36,7 @@ function harness(filename) {
     Date: { now: () => time }, Math, Set, Array,
     clearTimeout: id => timers.delete(id),
     clonePages: () => state.pages.map(p => ({ ...p })),
+    captureEdit: pages => ({ pages, selected: [...state.selected], lastSelectedId: state.lastSelectedId }),
     refreshSelectionUi() {}, renderGrid() { trace.push(['render']); },
     pushHistory: snapshot => history.push(snapshot),
     createPointerDragPreview() { previewCount++; return { style: {},remove(){previewCount=Math.max(0,previewCount-1)} }; },

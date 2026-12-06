@@ -807,6 +807,20 @@
       backdrop-filter: blur(18px);
     }
     .export-bar[hidden] { display: none; }
+    .export-bar:has(.export-paper-summary:not([hidden])) { flex-wrap: wrap; row-gap: 4px; }
+    .export-paper-summary {
+      flex: 0 0 100%;
+      padding: 2px 8px 0;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .export-paper-summary[hidden] { display: none; }
+    @media (max-width: 760px) {
+      body:has(.export-paper-summary:not([hidden])) .toast-region {
+        bottom: calc(104px + env(safe-area-inset-bottom));
+      }
+    }
     .filename-wrap { position: relative; flex: 1; min-width: 120px; }
     .filename-input {
       width: 100%;
@@ -1285,10 +1299,19 @@
 
     /* Keep these actions compact even when the workspace reaches its desktop width cap. */
     .toolbar :is(#moveStartButton, #moveEndButton, #rotateLeftButton, #rotateRightButton) .button-label { display: none; }
-    @media (761px <= width <= 1220px) {
+    @media (761px <= width <= 1380px) {
       .toolbar .button-label.optional { display: none; }
       .toolbar-spacer { flex-basis: 0; }
       .zoom-control input { width: 70px; }
+    }
+    #compactMoreButton { display: none; }
+    @media (761px <= width <= 1100px) {
+      .toolbar, .toolbar-group { gap: 4px; }
+      .toolbar :is(#selectPageRangesButton, #clearSelectionButton, #moveStartButton, #moveEndButton, #moveTargetButton, #clearAllButton) { display: none; }
+      .toolbar #compactMoreButton { display: inline-flex; }
+      .toolbar #addButton .button-label { display: none; }
+      .toolbar .zoom-control input { width: clamp(56px, 8vw, 96px); }
+      .toolbar .toolbar-spacer { flex-basis: 0; }
     }
     @media (max-width: 760px) {
       .privacy-promise { display: none !important; }
@@ -1668,6 +1691,9 @@ body.is-sorting .page-card.drag-source {
   .toast-message { font-size: 12px; }
   body:has(#saveOptionsPanel:not([hidden])) .toast-region { visibility: hidden; }
 
+}
+
+@media (max-width: 1100px) {
   .mobile-tools-dialog {
     width: 100%;
     max-width: none;
@@ -1741,6 +1767,15 @@ body.is-sorting .page-card.drag-source {
   .mobile-tools-action:disabled { opacity: .38; cursor: not-allowed; }
   .mobile-tools-action svg { width: 19px; height: 19px; flex: 0 0 auto; }
   .mobile-tools-action.danger { color: var(--danger); }
+}
+
+@media (761px <= width <= 1100px) {
+  .mobile-tools-dialog {
+    width: min(420px, calc(100% - 32px));
+    margin: auto;
+    border-width: 1px;
+    border-radius: 16px;
+  }
 }
 
 @media (max-width: 360px) {
@@ -1845,7 +1880,8 @@ body.is-sorting .page-card.drag-source {
           <button class="button icon-only" id="undoButton" type="button" data-i18n-title="undoTitle" data-i18n-aria-label="undo" title="元に戻す (Ctrl/⌘ + Z)" aria-label="元に戻す"></button>
           <button class="button icon-only" id="redoButton" type="button" data-i18n-title="redoTitle" data-i18n-aria-label="redo" title="やり直す (Ctrl/⌘ + Shift + Z)" aria-label="やり直す"></button>
         </div>
-        <button class="button" id="addButton" type="button"><span id="addIcon" aria-hidden="true"></span><span data-i18n="addPdf">ファイルを追加</span></button>
+        <button class="button" id="addButton" type="button" data-i18n-aria-label="addPdf" data-i18n-title="addPdf"><span id="addIcon" aria-hidden="true"></span><span class="button-label" data-i18n="addPdf">ファイルを追加</span></button>
+        <button class="button icon-only" id="compactMoreButton" type="button" aria-haspopup="dialog" aria-controls="extraEditActions"></button>
         <div class="toolbar-spacer"></div>
         <label class="zoom-control" data-i18n-title="thumbnailSize" title="サムネイルの大きさ">
           <span id="zoomSmallIcon" aria-hidden="true"></span>
@@ -1873,6 +1909,7 @@ body.is-sorting .page-card.drag-source {
   <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.7.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
+    <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
     <div class="filename-wrap" id="filenameWrap">
       <label class="save-filename-label" id="saveFilenameLabel" for="filenameInput" data-i18n="filenameLabel">保存ファイル名</label>
       <input class="filename-input" id="filenameInput" type="text" aria-labelledby="saveFilenameLabel" value="organized.pdf" maxlength="180" autocomplete="off" spellcheck="false">
@@ -2562,6 +2599,7 @@ SOFTWARE.</pre>
       pagesGrid: $("#pagesGrid"),
       emptyState: $("#emptyState"),
       exportBar: $("#exportBar"),
+      exportPaperSummary: $("#exportPaperSummary"),
       fileInput: $("#fileInput"),
       initialAddButton: $("#initialAddButton"),
       addButton: $("#addButton"),
@@ -2746,6 +2784,7 @@ SOFTWARE.</pre>
         paperSize: "用紙サイズ",
         paperOriginal: "元のサイズを維持",
         paperA4Auto: "A4（縦横自動）",
+        exportPaperSummary: "保存時の用紙：{size}",
         paperA4Portrait: "A4 縦",
         paperA4Landscape: "A4 横",
         paperLetterAuto: "Letter（縦横自動）",
@@ -3010,6 +3049,7 @@ SOFTWARE.</pre>
         paperSize: "Paper size",
         paperOriginal: "Keep original sizes",
         paperA4Auto: "A4 (auto orientation)",
+        exportPaperSummary: "Output paper: {size}",
         paperA4Portrait: "A4 portrait",
         paperA4Landscape: "A4 landscape",
         paperLetterAuto: "Letter (auto orientation)",
@@ -3282,11 +3322,14 @@ SOFTWARE.</pre>
     };
     const isSupportedFile = (file) => isPdfFile(file) || isImageFile(file) || isPptxFile(file);
     const clonePages = () => state.pages.map((page) => ({ ...page }));
+    const captureEdit = (pages = clonePages()) => ({
+      pages, selected: [...state.selected], lastSelectedId: state.lastSelectedId
+    });
     // Keep file data for pages still visible or reachable through Undo/Redo.
     function releaseUnusedDocuments() {
       const referenced = new Set(state.pages.map((page) => page.docId));
       for (const snapshot of [...state.history, ...state.future]) {
-        for (const page of snapshot) referenced.add(page.docId);
+        for (const page of snapshot.pages) referenced.add(page.docId);
       }
       for (const [id, source] of state.documents) {
         if (referenced.has(id)) continue;
@@ -3573,7 +3616,7 @@ SOFTWARE.</pre>
     function performEdit(mutator) {
       if (state.isBusy) return;
       cancelPointerDrag();
-      const before = clonePages();
+      const before = captureEdit();
       mutator();
       pushHistory(before);
       reconcileSelection();
@@ -3594,12 +3637,18 @@ SOFTWARE.</pre>
       if (state.lastSelectedId && !validIds.has(state.lastSelectedId)) state.lastSelectedId = null;
     }
 
+    function restoreEdit(snapshot) {
+      state.pages = snapshot.pages;
+      state.selected = new Set(snapshot.selected);
+      state.lastSelectedId = snapshot.lastSelectedId;
+    }
+
     function undo() {
       if (!state.history.length || state.isBusy) return;
       cancelPointerDrag();
       state.pageRevision += 1;
-      state.future.push(clonePages());
-      state.pages = state.history.pop();
+      state.future.push(captureEdit());
+      restoreEdit(state.history.pop());
       reconcileSelection();
       renderGrid();
       showToast(t("undoDone"), "info", 1800);
@@ -3609,8 +3658,8 @@ SOFTWARE.</pre>
       if (!state.future.length || state.isBusy) return;
       cancelPointerDrag();
       state.pageRevision += 1;
-      state.history.push(clonePages());
-      state.pages = state.future.pop();
+      state.history.push(captureEdit());
+      restoreEdit(state.future.pop());
       reconcileSelection();
       renderGrid();
       showToast(t("redoDone"), "info", 1800);
@@ -3694,7 +3743,14 @@ SOFTWARE.</pre>
         paperButton.disabled = lockSaveOptions;
         const activePaper = state.paperSize && state.paperSize !== "original";
         paperButton.classList.toggle("is-active", !!activePaper);
-        elements.paperSizeState.textContent = activePaper ? t(paperSizeLabel(state.paperSize)) : "";
+        const paperLabel = activePaper ? t(paperSizeLabel(state.paperSize)) : "";
+        elements.paperSizeState.textContent = paperLabel;
+        if (elements.exportPaperSummary) {
+          const summary = elements.exportPaperSummary;
+          const content = paperLabel ? t("exportPaperSummary", { size: paperLabel }) : "";
+          if (summary.textContent !== content) summary.textContent = content;
+          summary.hidden = !paperLabel;
+        }
       }
       elements.clearAllButton.disabled = locked || (!hasPages);
       elements.saveAllButton.disabled = locked || (!hasPages);
@@ -4410,7 +4466,7 @@ SOFTWARE.</pre>
 
     async function insertBlankPage(size) {
       if (state.isBusy || !state.pages.length) return;
-      const before = clonePages();
+      const before = captureEdit();
       let task;
       setBusy(true, t("readingPdf"), t("blankName"));
       try {
@@ -5200,7 +5256,7 @@ SOFTWARE.</pre>
       }
 
       const firstImport = state.pages.length === 0;
-      const before = clonePages();
+      const before = captureEdit();
       let addedPages = 0;
       let addedFiles = 0;
       const errors = [];
@@ -6478,6 +6534,7 @@ SOFTWARE.</pre>
 
       pointerDrag.active = true;
       pointerDrag.snapshot = snapshot;
+      pointerDrag.editSnapshot = captureEdit(snapshot);
       pointerDrag.revision = state.pageRevision;
       pointerDrag.movingIds = movingIds;
       pointerDrag.dropIndex = initialDropIndex;
@@ -6525,7 +6582,7 @@ SOFTWARE.</pre>
       const changed = nextPages.some((page, index) => page.id !== drag.snapshot[index]?.id);
       if (changed) {
         state.pages = nextPages;
-        pushHistory(drag.snapshot);
+        pushHistory(drag.editSnapshot);
       } else {
         state.pages = drag.snapshot;
       }
@@ -6705,7 +6762,7 @@ SOFTWARE.</pre>
       const item = state.pages.find((page) => page.id === select.dataset.imageLayout);
       if (!item || !IMAGE_LAYOUTS.has(select.value) || item.imageLayout === select.value) return;
       cancelPointerDrag();
-      const before = clonePages();
+      const before = captureEdit();
       item.imageLayout = select.value;
       pushHistory(before);
       renderGrid();
@@ -7361,9 +7418,11 @@ SOFTWARE.</pre>
 
       const mobileToolsDialog = document.createElement("dialog");
       mobileToolsDialog.className = "mobile-tools-dialog";
+      mobileToolsDialog.id = "extraEditActions";
+      mobileToolsDialog.setAttribute("aria-labelledby", "extraEditActionsTitle");
       mobileToolsDialog.innerHTML = `
         <div class="mobile-tools-head">
-          <strong class="mobile-tools-title"></strong>
+          <strong class="mobile-tools-title" id="extraEditActionsTitle"></strong>
           <button class="mobile-tools-close" type="button" aria-label="${mobileText("閉じる", "Close")}">${icons.close}</button>
         </div>
         <div class="mobile-tools-list"></div>
@@ -7387,13 +7446,13 @@ SOFTWARE.</pre>
         return button;
       }
 
-      function renderMobileTools() {
+      function renderMobileTools(compact) {
         mobileToolsTitle.textContent = mobileText("その他の操作", "More actions");
         mobileToolsClose.setAttribute("aria-label", mobileText("閉じる", "Close"));
         mobileToolsList.replaceChildren(
-          createMobileTool(elements.addButton, icons.addFile, t("addPdf")),
+          ...(!compact ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : []),
           createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
-          createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert")),
+          ...(!compact ? [createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert"))] : []),
           createMobileTool(elements.clearSelectionButton, icons.clearSelection, t("clearSelection")),
           createMobileTool(elements.moveStartButton, icons.moveStart, t("moveSelectionStart")),
           createMobileTool(elements.moveEndButton, icons.moveEnd, t("moveSelectionEnd")),
@@ -7402,10 +7461,22 @@ SOFTWARE.</pre>
         );
       }
 
-      mobileMoreButton.addEventListener("click", () => {
-        renderMobileTools();
-        if (!mobileToolsDialog.open) mobileToolsDialog.showModal();
-      });
+      const compactMoreButton = $("#compactMoreButton");
+      compactMoreButton.innerHTML = mobileIcon.more;
+      mobileMoreButton.setAttribute("aria-haspopup", "dialog");
+      mobileMoreButton.setAttribute("aria-controls", mobileToolsDialog.id);
+      function openExtraActions(compact) {
+        if (state.isBusy || mobileToolsDialog.open) return;
+        renderMobileTools(compact);
+        mobileToolsDialog.showModal();
+      }
+      mobileMoreButton.addEventListener("click", () => openExtraActions(false));
+      compactMoreButton.addEventListener("click", () => openExtraActions(true));
+      for (const breakpoint of ["(max-width: 760px)", "(max-width: 1100px)"]) {
+        window.matchMedia(breakpoint).addEventListener("change", () => {
+          if (mobileToolsDialog.open) mobileToolsDialog.close();
+        });
+      }
       mobileToolsClose.addEventListener("click", () => mobileToolsDialog.close());
       mobileToolsDialog.addEventListener("click", (event) => {
         const rect = mobileToolsDialog.getBoundingClientRect();
@@ -7429,12 +7500,15 @@ SOFTWARE.</pre>
         mobileMoreButton.querySelector("span").textContent = mobileText("その他", "More");
         mobileMoreButton.setAttribute("aria-label", mobileText("その他の操作", "More actions"));
         mobileMoreButton.title = mobileText("その他の操作", "More actions");
+        compactMoreButton.setAttribute("aria-label", mobileMoreButton.title);
+        compactMoreButton.title = mobileMoreButton.title;
       }
 
       function syncMobileDock() {
         dockStatus.innerHTML = elements.selectionStatus.innerHTML;
         mobileClearSelectionButton.hidden = state.selected.size === 0;
         mobileDock.hidden = elements.workspace.hidden || state.pages.length === 0;
+        compactMoreButton.disabled = state.isBusy || state.pages.length === 0;
         [mobileUndoButton, mobileRedoButton, ...dockProxyButtons].forEach((button) => {
           button.disabled = Boolean(button._sourceButton?.disabled);
         });
