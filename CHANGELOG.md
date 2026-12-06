@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 - Unreleased
+
+- Duplicate selected pages immediately after their originals, and insert blank A4 or Letter pages after the selection or at the end.
+- Select odd/even pages, invert selection, or select by source file.
+- Optionally fit pages to A4 or Letter at export, with automatic or fixed orientation. Original sizes remain the default; links, forms, and annotations are not preserved when standardizing sizes.
+
 ## 1.6.0 - 2026-11-25
 
 - Move selected pages before or after a specified page number, with a destination preview and undo support.
