@@ -1,0 +1,100 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+const app = pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href;
+
+async function count(page, total, selected) {
+  await page.waitForFunction(({total,selected}) =>
+    document.querySelectorAll('.page-card').length === total &&
+    document.querySelectorAll('.page-card.selected').length === selected &&
+    document.querySelector('#busyOverlay').hidden, {total,selected});
+}
+async function select(page, selector) {
+  await page.locator('#selectPageRangesButton').click();
+  await page.locator(selector).click();
+}
+async function save(page, selector) {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator(selector).click()]);
+  const bytes = await fs.readFile(await download.path());
+  await page.locator('#busyOverlay').waitFor({state:'hidden'});
+  return page.evaluate(async data => {
+    const pdf = await PDFLib.PDFDocument.load(data);
+    return pdf.getPages().map(p => [p.getWidth(), p.getHeight(), p.getRotation().angle]);
+  }, bytes.toString('base64'));
+}
+async function run(browser) {
+  const context = await browser.newContext({locale:'ja-JP', viewport:{width:1440,height:900},offline:true});
+  try {
+    const page = await context.newPage();
+    await page.goto(app);
+    await page.locator('#initialDropIcon svg').waitFor();
+    const fixtures = await page.evaluate(async () => {
+      const a = await PDFLib.PDFDocument.create();
+      a.addPage([400,600]).drawText('First');
+      a.addPage([700,400]).drawText('Second');
+      const b = await PDFLib.PDFDocument.create();
+      b.addPage([300,500]).drawText('Third');
+      return [await a.saveAsBase64(),await b.saveAsBase64()];
+    });
+    await page.locator('#fileInput').setInputFiles(fixtures.map((data,i) => ({name:'source-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')})));
+    await count(page,3,0);
+    await select(page,'#selectOddButton');
+    await count(page,3,2);
+    await select(page,'#invertSelectionButton');
+    await count(page,3,1);
+    await select(page,'#selectEvenButton');
+    await count(page,3,1);
+    await page.locator('#selectPageRangesButton').click();
+    await page.locator('#selectSourceInput').selectOption({index:0});
+    await page.locator('#selectSourceButton').click();
+    await count(page,3,2);
+    await page.locator('#pageInsertButton').click();
+    await page.locator('#duplicatePagesButton').click();
+    await count(page,5,2);
+    await page.locator('#rotateRightButton').click();
+    const rotated = await save(page,'#saveAllButton');
+    assert.deepEqual(rotated,[[400,600,0],[400,600,90],[700,400,0],[700,400,90],[300,500,0]]);
+    await page.locator('#pageInsertButton').click();
+    await page.locator('#blankPaperInput').selectOption('letterl');
+    await page.locator('#insertBlankButton').click();
+    await count(page,6,1);
+    const blank = await save(page,'#saveAllButton');
+    assert.deepEqual(blank[4],[792,612,0]);
+    await page.locator('#undoButton').click();
+    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 5);
+    await page.locator('#redoButton').click();
+    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 6);
+    await page.locator('#saveOptionsButton').click();
+    await page.locator('#paperSizeButton').click();
+    await page.locator('#paperSizeInput').selectOption('a4p');
+    await page.locator('#paperSizeForm button[type=submit]').click();
+    const standardized = await save(page,'#saveAllButton');
+    assert.equal(standardized.length,6);
+    for (const [w,h,r] of standardized) {
+      assert.ok(Math.abs(w-595.28)<.01 && Math.abs(h-841.89)<.01 && r===0);
+    }
+    await page.locator('#selectPageRangesButton').click();
+    await page.locator('#selectOddButton').click();
+    const selected = await save(page,'#saveSelectedButton');
+    assert.equal(selected.length,3);
+    assert.deepEqual(selected,standardized.slice(0,3));
+    await page.setViewportSize({width:390,height:844});
+    const more = page.locator('.mobile-dock-button').filter({hasText:'その他'});
+    await more.click();
+    await page.locator('.mobile-tools-action').filter({hasText:'ページを追加'}).click();
+    await page.locator('#pageInsertDialog').waitFor({state:'visible'});
+    await page.locator('#pageInsertClose').click();
+    await more.click();
+    await page.locator('.mobile-tools-action').filter({hasText:'ページ番号で選択'}).click();
+    await page.locator('#selectEvenButton').click();
+    await count(page,6,3);
+    console.log('Page organizing browser regression passed.');
+  } finally { await context.close(); }
+}
+(async () => {
+  const browser = await chromium.launch({headless:true});
+  try { await run(browser); } finally { await browser.close(); }
+})().catch(error => {console.error(error);process.exitCode=1;});
