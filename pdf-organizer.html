@@ -1261,10 +1261,8 @@
       overflow: visible;
     }
 
-    .toolbar :is(#moveStartButton, #moveEndButton) .button-label { display: none; }
-    @media (761px <= width <= 1450px) {
-      .toolbar :is(#rotateLeftButton, #rotateRightButton) .button-label { display: none; }
-    }
+    /* Keep these actions compact even when the workspace reaches its desktop width cap. */
+    .toolbar :is(#moveStartButton, #moveEndButton, #rotateLeftButton, #rotateRightButton) .button-label { display: none; }
     @media (761px <= width <= 1220px) {
       .toolbar .button-label.optional { display: none; }
       .toolbar-spacer { flex-basis: 0; }
