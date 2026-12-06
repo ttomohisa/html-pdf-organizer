@@ -10,8 +10,11 @@ const targets = process.env.PDF_ORGANIZER_HTML ? [process.env.PDF_ORGANIZER_HTML
 
 for (const filename of targets) {
   const source = fs.readFileSync(path.resolve(root, filename), 'utf8');
-  test(`${filename}: header shows the canonical patch version`, () => {
-    assert.ok(source.includes(`class="version-badge" title="Version ${version}">v${version}</span>`));
+  test(`${filename}: header has no version badge and Help and footer use the canonical version`, () => {
+    assert.match(source, /<h1>PDF Organizer<\/h1>/);
+    assert.doesNotMatch(source, /version-badge/);
+    assert.ok(source.includes(`id="buildVersion">${version}</dd>`));
+    assert.ok(source.includes(`id="footerVersion">v${version}</span>`));
     assert.match(source, /data-i18n="privacyNote">完全ローカル処理<\/span>/);
   });
   test(`${filename}: repeated language changes preserve privacy and accessible header controls`, () => {

@@ -15,8 +15,8 @@ test('app metadata describes the existing standalone output and network policy',
   assert.ok(read('CHANGELOG.md').includes(`## ${config.version} - `));
   assert.deepEqual(config.build.aliases, ['pdf-organizer.html']);
   const source = read('src/index.template.html');
-  assert.ok(source.includes(`Version ${config.version}`));
-  assert.ok(read('pdf-organizer.html').includes(`Version ${config.version}`));
+  assert.ok(source.includes(`id="buildVersion">${config.version}</dd>`));
+  assert.ok(read('pdf-organizer.html').includes(`id="buildVersion">${config.version}</dd>`));
   assert.match(read('pdf-organizer.html'), /connect-src 'none'/);
 });
 

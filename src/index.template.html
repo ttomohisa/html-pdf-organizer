@@ -119,19 +119,19 @@
       letter-spacing: .01em;
     }
 
-    .version-badge {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 7px;
-      padding: 1px 6px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
+    .app-footer {
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: 0 32px 32px;
       color: var(--text-muted);
-      background: var(--surface-muted);
-      font-size: 11px;
-      font-weight: 650;
-      vertical-align: 2px;
+      font-size: 12px;
     }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .footer-meta { display: flex; align-items: center; gap: 8px; }
+    .footer-link { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+    .footer-link:hover { text-decoration: underline; }
+    .footer-link svg { width: 15px; height: 15px; }
+    @media (max-width: 760px) { .app-footer { display: none; } }
 
     .brand p {
       margin: 2px 0 0;
@@ -161,6 +161,10 @@
       padding: 16px 32px calc(112px + env(safe-area-inset-bottom));
     }
     .main:has(.workspace:not([hidden])) { padding-top: 16px; }
+    @media (min-width: 761px) {
+      .main { padding-bottom: 32px; }
+      body:has(.export-bar:not([hidden])) .app-footer { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+    }
 
     .drop-zone {
       position: relative;
@@ -992,6 +996,23 @@
     .dialog-body ul { margin: 8px 0 0; padding-left: 21px; }
     .dialog-body li + li { margin-top: 7px; }
     .dialog-body > :last-child { margin-bottom: 4px; }
+    .build-details { margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+    .build-details>summary { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--text); }
+    .build-details>summary::-webkit-details-marker { display:none; }
+    .build-details>summary:hover { color:var(--accent); }
+    .about-icon { width:19px;height:19px;flex:0 0 auto;color:var(--accent); }
+    .about-chevron { width:16px;height:16px;flex:0 0 auto;margin-left:auto;color:var(--text-muted); }
+    .build-details[open] .about-chevron { transform:rotate(180deg); }
+    .about-list { margin:0;padding:0 2px 10px; }
+    .about-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:8px 14px;padding:11px 0; }
+    .about-row+.about-row { border-top:1px solid var(--line); }
+    .about-row dt { color:var(--text-muted);font-size:12px; }
+    .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
+    .about-row dd#buildVersion { font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums; }
+    .about-row dd#builtAt { font-size:12px;font-variant-numeric:tabular-nums; }
+    .license-details { border-top:1px solid var(--line); }
+    .license-details>summary { min-height:44px;padding:12px 2px;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600; }
+    .license-text { margin:0 0 14px;padding:0 2px;color:var(--text-muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
 
     .password-dialog { width: min(440px, calc(100% - 28px)); }
     .password-dialog[open] { display: flex; flex-direction: column; }
@@ -1762,7 +1783,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="brand-favicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#16624f"/><path d="M18 14h20l8 8v28H18z" fill="#fff" opacity=".96"/><path d="M38 14v8h8" fill="#dbe9e5"/><text x="32" y="39" text-anchor="middle" fill="#16624f" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" letter-spacing="-.4">PDF</text></svg>
         </div>
         <div class="brand-copy">
-          <h1>PDF Organizer <span class="version-badge" title="Version 1.7.0">v1.7.0</span></h1>
+          <h1>PDF Organizer</h1>
           <p data-i18n="brandSubtitle">PDF・画像ページの並び替え・回転・削除・結合</p>
         </div>
       </div>
@@ -1847,6 +1868,8 @@ body.is-sorting .page-card.drag-source {
       </div>
     </section>
   </main>
+
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.7.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="filename-wrap" id="filenameWrap">
@@ -2178,6 +2201,42 @@ body.is-sorting .page-card.drag-source {
       <p data-i18n="helpPrivacy">読み込みから編集・保存までブラウザ内で処理します。ファイルは外部サーバーへ送信しません。</p>
       <h3 data-i18n="openSource">オープンソース</h3>
       <p data-i18n="helpOpenSource">このHTMLはMIT Licenseで利用できます。PDF.js（Apache-2.0）、pdf-lib（MIT）、@pdfsmaller/pdf-encrypt（MIT）、@aiden0z/pptx-renderer（Apache-2.0）を使用しています。</p>
+      <details class="build-details">
+        <summary>
+          <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="buildInfo">アプリ情報</span>
+          <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <dl class="about-list">
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.7.0</dd></div>
+          <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+          <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
+        </dl>
+        <details class="license-details">
+          <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+          <pre class="license-text" id="appLicenseText">MIT License
+
+Copyright (c) 2026 ttomohisa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </details>
+      </details>
     </div>
   </dialog>
 
@@ -2833,6 +2892,11 @@ body.is-sorting .page-card.drag-source {
         limitPptx: "PowerPointはフォントや図形などの見た目が元ファイルと異なる場合があります。",
         limitMemory: "ページ数や画像の大きさによっては、端末のメモリ不足で処理できない場合があります。",
         openSource: "オープンソース",
+        buildInfo: "アプリ情報",
+        appVersion: "バージョン",
+        appLicense: "ライセンス",
+        builtAt: "生成日時",
+        licenseTextTitle: "ライセンス全文",
         helpOpenSource: "このHTMLはMIT Licenseで利用できます。PDF.js（Apache-2.0）、pdf-lib（MIT）、@pdfsmaller/pdf-encrypt（MIT）、@aiden0z/pptx-renderer（Apache-2.0）を使用しています。",
         toastClose: "通知を閉じる",
         undoDone: "元に戻しました",
@@ -3093,6 +3157,11 @@ body.is-sorting .page-card.drag-source {
         limitPptx: "PowerPoint fonts, shapes, and other visual details may differ from the original.",
         limitMemory: "Large documents and images may exceed your device's available memory.",
         openSource: "Open source",
+        buildInfo: "App information",
+        appVersion: "Version",
+        appLicense: "License",
+        builtAt: "Built at",
+        licenseTextTitle: "Full license text",
         helpOpenSource: "This HTML is available under the MIT License. It uses PDF.js (Apache-2.0), pdf-lib (MIT), @pdfsmaller/pdf-encrypt (MIT), and @aiden0z/pptx-renderer (Apache-2.0).",
         toastClose: "Close notification",
         undoDone: "Undone",
@@ -6935,6 +7004,17 @@ body.is-sorting .page-card.drag-source {
     });
 
     elements.languageButton.addEventListener("click", () => applyLanguage(currentLanguage === "ja" ? "en" : "ja"));
+    // The generation time is embedded at build time, not when the app is opened.
+    try {
+      const manifest = JSON.parse($("#embeddedDependencyManifest").textContent);
+      const builtAt = new Date(manifest.generatedAtUtc || "");
+      if (Number.isFinite(builtAt.getTime())) {
+        $("#builtAt").textContent = builtAt.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+      }
+    } catch {
+      // The unbuilt source or an unavailable manifest keeps the fallback marker.
+    }
+
     elements.helpButton.addEventListener("click", () => elements.helpDialog.showModal());
     elements.closeHelpButton.addEventListener("click", () => elements.helpDialog.close());
     elements.helpDialog.addEventListener("click", (event) => {

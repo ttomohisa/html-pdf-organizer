@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 for (const file of ['src/index.template.html', 'pdf-organizer.html']) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   test(file + ': smaller workspace keeps the real file input and source privacy label', () => {
-    assert.doesNotMatch(html, /<footer(?:\s|>)/);
+    assert.match(html, /@media \(max-width: 760px\) \{ \.app-footer \{ display: none; \} \}/);
     assert.doesNotMatch(html, /fileFallbackButton|fileFallbackInput|overviewLabel|workspaceGuideIcon/);
     assert.match(html, /data-i18n="addPdf">ファイルを追加/);
     assert.match(html, /workspaceGuideBodyMobile">長押しして並び替え/);

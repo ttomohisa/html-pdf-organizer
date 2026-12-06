@@ -9,7 +9,7 @@ Issues and pull requests are welcome. Keep the app browser-local and preserve th
 3. Run `node --test` from the repository root. CI uses Node.js 24.
 4. Test the generated app with the network disabled. Check selection, drag reorder, preview, undo/redo, and export on desktop and mobile. See the [offline verification steps](VERIFY_OFFLINE.md).
 
-When preparing a release, update the version in `app.config.json` and the version badge in the HTML template. Add a matching entry to `CHANGELOG.md`. After a pull request merges into `main`, the release workflow builds and tests the merged commit, creates the new version tag, and attaches `pdf-organizer.html` to the GitHub Release. The workflow requires an unused tag.
+When preparing a release, update the version in `app.config.json` and the version shown in the app information and footer of the HTML template. Add a matching entry to `CHANGELOG.md`. After a pull request merges into `main`, the release workflow builds and tests the merged commit, creates the new version tag, and attaches `pdf-organizer.html` to the GitHub Release. The workflow requires an unused tag.
 
 ## Automated regression tests
 
