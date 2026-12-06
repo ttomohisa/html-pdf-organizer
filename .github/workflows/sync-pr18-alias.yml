@@ -1,0 +1,42 @@
+name: Sync standalone alias for PR 18
+on:
+  pull_request:
+    types: [synchronize]
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.event.pull_request.number == 18 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/page-organizing-v1.7'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Regenerate alias using unchanged embedded assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          template = Path('src/index.template.html').read_text(encoding='utf-8')
+          alias_path = Path('pdf-organizer.html')
+          alias = alias_path.read_text(encoding='utf-8')
+          pattern = r'(<script [^>]+>)(__[A-Z0-9_]+__)(</script>)'
+          matches = list(re.finditer(pattern, template))
+          assert len(matches) == 8
+          for m in matches:
+              prefix, key, suffix = m.groups()
+              assert alias.count(prefix) == 1
+              i = alias.index(prefix) + len(prefix)
+              j = alias.index(suffix, i)
+              assert i < j and not alias[i:j].startswith('__')
+              template = template.replace(key, alias[i:j], 1)
+          alias_path.write_bytes(template.encode('utf-8'))
+          PY
+          git diff --stat
+          if git diff --quiet -- pdf-organizer.html; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- pdf-organizer.html
+          git commit -m 'Synchronize standalone PDF Organizer HTML'
+          git push origin HEAD:refs/heads/feat/page-organizing-v1.7
