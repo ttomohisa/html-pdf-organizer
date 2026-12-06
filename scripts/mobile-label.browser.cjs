@@ -42,6 +42,12 @@ async function main(){
  const buildDate=await page.locator('#builtAt').textContent();
  const manifestDate=await page.locator('#embeddedDependencyManifest').evaluate(el=>JSON.parse(el.textContent).generatedAtUtc);
  assert.equal(buildDate,new Date(manifestDate).toISOString().slice(0,16).replace('T',' ')+' UTC');
+ const libs=page.locator('.build-details .about-libraries');
+ assert.ok(await libs.isVisible(),label+': libraries are shown inside app information');
+ assert.equal((await libs.locator('h3').textContent()).trim(),language==='ja'?'使用ライブラリ':'Libraries used');
+ assert.deepEqual(await libs.locator('li').allTextContents(),[
+   'PDF.js (Apache-2.0)','pdf-lib (MIT)','@pdfsmaller/pdf-encrypt (MIT)','@aiden0z/pptx-renderer (Apache-2.0)'
+ ]);
  const license=page.locator('.license-details > summary');
  await license.click();
  assert.match(await page.locator('#appLicenseText').textContent(),/MIT License\s+Copyright/);

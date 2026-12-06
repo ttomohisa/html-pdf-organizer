@@ -1010,6 +1010,7 @@
     .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
     .about-row dd#buildVersion { font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums; }
     .about-row dd#builtAt { font-size:12px;font-variant-numeric:tabular-nums; }
+    .about-libraries { padding-bottom: 12px; }
     .license-details { border-top:1px solid var(--line); }
     .license-details>summary { min-height:44px;padding:12px 2px;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600; }
     .license-text { margin:0 0 14px;padding:0 2px;color:var(--text-muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
@@ -2199,8 +2200,6 @@ body.is-sorting .page-card.drag-source {
       </ul>
       <h3 data-i18n="privacy">ファイルの扱い</h3>
       <p data-i18n="helpPrivacy">読み込みから編集・保存までブラウザ内で処理します。ファイルは外部サーバーへ送信しません。</p>
-      <h3 data-i18n="openSource">オープンソース</h3>
-      <p data-i18n="helpOpenSource">このHTMLはMIT Licenseで利用できます。PDF.js（Apache-2.0）、pdf-lib（MIT）、@pdfsmaller/pdf-encrypt（MIT）、@aiden0z/pptx-renderer（Apache-2.0）を使用しています。</p>
       <details class="build-details">
         <summary>
           <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
@@ -2212,6 +2211,15 @@ body.is-sorting .page-card.drag-source {
           <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
+        <section class="about-libraries" aria-labelledby="aboutLibrariesTitle">
+          <h3 id="aboutLibrariesTitle" data-i18n="aboutLibraries">使用ライブラリ</h3>
+          <ul>
+            <li>PDF.js (Apache-2.0)</li>
+            <li>pdf-lib (MIT)</li>
+            <li>@pdfsmaller/pdf-encrypt (MIT)</li>
+            <li>@aiden0z/pptx-renderer (Apache-2.0)</li>
+          </ul>
+        </section>
         <details class="license-details">
           <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
           <pre class="license-text" id="appLicenseText">MIT License
@@ -2891,13 +2899,12 @@ SOFTWARE.</pre>
         limitSignature: "電子署名の付いたPDFを編集すると、署名は無効になります。",
         limitPptx: "PowerPointはフォントや図形などの見た目が元ファイルと異なる場合があります。",
         limitMemory: "ページ数や画像の大きさによっては、端末のメモリ不足で処理できない場合があります。",
-        openSource: "オープンソース",
+        aboutLibraries: "使用ライブラリ",
         buildInfo: "アプリ情報",
         appVersion: "バージョン",
         appLicense: "ライセンス",
         builtAt: "生成日時",
         licenseTextTitle: "ライセンス全文",
-        helpOpenSource: "このHTMLはMIT Licenseで利用できます。PDF.js（Apache-2.0）、pdf-lib（MIT）、@pdfsmaller/pdf-encrypt（MIT）、@aiden0z/pptx-renderer（Apache-2.0）を使用しています。",
         toastClose: "通知を閉じる",
         undoDone: "元に戻しました",
         redoDone: "やり直しました",
@@ -3156,13 +3163,12 @@ SOFTWARE.</pre>
         limitSignature: "Editing a digitally signed PDF invalidates the signature.",
         limitPptx: "PowerPoint fonts, shapes, and other visual details may differ from the original.",
         limitMemory: "Large documents and images may exceed your device's available memory.",
-        openSource: "Open source",
+        aboutLibraries: "Libraries used",
         buildInfo: "App information",
         appVersion: "Version",
         appLicense: "License",
         builtAt: "Built at",
         licenseTextTitle: "Full license text",
-        helpOpenSource: "This HTML is available under the MIT License. It uses PDF.js (Apache-2.0), pdf-lib (MIT), @pdfsmaller/pdf-encrypt (MIT), and @aiden0z/pptx-renderer (Apache-2.0).",
         toastClose: "Close notification",
         undoDone: "Undone",
         redoDone: "Redone",

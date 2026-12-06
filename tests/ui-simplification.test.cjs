@@ -29,7 +29,8 @@ for (const file of ['src/index.template.html', 'pdf-organizer.html']) {
   });
   test(file + ': help keeps usable steps, warnings and bilingual licenses', () => {
     assert.match(html, /<details class="help-shortcuts">/);
-    assert.match(html, /data-i18n="openSource">オープンソース/);
+    assert.match(html, /class="build-details">[\s\S]*<section class="about-libraries"[\s\S]*data-i18n="aboutLibraries">使用ライブラリ/);
+    assert.doesNotMatch(html, /data-i18n="helpOpenSource"/);
     assert.match(html, /limitPptx: "PowerPoint fonts/);
     assert.match(html, /helpPrivacy: "読み込みから編集・保存までブラウザ内で処理します。/);
     for (const value of ['MIT License', 'Apache-2.0', 'pdf-lib', '@pdfsmaller/pdf-encrypt', '@aiden0z/pptx-renderer']) assert.ok(html.includes(value), value);
