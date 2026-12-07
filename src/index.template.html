@@ -1238,6 +1238,11 @@
     .split-parts label { display: grid; gap: 4px; }
     .preview-selection { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; color: var(--text); font-size: 13px; }
     .preview-selection input { width: 18px; height: 18px; accent-color: #16624F; }
+    /* Keep both label widths in the layout so toggling selection cannot shift zoom. */
+    .preview-selection-text { display: inline-grid; }
+    .preview-selection-text > span { grid-area: 1 / 1; }
+    .preview-selection input:checked + .preview-selection-text > :first-child,
+    .preview-selection input:not(:checked) + .preview-selection-text > :last-child { visibility: hidden; }
     #moveTargetDialog .dialog-body { display: grid; align-content: start; gap: 12px; }
     #moveTargetDialog .dialog-body p { margin: 0; overflow-wrap: anywhere; }
     #moveTargetDialog .password-field { gap: 6px; }
@@ -2184,7 +2189,13 @@ body.is-sorting .page-card.drag-source {
       <div class="preview-error" id="previewError" hidden></div>
     </div>
     <div class="preview-footer">
-      <label class="preview-selection"><input type="checkbox" id="previewSelection"><span id="previewSelectionLabel" data-i18n="previewSelect">ページを選択</span></label>
+      <label class="preview-selection">
+        <input type="checkbox" id="previewSelection" data-i18n-aria-label="previewSelect" aria-label="ページを選択">
+        <span class="preview-selection-text" aria-hidden="true">
+          <span data-i18n="previewSelect">ページを選択</span>
+          <span data-i18n="previewSelected">選択済み</span>
+        </span>
+      </label>
       <div class="preview-zoom-tools" role="group" data-i18n-aria-label="previewZoomControls" aria-label="プレビューの拡大縮小">
         <button class="preview-zoom-button" id="previewZoomOutButton" type="button" data-i18n-title="previewZoomOut" data-i18n-aria-label="previewZoomOut" title="縮小" aria-label="縮小"></button>
         <button class="preview-zoom-level" id="previewZoomResetButton" type="button" data-i18n-title="previewZoomReset" data-i18n-aria-label="previewZoomReset" title="画面に合わせる" aria-label="画面に合わせる">100%</button>
@@ -4786,7 +4797,6 @@ SOFTWARE.</pre>
       elements.previewCounter.textContent = `${index + 1} / ${state.pages.length}`;
       $("#previewSelection").checked = state.selected.has(item.id);
       $("#previewSelection").disabled = state.isBusy;
-      $("#previewSelectionLabel").textContent = t(state.selected.has(item.id) ? "previewSelected" : "previewSelect");
       elements.previewPreviousButton.disabled = index <= 0;
       elements.previewNextButton.disabled = index >= state.pages.length - 1;
     }

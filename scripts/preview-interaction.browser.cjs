@@ -151,7 +151,18 @@ async function exercise(browser, buffer, width, height, mobile) {
       assert.ok(visible, 'Zoomed page corner reachable: ' + corner);
     }
     await level.click();
-    await page.locator('#previewSelection').check();
+    const previewSelection = page.locator('#previewSelection');
+    const zoomButtons = page.locator('.preview-zoom-tools button');
+    const zoomBounds = () => Promise.all((['previewZoomOutButton', 'previewZoomResetButton', 'previewZoomInButton'])
+      .map(id => page.locator('#' + id).boundingBox()));
+    const originalZoomBounds = await zoomBounds();
+    assert.equal(await zoomButtons.count(), 3);
+    assert.ok(originalZoomBounds.every(Boolean), 'All zoom controls are visible');
+    await previewSelection.check();
+    assert.deepEqual(await zoomBounds(), originalZoomBounds, 'Selecting a page does not shift the zoom controls');
+    await previewSelection.uncheck();
+    assert.deepEqual(await zoomBounds(), originalZoomBounds, 'Clearing selection does not shift the zoom controls');
+    await previewSelection.check();
     await page.locator('#previewNextButton').click();
     await page.locator('#previewSelection').check();
     await page.locator('#previewPreviousButton').click();
