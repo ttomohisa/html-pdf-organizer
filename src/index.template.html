@@ -1156,7 +1156,7 @@
       height: min(900px, calc(100dvh - 24px));
       max-height: calc(100dvh - 24px);
     }
-    .preview-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    .preview-dialog[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
     .preview-title { min-width: 0; }
     .preview-title h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .preview-subtitle { margin-top: 2px; color: var(--text-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1202,7 +1202,7 @@
     .preview-zoom-button:hover:not(:disabled), .preview-zoom-level:hover:not(:disabled) { background: var(--surface-muted); }
     .preview-zoom-button:disabled { opacity: .3; cursor: default; }
     .preview-zoom-button svg { width: 17px; height: 17px; }
-    .preview-zoom-level { min-width: 54px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .preview-zoom-level { flex: 0 0 54px; width: 54px; white-space: nowrap; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .button.confirm-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .button.confirm-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 86%, black); border-color: transparent; }
     .preview-canvas-host canvas {
@@ -1573,7 +1573,7 @@ body.is-sorting .page-card.drag-source {
     bottom: 29px !important;
     padding: 2px;
     border-radius: 8px;
-    background: rgba(23, 25, 22, .60);
+    background: rgba(23, 25, 22, .48);
   }
   .card-actions .icon-button:not([data-action="preview"]) { display: none; }
   .card-actions .icon-button[data-action="preview"] { width: 27px; height: 27px; }
@@ -1648,6 +1648,7 @@ body.is-sorting .page-card.drag-source {
     overflow-wrap: anywhere;
     font-size: 14px;
     line-height: 1.35;
+    block-size: 2.7em;
   }
   .export-bar #saveSelectedButton {
     display: none;
@@ -1800,7 +1801,6 @@ body.is-sorting .page-card.drag-source {
     gap: 0 4px;
   }
   .preview-title { grid-column: 1 / 5; grid-row: 1; }
-  .preview-title h2 { -webkit-line-clamp: 3; }
   .preview-controls { display: contents; }
   #closePreviewButton { grid-column: 5; grid-row: 1; justify-self: end; }
   #previewPreviousButton { grid-column: 2; grid-row: 2; }

@@ -120,6 +120,20 @@ async function exercise(browser, buffer, width, height, mobile) {
     assert.equal((await level.textContent()).trim(), '125%', 'Plus button enlarges');
     await page.locator('#previewZoomOutButton').click();
     assert.equal((await level.textContent()).trim(), '100%', 'Minus button restores');
+    const zoomBoundsAt100 = await page.locator('.preview-zoom-tools').boundingBox();
+    await page.locator('#previewZoomOutButton').click();
+    assert.equal((await level.textContent()).trim(), '75%');
+    assert.deepEqual(await page.locator('.preview-zoom-tools').boundingBox(), zoomBoundsAt100, 'A two-digit zoom level keeps the controls in place');
+    await level.click();
+    const stageBefore = await page.locator('#previewStage').boundingBox();
+    const filenameDisplay = page.locator(mobile ? '#previewTitle' : '#previewSubtitle');
+    const originalName = await filenameDisplay.evaluate(el => {
+      const original = el.textContent;
+      el.textContent = '長いファイル名とVery-long-file-name-'.repeat(10) + '.pdf';
+      return original;
+    });
+    assert.deepEqual(await page.locator('#previewStage').boundingBox(), stageBefore, 'A long filename does not change the preview area');
+    await filenameDisplay.evaluate((el, text) => { el.textContent = text; }, originalName);
     if (mobile) {
       assert.equal(await page.locator('[data-i18n="previewFooterKeys"]').isVisible(), false, 'Desktop keys are hidden on phone');
       const stage = await page.locator('#previewStage').boundingBox();
