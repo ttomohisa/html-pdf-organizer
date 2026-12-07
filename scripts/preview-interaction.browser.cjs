@@ -571,9 +571,67 @@ async function screenshotAndSplitSettings(browser) {
   }
 }
 
+async function exerciseStartup(browser) {
+  const url = pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href;
+  const context = await browser.newContext({ locale: 'ja', viewport: { width: 390, height: 820 }, offline: true });
+  try {
+    const page = await context.newPage();
+    await page.clock.install();
+    await page.addInitScript(() => {
+      const arrayBuffer = Response.prototype.arrayBuffer;
+      let first = true;
+      Response.prototype.arrayBuffer = async function () {
+        if (first) {
+          first = false;
+          await new Promise(resolve => { window.releaseStartupFixture = resolve; });
+        }
+        return arrayBuffer.call(this);
+      };
+      const Native = window.DecompressionStream;
+      window.startupUnzipCount = 0;
+      window.DecompressionStream = class extends Native {
+        constructor(...args) { super(...args); window.startupUnzipCount++; }
+      };
+    });
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    const add = page.locator('#initialAddButton');
+    const startup = page.locator('#startupStatus');
+    const reload = page.locator('#startupReload');
+    await page.waitForFunction(() => typeof window.releaseStartupFixture === 'function');
+    assert.equal(await startup.textContent(), '起動しています…');
+    assert.ok(await add.isDisabled());
+    assert.ok(await reload.isHidden());
+    await page.clock.fastForward(11000);
+    assert.equal(await startup.textContent(), '起動に時間がかかっています。');
+    assert.ok(await reload.isVisible());
+    await page.evaluate(() => window.releaseStartupFixture());
+    await startup.waitFor({ state: 'hidden' });
+    assert.ok(await add.isEnabled());
+    assert.equal(await page.evaluate(() => window.startupUnzipCount), 2, 'PDF worker is not decompressed at startup');
+    const pdf = await page.evaluate(async () => {
+      const doc = await PDFLib.PDFDocument.create();
+      doc.addPage().drawText('First PDF after startup');
+      return doc.saveAsBase64();
+    });
+    await page.locator('#fileInput').setInputFiles({ name: 'first.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf, 'base64') });
+    await page.locator('.page-card canvas').first().waitFor();
+    assert.ok(await page.evaluate(() => window.startupUnzipCount) >= 3, 'First PDF initializes the worker and renders');
+    await page.close();
+
+    const failed = await context.newPage();
+    await failed.addInitScript(() => { window.DecompressionStream = undefined; });
+    await failed.goto(url);
+    await failed.locator('#startupReload').waitFor({ state: 'visible' });
+    assert.equal(await failed.locator('#startupStatus').textContent(), '起動できませんでした。再読み込みしてください。');
+    assert.ok(await failed.locator('#initialAddButton').isDisabled());
+    console.log('PASS slow startup, failed startup, and deferred first PDF worker');
+  } finally { await context.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
+    await exerciseStartup(browser);
     const buffer = fixture();
     await exercise(browser, buffer, 1360, 900, false);
     await exercise(browser, buffer, 393, 852, true);

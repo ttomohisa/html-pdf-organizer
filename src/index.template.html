@@ -221,6 +221,11 @@
       font-size: 13px;
       line-height: 1.5;
     }
+    #initialDropZone[aria-disabled="true"] { cursor: default; }
+    #initialDropZone[aria-disabled="true"] .drop-hint { display: none; }
+    .startup-notice { margin: 8px 0 0; text-align: center; color: var(--text-muted); font-size: 12px; }
+    .startup-notice .button { margin: 6px auto 0; }
+    #startupReload[hidden] { display: none; }
     .drop-hint {
       color: var(--text-muted);
       font-size: 11px;
@@ -1841,8 +1846,8 @@ body.is-sorting .page-card.drag-source {
         </div>
       </div>
       <div class="header-actions">
-        <button class="button ghost language-button" id="languageButton" type="button" title="Switch to English" aria-label="Switch to English">EN</button>
-        <button class="button ghost icon-only" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項"></button>
+        <button class="button ghost language-button" id="languageButton" type="button" disabled title="Switch to English" aria-label="Switch to English">EN</button>
+        <button class="button ghost icon-only" id="helpButton" type="button" disabled data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項"></button>
       </div>
     </div>
   </header>
@@ -1855,16 +1860,54 @@ body.is-sorting .page-card.drag-source {
       <div class="privacy-promise"><span id="shieldIcon" aria-hidden="true"></span><span data-i18n="privacyNote">完全ローカル処理</span></div>
     </div>
 
-    <section class="drop-zone" id="initialDropZone" tabindex="0" role="button" data-i18n-aria-label="addPdfAria" aria-label="PDF・JPG・PNG・WebP・PowerPointファイルを追加">
+    <section class="drop-zone" id="initialDropZone" tabindex="-1" role="button" aria-disabled="true" data-i18n-aria-label="addPdfAria" aria-label="PDF・JPG・PNG・WebP・PowerPointファイルを追加">
       <div class="drop-content">
         <div class="drop-icon" id="initialDropIcon" aria-hidden="true"></div>
-        <button class="button primary" id="initialAddButton" type="button">
+        <button class="button primary" id="initialAddButton" type="button" disabled>
           <span id="initialAddIcon" aria-hidden="true"></span>
           <span data-i18n="choosePdf">ファイルを選択</span>
         </button>
         <div class="drop-hint" data-i18n="dropHint">または、この枠内にPDF・画像・PowerPointをドラッグ＆ドロップ</div>
       </div>
     </section>
+
+    <div class="startup-notice" id="startupNotice">
+      <span id="startupStatus" role="status">起動しています…</span>
+      <button class="button ghost" id="startupReload" type="button" hidden>再読み込み</button>
+    </div>
+    <script>
+      (() => {
+        const notice = document.getElementById("startupNotice");
+        const status = document.getElementById("startupStatus");
+        const reload = document.getElementById("startupReload");
+        let language;
+        try { language = localStorage.getItem("pdf-organizer-language"); } catch {}
+        const ja = language === "ja" || (language !== "en" && navigator.language?.toLowerCase().startsWith("ja"));
+        notice.lang = ja ? "ja" : "en";
+        status.textContent = ja ? "起動しています…" : "Starting…";
+        reload.textContent = ja ? "再読み込み" : "Reload";
+        reload.addEventListener("click", () => location.reload());
+        const slow = setTimeout(() => {
+          status.textContent = ja ? "起動に時間がかかっています。" : "Startup is taking longer than usual.";
+          reload.hidden = false;
+        }, 10000);
+        window.addEventListener("pdf-organizer-ready", () => {
+          clearTimeout(slow);
+          notice.hidden = true;
+          const zone = document.getElementById("initialDropZone");
+          zone.removeAttribute("aria-disabled");
+          zone.tabIndex = 0;
+          for (const id of ["languageButton", "helpButton", "initialAddButton"]) {
+            document.getElementById(id).disabled = false;
+          }
+        }, { once: true });
+        window.addEventListener("pdf-organizer-startup-error", () => {
+          clearTimeout(slow);
+          status.textContent = ja ? "起動できませんでした。再読み込みしてください。" : "PDF Organizer could not start. Reload to try again.";
+          reload.hidden = false;
+        }, { once: true });
+      })();
+    </script>
 
     <section class="workspace" id="workspace" hidden>
       <p class="workspace-guide" id="workspaceGuide" hidden>
@@ -2324,6 +2367,7 @@ SOFTWARE.</pre>
   <script type="application/json" id="vendorPdfAssetBundlesJson">__PDF_ASSET_BUNDLES_JSON__</script>
   <script type="application/json" id="embeddedDependencyManifest">__DEPENDENCY_MANIFEST_JSON__</script>
   <script type="module">
+    async function startPdfOrganizer() {
     if (typeof Map.prototype.getOrInsertComputed !== "function") {
       Object.defineProperty(Map.prototype, "getOrInsertComputed", {
         configurable: true,
@@ -2481,7 +2525,7 @@ SOFTWARE.</pre>
       throw new TypeError("External network access is disabled in PDF Organizer.");
     };
 
-    const workerPrelude = `
+    const buildWorkerPrelude = () => `
       if (typeof Map.prototype.getOrInsertComputed !== "function") {
         Object.defineProperty(Map.prototype, "getOrInsertComputed", {
           configurable: true,
@@ -2568,12 +2612,20 @@ SOFTWARE.</pre>
       };
     `;
 
-    const workerSource = workerPrelude + "\n" + await gunzipBase64Text(embeddedText("vendorPdfWorkerGzipBase64"));
-    const workerBlobUrl = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
     const pdfJsSource = await gunzipBase64Text(embeddedText("vendorPdfJsGzipBase64"));
     const pdfJsBlobUrl = URL.createObjectURL(new Blob([pdfJsSource], { type: "text/javascript" }));
     const pdfjsLib = await import(pdfJsBlobUrl);
-    pdfjsLib.GlobalWorkerOptions.workerSrc = workerBlobUrl;
+    let pdfWorkerPromise = null;
+    function ensurePdfWorker() {
+      if (!pdfWorkerPromise) {
+        pdfWorkerPromise = (async () => {
+          const runtime = await gunzipBase64Text(embeddedText("vendorPdfWorkerGzipBase64"));
+          const source = buildWorkerPrelude() + "\n" + runtime;
+          pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+        })().catch(error => { pdfWorkerPromise = null; throw error; });
+      }
+      return pdfWorkerPromise;
+    }
 
     const { PDFDocument, degrees, rgb } = window.PDFLib || {};
 
@@ -3302,7 +3354,7 @@ SOFTWARE.</pre>
         savedPdf: "Saved a {count}-page PDF",
         generationFailed: "Failed to generate the PDF",
         clearedAll: "Removed {count} pages from the list",
-        libraryLoadFailed: "Libraries failed to load. Check your internet connection and reload the page."
+        libraryLoadFailed: "The built-in libraries could not load. Reload the page to try again."
       }
     };
 
@@ -4509,6 +4561,7 @@ SOFTWARE.</pre>
         page.drawRectangle({ x:0, y:0, width, height, color:PDFLib.rgb(1,1,1) });
         const bytes = await pdf.save();
         const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        await ensurePdfWorker();
         task = createPdfLoadingTask(buffer);
         const pdfjsDoc = await task.promise;
         const docId = makeId();
@@ -5182,6 +5235,7 @@ SOFTWARE.</pre>
     }
 
     async function loadPdfForEditing(buffer, fileName) {
+      await ensurePdfWorker();
       let passwordWasRequested = false;
       let passwordPromptError = null;
       const loadingTask = createPdfLoadingTask(buffer);
@@ -7601,6 +7655,13 @@ SOFTWARE.</pre>
 
 
     applyLanguage(currentLanguage, false);
+    }
+    startPdfOrganizer().then(() => {
+      window.dispatchEvent(new Event("pdf-organizer-ready"));
+    }).catch(error => {
+      console.error("PDF Organizer startup failed", error);
+      window.dispatchEvent(new Event("pdf-organizer-startup-error"));
+    });
   </script>
 </body>
 </html>
