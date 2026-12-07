@@ -78,6 +78,8 @@ Set a **Password** to protect the saved PDF with AES-256. The password is kept o
 
 ### Selecting pages
 
+In a narrow desktop window, open **More** in the toolbar to find **Select by page number** and **Move to page**.
+
 - Click a card to select it.
 - Use the checkbox to add or remove that page without clearing the current selection.
 - Hold `Ctrl` / `⌘` while clicking to toggle pages.
