@@ -28,11 +28,13 @@ for (const file of ['src/index.template.html', 'pdf-organizer.html']) {
     assert.match(html, /workspaceGuideBodyMobile: "Touch and hold to reorder"/);
   });
   test(file + ': help keeps usable steps, warnings and bilingual licenses', () => {
-    assert.match(html, /<details class="help-shortcuts">/);
+    assert.match(html, /<details class="help-shortcuts help-desktop">/);
+    assert.match(html, /class="help-mobile" aria-labelledby="mobileHelpHeading"/);
+    assert.match(html, /class="help-desktop" aria-labelledby="desktopHelpHeading"/);
     assert.match(html, /class="build-details">[\s\S]*<section class="about-libraries"[\s\S]*data-i18n="aboutLibraries">使用ライブラリ/);
     assert.doesNotMatch(html, /data-i18n="helpOpenSource"/);
     assert.match(html, /limitPptx: "PowerPoint fonts/);
-    assert.match(html, /helpPrivacy: "読み込みから編集・保存までブラウザ内で処理します。/);
+    assert.match(html, /helpPrivacy: "読み込みから保存までブラウザ内で処理します。/);
     for (const value of ['MIT License', 'Apache-2.0', 'pdf-lib', '@pdfsmaller/pdf-encrypt', '@aiden0z/pptx-renderer']) assert.ok(html.includes(value), value);
     assert.doesNotMatch(html, /data-i18n="helpModals"/);
   });
