@@ -80,7 +80,7 @@ async function exercise(browser, buffer, width, height, mobile) {
     }
     if (!mobile) {
       const originalViewport = page.viewportSize();
-      for (const width of [1451, 1600]) {
+      for (const width of [761, 820, 1000, 1100, 1101, 1220, 1221, 1280, 1381, 1451, 1600]) {
         await page.setViewportSize({ width, height: 680 });
         assert.ok(await editingBar.evaluate(bar => bar.scrollWidth <= bar.clientWidth + 1),
           'Editing actions fit at ' + width + 'px');
@@ -100,15 +100,62 @@ async function exercise(browser, buffer, width, height, mobile) {
         'All actions fit at the desktop width');
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#addButton').click()]);
       assert.ok(chooser.isMultiple());
+      await page.setViewportSize({width:820,height:680});
+      const compactMore = page.locator('#compactMoreButton');
+      assert.ok(await compactMore.isVisible(), 'Narrow desktop has More actions');
+      await compactMore.click();
+      const compactMenu = page.locator('#extraEditActions[open]');
+      assert.ok(await compactMenu.getByRole('button', {name:/Remove every page|全ページを一覧から削除/}).isVisible());
+      await compactMenu.getByRole('button', {name:/Select by page number|ページ番号で選択/}).click();
+      await page.locator('#pageRangesDialog[open]').waitFor();
+      await page.keyboard.press('Escape');
+      await page.setViewportSize(originalViewport);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
     }
     await page.locator('.page-card [data-action="preview"]').first().click({ force: true });
     await page.locator('#previewDialog[open] .preview-content-frame').waitFor({ timeout: 30000 });
+    const jump = page.locator('#previewPageInput');
+    assert.notEqual(await jump.evaluate(input => document.activeElement === input), true, 'Opening preview does not focus the page input');
+    assert.equal(await jump.inputValue(), '1');
+    assert.equal(await jump.getAttribute('inputmode'), 'numeric');
+    const navBounds = await page.locator('#previewNextButton').boundingBox();
+    await jump.fill('１２');
+    await jump.press('Enter');
+    assert.equal(await jump.inputValue(), '12', 'Full-width digits jump directly to the requested page');
+    assert.ok(await page.locator('#previewNextButton').isDisabled());
+    assert.deepEqual(await page.locator('#previewNextButton').boundingBox(), navBounds, 'The counter does not shift adjacent arrows');
+    await jump.fill('13');
+    await jump.press('Enter');
+    assert.equal(await jump.getAttribute('aria-invalid'), 'true');
+    assert.ok(await page.locator('#previewNextButton').isDisabled(), 'Invalid input keeps the current page');
+    await jump.press('Escape');
+    assert.equal(await jump.inputValue(), '12', 'Escape cancels the edit');
+    assert.ok(await page.locator('#previewDialog').isVisible(), 'Cancelling the edit keeps the preview open');
+    await jump.fill('1');
+    await jump.press('Enter');
+    assert.equal(await jump.inputValue(), '1');
+    assert.ok(await page.locator('#previewPreviousButton').isDisabled());
+
     const level = page.locator('#previewZoomResetButton');
     assert.equal((await level.textContent()).trim(), '100%');
     await page.locator('#previewZoomInButton').click();
     assert.equal((await level.textContent()).trim(), '125%', 'Plus button enlarges');
     await page.locator('#previewZoomOutButton').click();
     assert.equal((await level.textContent()).trim(), '100%', 'Minus button restores');
+    const zoomBoundsAt100 = await page.locator('.preview-zoom-tools').boundingBox();
+    await page.locator('#previewZoomOutButton').click();
+    assert.equal((await level.textContent()).trim(), '75%');
+    assert.deepEqual(await page.locator('.preview-zoom-tools').boundingBox(), zoomBoundsAt100, 'A two-digit zoom level keeps the controls in place');
+    await level.click();
+    const stageBefore = await page.locator('#previewStage').boundingBox();
+    const filenameDisplay = page.locator(mobile ? '#previewTitle' : '#previewSubtitle');
+    const originalName = await filenameDisplay.evaluate(el => {
+      const original = el.textContent;
+      el.textContent = '長いファイル名とVery-long-file-name-'.repeat(10) + '.pdf';
+      return original;
+    });
+    assert.deepEqual(await page.locator('#previewStage').boundingBox(), stageBefore, 'A long filename does not change the preview area');
+    await filenameDisplay.evaluate((el, text) => { el.textContent = text; }, originalName);
     if (mobile) {
       assert.equal(await page.locator('[data-i18n="previewFooterKeys"]').isVisible(), false, 'Desktop keys are hidden on phone');
       const stage = await page.locator('#previewStage').boundingBox();
@@ -140,7 +187,18 @@ async function exercise(browser, buffer, width, height, mobile) {
       assert.ok(visible, 'Zoomed page corner reachable: ' + corner);
     }
     await level.click();
-    await page.locator('#previewSelection').check();
+    const previewSelection = page.locator('#previewSelection');
+    const zoomButtons = page.locator('.preview-zoom-tools button');
+    const zoomBounds = () => Promise.all((['previewZoomOutButton', 'previewZoomResetButton', 'previewZoomInButton'])
+      .map(id => page.locator('#' + id).boundingBox()));
+    const originalZoomBounds = await zoomBounds();
+    assert.equal(await zoomButtons.count(), 3);
+    assert.ok(originalZoomBounds.every(Boolean), 'All zoom controls are visible');
+    await previewSelection.check();
+    assert.deepEqual(await zoomBounds(), originalZoomBounds, 'Selecting a page does not shift the zoom controls');
+    await previewSelection.uncheck();
+    assert.deepEqual(await zoomBounds(), originalZoomBounds, 'Clearing selection does not shift the zoom controls');
+    await previewSelection.check();
     await page.locator('#previewNextButton').click();
     await page.locator('#previewSelection').check();
     await page.locator('#previewPreviousButton').click();
@@ -513,9 +571,67 @@ async function screenshotAndSplitSettings(browser) {
   }
 }
 
+async function exerciseStartup(browser) {
+  const url = pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href;
+  const context = await browser.newContext({ locale: 'ja', viewport: { width: 390, height: 820 }, offline: true });
+  try {
+    const page = await context.newPage();
+    await page.clock.install();
+    await page.addInitScript(() => {
+      const arrayBuffer = Response.prototype.arrayBuffer;
+      let first = true;
+      Response.prototype.arrayBuffer = async function () {
+        if (first) {
+          first = false;
+          await new Promise(resolve => { window.releaseStartupFixture = resolve; });
+        }
+        return arrayBuffer.call(this);
+      };
+      const Native = window.DecompressionStream;
+      window.startupUnzipCount = 0;
+      window.DecompressionStream = class extends Native {
+        constructor(...args) { super(...args); window.startupUnzipCount++; }
+      };
+    });
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    const add = page.locator('#initialAddButton');
+    const startup = page.locator('#startupStatus');
+    const reload = page.locator('#startupReload');
+    await page.waitForFunction(() => typeof window.releaseStartupFixture === 'function');
+    assert.equal(await startup.textContent(), '起動しています…');
+    assert.ok(await add.isDisabled());
+    assert.ok(await reload.isHidden());
+    await page.clock.fastForward(11000);
+    assert.equal(await startup.textContent(), '起動に時間がかかっています。');
+    assert.ok(await reload.isVisible());
+    await page.evaluate(() => window.releaseStartupFixture());
+    await startup.waitFor({ state: 'hidden' });
+    assert.ok(await add.isEnabled());
+    assert.equal(await page.evaluate(() => window.startupUnzipCount), 2, 'PDF worker is not decompressed at startup');
+    const pdf = await page.evaluate(async () => {
+      const doc = await PDFLib.PDFDocument.create();
+      doc.addPage().drawText('First PDF after startup');
+      return doc.saveAsBase64();
+    });
+    await page.locator('#fileInput').setInputFiles({ name: 'first.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf, 'base64') });
+    await page.locator('.page-card canvas').first().waitFor();
+    assert.ok(await page.evaluate(() => window.startupUnzipCount) >= 3, 'First PDF initializes the worker and renders');
+    await page.close();
+
+    const failed = await context.newPage();
+    await failed.addInitScript(() => { window.DecompressionStream = undefined; });
+    await failed.goto(url);
+    await failed.locator('#startupReload').waitFor({ state: 'visible' });
+    assert.equal(await failed.locator('#startupStatus').textContent(), '起動できませんでした。再読み込みしてください。');
+    assert.ok(await failed.locator('#initialAddButton').isDisabled());
+    console.log('PASS slow startup, failed startup, and deferred first PDF worker');
+  } finally { await context.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
+    await exerciseStartup(browser);
     const buffer = fixture();
     await exercise(browser, buffer, 1360, 900, false);
     await exercise(browser, buffer, 393, 852, true);

@@ -59,9 +59,13 @@ Use **Move to page** to move selected pages before or after an unselected page n
 
 To split the entire current page list (regardless of selection), open **Save settings → Split and save**, mark the first page of each new PDF, and name the parts. Save them together in a ZIP; repeated names receive a numeric suffix. Current PDF export settings apply to each part, and page numbers restart at 1 when enabled. If password protection is enabled, each PDF is encrypted with AES-256; the ZIP itself is not encrypted. With image compression enabled, the notification reports the combined PDF sizes before and after compression, before encryption if applicable.
 
+Use **Add pages** (under **More** on mobile) to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
+
 ### Export options
 
-Open **Save settings** for watermark, page numbers, image compression, and password options. On a phone, you can also change the output filename there. The page preview shows the source filename.
+Open **Save settings** for watermark, page numbers, image compression, and password options. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.
+
+**Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and previews retain the original sizes. Links, forms and annotations are not preserved when standardizing sizes. This setting also applies to selected-page and split exports.
 
 Turn on **Page numbers** to add a number such as `1 / 24` at the bottom center. The page cards and preview show numbers for the full list. Saving selected pages numbers just those pages, starting at 1.
 
@@ -74,11 +78,13 @@ Set a **Password** to protect the saved PDF with AES-256. The password is kept o
 
 ### Selecting pages
 
+In a narrow desktop window, open **More** in the toolbar to find **Select by page number** and **Move to page**.
+
 - Click a card to select it.
 - Use the checkbox to add or remove that page without clearing the current selection.
 - Hold `Ctrl` / `⌘` while clicking to toggle pages.
 - Hold `Shift` while clicking to select a range.
-- Open **Select by page number** (under **More** on a phone) and enter numbers or ranges such as `2-5, 9, 12` to replace the current selection. Use the numbers shown on the cards. Overlapping entries count once.
+- Open **Select by page number** (under **More** on a phone) and enter numbers or ranges such as `2-5, 9, 12` to replace the current selection. Use the numbers shown on the cards. Overlapping entries count once. The same dialog also supports odd/even pages, inverting the selection, and selecting pages from a source file.
 
 A selection move keeps rotations, image placement, and selection intact and can be undone in one step. The move controls are disabled when there is no change to make or while loading/exporting. Editing or deleting pages during a drag cancels that drag, so releasing the pointer cannot restore an older page list.
 
