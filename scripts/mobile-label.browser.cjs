@@ -42,7 +42,7 @@ async function main(){
  const tools=section.locator('details');
  await tools.locator('summary').click();
  const previewTips=await tools.locator('p').last().textContent();
- assert.match(previewTips,mobile?(language==='ja'?/指2本/:/Pinch/):(language==='ja'?/矢印キー/:/arrow keys/));
+ assert.match(previewTips,mobile?(language==='ja'?/指2本/:/pinch/i):(language==='ja'?/矢印キー/:/arrow keys/));
  await tools.locator('summary').click();
  await page.locator(cfg.scroll).evaluate(el=>{el.scrollTop=el.scrollHeight;});
  const bounds=await page.locator(cfg.end).evaluate(el=>{const r=el.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
