@@ -114,6 +114,28 @@ async function exercise(browser, buffer, width, height, mobile) {
     }
     await page.locator('.page-card [data-action="preview"]').first().click({ force: true });
     await page.locator('#previewDialog[open] .preview-content-frame').waitFor({ timeout: 30000 });
+    const jump = page.locator('#previewPageInput');
+    assert.notEqual(await jump.evaluate(input => document.activeElement === input), true, 'Opening preview does not focus the page input');
+    assert.equal(await jump.inputValue(), '1');
+    assert.equal(await jump.getAttribute('inputmode'), 'numeric');
+    const navBounds = await page.locator('#previewNextButton').boundingBox();
+    await jump.fill('１２');
+    await jump.press('Enter');
+    assert.equal(await jump.inputValue(), '12', 'Full-width digits jump directly to the requested page');
+    assert.ok(await page.locator('#previewNextButton').isDisabled());
+    assert.deepEqual(await page.locator('#previewNextButton').boundingBox(), navBounds, 'The counter does not shift adjacent arrows');
+    await jump.fill('13');
+    await jump.press('Enter');
+    assert.equal(await jump.getAttribute('aria-invalid'), 'true');
+    assert.ok(await page.locator('#previewNextButton').isDisabled(), 'Invalid input keeps the current page');
+    await jump.press('Escape');
+    assert.equal(await jump.inputValue(), '12', 'Escape cancels the edit');
+    assert.ok(await page.locator('#previewDialog').isVisible(), 'Cancelling the edit keeps the preview open');
+    await jump.fill('1');
+    await jump.press('Enter');
+    assert.equal(await jump.inputValue(), '1');
+    assert.ok(await page.locator('#previewPreviousButton').isDisabled());
+
     const level = page.locator('#previewZoomResetButton');
     assert.equal((await level.textContent()).trim(), '100%');
     await page.locator('#previewZoomInButton').click();

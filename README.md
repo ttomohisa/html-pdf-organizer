@@ -63,7 +63,7 @@ Use **Add pages** (under **More** on mobile) to duplicate each selected page imm
 
 ### Export options
 
-Open **Save settings** for watermark, page numbers, image compression, and password options. On a phone, you can also change the output filename there. The page preview shows the source filename.
+Open **Save settings** for watermark, page numbers, image compression, and password options. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.
 
 **Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and previews retain the original sizes. Links, forms and annotations are not preserved when standardizing sizes. This setting also applies to selected-page and split exports.
 

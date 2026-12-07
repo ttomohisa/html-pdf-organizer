@@ -1161,7 +1161,19 @@
     .preview-title h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .preview-subtitle { margin-top: 2px; color: var(--text-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .preview-controls { display: flex; align-items: center; gap: 6px; }
-    .preview-counter { min-width: 66px; color: var(--text-muted); font-size: 12px; text-align: center; white-space: nowrap; }
+    .preview-counter {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 4px; min-width: 66px; margin: 0;
+      color: var(--text-muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .preview-page-input {
+      width: calc(20px + var(--preview-page-digits, 1) * 1ch); min-height: 34px; padding: 0 4px;
+      border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text);
+      text-align: end; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 -1px var(--line); cursor: text;
+    }
+    .preview-page-input:hover, .preview-page-input:focus { background: var(--surface-muted); }
+    .preview-page-input[aria-invalid="true"] { border-color: var(--danger); }
     .preview-stage {
       position: relative;
       min-height: 0;
@@ -2175,9 +2187,12 @@ body.is-sorting .page-card.drag-source {
       </div>
       <div class="preview-controls">
         <button class="button icon-only ghost" id="previewPreviousButton" type="button" data-i18n-title="previousPageTitle" data-i18n-aria-label="previousPage" title="前のページ (←)" aria-label="前のページ"></button>
-        <span class="preview-counter" id="previewCounter"></span>
+        <form class="preview-counter" id="previewCounter" novalidate>
+          <input class="preview-page-input" id="previewPageInput" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" spellcheck="false" data-i18n-aria-label="previewJumpLabel" data-i18n-title="previewJumpLabel" aria-label="ページ番号を入力して移動" title="ページ番号を入力して移動">
+          <span id="previewPageTotal"></span>
+        </form>
         <button class="button icon-only ghost" id="previewNextButton" type="button" data-i18n-title="nextPageTitle" data-i18n-aria-label="nextPage" title="次のページ (→)" aria-label="次のページ"></button>
-        <button class="button icon-only ghost" id="closePreviewButton" type="button" data-i18n-aria-label="closePreview" aria-label="プレビューを閉じる"></button>
+        <button class="button icon-only ghost" id="closePreviewButton" type="button" autofocus data-i18n-aria-label="closePreview" aria-label="プレビューを閉じる"></button>
       </div>
     </div>
     <div class="preview-stage" id="previewStage">
@@ -2696,6 +2711,8 @@ SOFTWARE.</pre>
       previewCanvasHost: $("#previewCanvasHost"),
       previewError: $("#previewError"),
       previewCounter: $("#previewCounter"),
+      previewPageInput: $("#previewPageInput"),
+      previewPageTotal: $("#previewPageTotal"),
       previewPreviousButton: $("#previewPreviousButton"),
       previewNextButton: $("#previewNextButton"),
       closePreviewButton: $("#closePreviewButton"),
@@ -2906,6 +2923,8 @@ SOFTWARE.</pre>
         outputPasswordProtectionFailed: "PDFのパスワード保護に失敗しました",
         busyDefault: "処理しています",
         previewHeading: "ページプレビュー",
+        previewJumpLabel: "ページ番号を入力して移動",
+        previewJumpError: "1〜{total}のページ番号を入力してください。",
         previewZoomControls: "プレビューの拡大縮小",
         previewZoomIn: "拡大", previewZoomOut: "縮小", previewZoomReset: "画面に合わせる",
         deleteAllConfirmTitle: "すべてのページを削除しますか？",
@@ -3171,6 +3190,8 @@ SOFTWARE.</pre>
         outputPasswordProtectionFailed: "Failed to password-protect the PDF",
         busyDefault: "Working",
         previewHeading: "Page preview",
+        previewJumpLabel: "Go to page number",
+        previewJumpError: "Enter a page number from 1 to {total}.",
         previewZoomControls: "Preview zoom",
         previewZoomIn: "Zoom in", previewZoomOut: "Zoom out", previewZoomReset: "Fit to window",
         deleteAllConfirmTitle: "Remove every page?",
@@ -4794,7 +4815,10 @@ SOFTWARE.</pre>
         : doc?.kind === "pptx"
           ? t("previewSubtitlePptx", { name: doc.name, slide: item.pageIndex + 1, rotation })
           : t("previewSubtitle", { name: doc?.name || "PDF", sourcePage: item.pageIndex + 1, rotation });
-      elements.previewCounter.textContent = `${index + 1} / ${state.pages.length}`;
+      const total = state.pages.length;
+      elements.previewCounter.style.setProperty("--preview-page-digits", String(total).length);
+      elements.previewPageTotal.textContent = `/ ${total}`;
+      resetPreviewPageInput(index);
       $("#previewSelection").checked = state.selected.has(item.id);
       $("#previewSelection").disabled = state.isBusy;
       elements.previewPreviousButton.disabled = index <= 0;
@@ -5015,6 +5039,16 @@ SOFTWARE.</pre>
 
     $("#watermarkPrevious").addEventListener("click", () => renderWatermarkPage(watermarkPageIndex - 1));
     $("#watermarkNext").addEventListener("click", () => renderWatermarkPage(watermarkPageIndex + 1));
+
+    function clearPreviewPageInputError() {
+      elements.previewPageInput.setCustomValidity("");
+      elements.previewPageInput.removeAttribute("aria-invalid");
+    }
+
+    function resetPreviewPageInput(index = state.pages.findIndex(page => page.id === state.previewPageId)) {
+      elements.previewPageInput.value = index < 0 ? "" : String(index + 1);
+      clearPreviewPageInputError();
+    }
 
     function openPreview(pageId) {
       if (!state.pages.some((page) => page.id === pageId)) return;
@@ -7049,6 +7083,30 @@ SOFTWARE.</pre>
     elements.previewStage.addEventListener("pointercancel", releasePreviewPointer);
     elements.previewStage.addEventListener("lostpointercapture", releasePreviewPointer);
 
+    elements.previewPageInput.addEventListener("focus", () => elements.previewPageInput.select());
+    elements.previewPageInput.addEventListener("blur", () => resetPreviewPageInput());
+    elements.previewPageInput.addEventListener("input", clearPreviewPageInputError);
+    elements.previewPageInput.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      elements.previewPageInput.blur();
+    });
+    elements.previewCounter.addEventListener("submit", event => {
+      event.preventDefault();
+      const index = state.pages.findIndex(page => page.id === state.previewPageId);
+      if (index < 0 || state.isBusy) return;
+      const input = elements.previewPageInput;
+      const text = input.value.normalize("NFKC").trim();
+      const page = /^\d+$/.test(text) ? Number(text) : NaN;
+      if (!Number.isSafeInteger(page) || page < 1 || page > state.pages.length) {
+        input.setCustomValidity(t("previewJumpError", { total: state.pages.length }));
+        input.setAttribute("aria-invalid", "true");
+        input.reportValidity();
+        return;
+      }
+      input.blur();
+      if (page !== index + 1) movePreview(page - index - 1);
+    });
     elements.previewPreviousButton.addEventListener("click", () => movePreview(-1));
     elements.previewNextButton.addEventListener("click", () => movePreview(1));
     elements.closePreviewButton.addEventListener("click", closePreview);

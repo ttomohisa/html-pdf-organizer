@@ -2,6 +2,7 @@
 
 ## 1.7.0 - Unreleased
 
+- Enter a page number in the preview to jump directly to that page.
 - Duplicate selected pages immediately after their originals, and insert blank A4 or Letter pages after the selection or at the end.
 - Select odd/even pages, invert selection, or select by source file.
 - Optionally fit pages to A4 or Letter at export, with automatic or fixed orientation. Original sizes remain the default; links, forms, and annotations are not preserved when standardizing sizes.
