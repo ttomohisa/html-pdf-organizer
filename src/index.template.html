@@ -663,18 +663,18 @@
       display: grid;
       place-items: center;
       padding: 0;
-      border: 1px solid rgba(255,255,255,.58);
+      border: 1px solid rgba(23, 25, 22, .48);
       border-radius: 8px;
-      background: rgba(23, 25, 22, .38);
+      background: transparent;
       color: transparent;
-      backdrop-filter: blur(6px);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .68);
       cursor: pointer;
-      transition: background .14s ease, border-color .14s ease, transform .08s ease;
+      transition: border-color .14s ease, transform .08s ease;
     }
-    .select-indicator:hover { background: rgba(23, 25, 22, .62); }
+    .select-indicator:hover { border-color: rgba(23, 25, 22, .72); }
     .select-indicator:active { transform: scale(.94); }
     .select-indicator svg { width: 18px; height: 18px; display: block; }
-    .page-card.selected .select-indicator { background: var(--accent); color: #fff; border-color: transparent; }
+    .page-card.selected .select-indicator { background: var(--accent); color: #fff; border-color: transparent; box-shadow: none; }
 
     .card-actions {
       position: absolute;
