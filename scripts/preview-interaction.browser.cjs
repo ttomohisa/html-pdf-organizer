@@ -346,7 +346,14 @@ async function exercise(browser, buffer, width, height, mobile) {
     const saved = [...await fs.readFile(await download.path())];
     assert.equal(await page.evaluate(async data => (await PDFLib.PDFDocument.load(Uint8Array.from(data))).getPageCount(), saved), 4);
     await page.locator('#busyOverlay').waitFor({ state: 'hidden' });
+    if (mobile) {
+      // Mobile taps toggle individual pages without discarding an existing selection.
+      await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
+      await page.locator('.mobile-tools-dialog').getByRole('button', { name: /選択解除|Clear selection/i }).click();
+      assert.deepEqual(await selectedNumbers(), [], 'Clear removes the previous multi-selection');
+    }
     await page.locator('.page-card').first().locator('.thumb-frame').click();
+    assert.deepEqual(await selectedNumbers(), ['1'], 'Only the intended page will move');
     await page.evaluate(() => document.querySelector('#moveEndButton').click());
     await openRanges();
     await rangeField.fill('1, 12');
@@ -381,7 +388,7 @@ async function exercise(browser, buffer, width, height, mobile) {
     assert.equal(await page.locator('.workspace-guide').isVisible(), false, 'Reorder hint is hidden with no pages');
     await page.evaluate(() => document.getElementById('undoButton').click());
     assert.equal(await page.locator('.page-card').count(), 12, 'Undo restores every page');
-    assert.ok(await page.locator('.workspace-guide').isVisible(), 'Undo restores the reorder hint');
+    assert.equal(await page.locator('.workspace-guide').isVisible(), !mobile, 'Undo restores the desktop hint without taking mobile workspace space');
     // Use the same embedded encryption library to create a password-protected test PDF.
     const encrypted = await page.evaluate(async () => {
       const payload = document.getElementById('vendorPdfEncryptGzipBase64').textContent.trim();
