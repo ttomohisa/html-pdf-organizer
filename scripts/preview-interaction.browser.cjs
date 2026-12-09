@@ -107,6 +107,10 @@ async function exercise(browser, buffer, width, height, mobile) {
       await compactMore.click();
       const compactMenu = page.locator('#extraEditActions[open]');
       assert.ok(await compactMenu.getByRole('button', {name:/Remove every page|全ページを一覧から削除/}).isVisible());
+      assert.ok(await compactMenu.getByRole('button', {name:/左回転|Rotate left/i}).isVisible(), 'Rotation remains accessible on narrow desktop');
+      assert.ok(await compactMenu.getByRole('button', {name:/右回転|Rotate right/i}).isVisible());
+      assert.ok(await page.locator('#workspaceViewToggle').isVisible(), 'File view toggle remains accessible');
+      assert.ok(await page.locator('#zoomSlider').isVisible(), 'The original size slider remains accessible');
       await compactMenu.getByRole('button', {name:/Select by page number|ページ番号で選択/}).click();
       await page.locator('#pageRangesDialog[open]').waitFor();
       await page.keyboard.press('Escape');
