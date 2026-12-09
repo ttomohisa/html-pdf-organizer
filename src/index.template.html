@@ -2882,6 +2882,7 @@ SOFTWARE.</pre>
       history: [],
       future: [],
       pageRevision: 0,
+      workspaceView: "pages",
       renderQueue: [],
       activeRenders: 0,
       maxConcurrentRenders: 2,
@@ -4159,7 +4160,7 @@ SOFTWARE.</pre>
         outputProtection.enabled = false;
         outputProtection.password = "";
         elements.outputPasswordDialog.close();
-        updateOutputPasswordUi();
+        updateUiState();
         if (hadPassword) showToast(t("outputPasswordCleared"));
         return;
       }
@@ -4189,7 +4190,7 @@ SOFTWARE.</pre>
       outputProtection.enabled = true;
       outputProtection.password = password;
       elements.outputPasswordDialog.close();
-      updateOutputPasswordUi();
+      updateUiState();
       showToast(t("outputPasswordSet"));
     }
 
@@ -4386,8 +4387,10 @@ SOFTWARE.</pre>
       state.renderQueue.length = 0;
       elements.pagesGrid.classList.toggle("has-multiple-sources", new Set(state.pages.map(page => page.docId)).size > 1);
       const fragment = document.createDocumentFragment();
-      state.pages.forEach((page, index) => fragment.append(createPageCard(page, index)));
-      if (state.pages.length) fragment.append(createAddPdfCard());
+      if (state.workspaceView === "pages") {
+        state.pages.forEach((page, index) => fragment.append(createPageCard(page, index)));
+        if (state.pages.length) fragment.append(createAddPdfCard());
+      }
       elements.pagesGrid.replaceChildren(fragment);
       releaseUnusedDocuments();
       updateUiState();
@@ -4715,6 +4718,15 @@ SOFTWARE.</pre>
     let thumbnailObserver = null;
     const pdfThumbnailTasks = new Set();
     const activeThumbnailFrames = new Set();
+    const nearThumbnailFrames = new WeakSet();
+    function releaseOffscreenRaster(frame) {
+      if (state.pages.length <= 120 || frame.dataset.rendered !== "true" ||
+          !(frame.firstElementChild instanceof HTMLCanvasElement)) return;
+      const placeholder = document.createElement("div");
+      placeholder.className = "thumb-placeholder";
+      frame.replaceChildren(placeholder);
+      delete frame.dataset.rendered;
+    }
     function observeVisibleThumbnails() {
       if (elements.pagesGrid.hidden) return;
       const frames = elements.pagesGrid.querySelectorAll(".thumb-frame");
@@ -4729,15 +4741,13 @@ SOFTWARE.</pre>
           if (!frame.isConnected) return;
           const pageId = frame.dataset.pageId;
           if (entry.isIntersecting) {
+            nearThumbnailFrames.add(frame);
             if (!frame.dataset.rendered) enqueueThumbnail(pageId);
           } else {
+            nearThumbnailFrames.delete(frame);
             const pending = state.renderQueue.indexOf(pageId);
             if (pending >= 0) state.renderQueue.splice(pending, 1);
-            if (state.pages.length > 120 && frame.dataset.rendered === "true" &&
-                frame.firstElementChild instanceof HTMLCanvasElement) {
-              frame.replaceChildren();
-              delete frame.dataset.rendered;
-            }
+            releaseOffscreenRaster(frame);
           }
         });
       }, { rootMargin: "600px 0px" });
@@ -4792,6 +4802,9 @@ SOFTWARE.</pre>
           })
           .finally(() => {
             activeThumbnailFrames.delete(expectedFrame);
+            if (thumbnailObserver && expectedFrame.isConnected && !nearThumbnailFrames.has(expectedFrame)) {
+              releaseOffscreenRaster(expectedFrame);
+            }
             state.activeRenders -= 1;
             processRenderQueue();
           });
@@ -7821,7 +7834,7 @@ SOFTWARE.</pre>
         b.addEventListener("click",action); parent.append(b); return b;
       }
       const viewButtons=["pages","files"].map(value=>segment(viewControls,value,()=>{
-        if(state.isBusy||view===value)return; cancelPointerDrag(); view=value; renderGrid();
+        if(state.isBusy||view===value)return; cancelPointerDrag(); view=value; state.workspaceView=value; renderGrid();
       }));
       const densityButtons=Object.keys(widths).map(value=>segment(densityControls,value,()=>{
         if(!state.isBusy&&density!==value)setDensity(value);
@@ -7879,7 +7892,7 @@ SOFTWARE.</pre>
         if(focused)Array.from(sourceView.querySelectorAll(".source-row")).find(row=>row.dataset.sourceId===focused)?.focus({preventScroll:true});
       }
       function syncWorkspace(){
-        const hasPages=state.pages.length>0;if(!hasPages)view="pages";
+        const hasPages=state.pages.length>0;if(!hasPages){view="pages";state.workspaceView="pages";}
         viewbar.hidden=!hasPages;sourceView.hidden=!hasPages||view!=="files";elements.pagesGrid.hidden=!hasPages||view!=="pages";
         densityControls.hidden=view!=="pages";
         viewControls.setAttribute("aria-label",label("表示方法","View"));densityControls.setAttribute("aria-label",t("thumbnailSize"));
