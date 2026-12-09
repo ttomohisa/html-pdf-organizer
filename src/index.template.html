@@ -1863,6 +1863,8 @@ body.is-sorting .page-card.drag-source {
 .workspace-view-toggle[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
 .workspace-view-toggle:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .source-view[hidden],.workspace-view-toggle[hidden],.toolbar .zoom-control[hidden]{display:none!important}
+@media (761px <= width <= 1380px){.toolbar .workspace-view-toggle{width:36px;min-width:36px;padding:0;justify-content:center}.toolbar .workspace-view-toggle span{display:none}}
+@media (761px <= width <= 850px){.toolbar .zoom-control{padding-inline:2px;gap:3px}.toolbar .zoom-control input{width:56px}}
 .source-view{display:grid;gap:8px}
 .source-view-note{margin:0 0 4px;font-size:12px;color:var(--text-muted)}
 .source-row{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);text-align:start;cursor:pointer}
@@ -7889,7 +7891,7 @@ SOFTWARE.</pre>
           button.hidden = !hasPages;
           button.disabled = state.isBusy;
           button.setAttribute("aria-pressed", String(files));
-          button.setAttribute("aria-label", label("ファイル単位表示", "File view"));
+          button.setAttribute("aria-label", files ? label("ページ表示に切り替え", "Switch to page view") : label("ファイル表示に切り替え", "Switch to file view"));
           button.title = files ? label("ページ表示に切り替え", "Switch to page view") : label("ファイル表示に切り替え", "Switch to file view");
           const caption = document.createElement("span");
           caption.textContent = files ? label("ページ", "Pages") : label("ファイル", "Files");
