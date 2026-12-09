@@ -61,7 +61,7 @@ To split the entire current page list (regardless of selection), open **Save set
 
 Use **Add pages** (under **More** on mobile) to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
 
-Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, then use the existing move, rotation, delete, or save actions. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
+Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, including duplicates; tap or click it again to deselect them. Partially selected files show the selected count. Use the existing move, rotation, delete, or save actions. Blank pages appear as their own source entries. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
 
 ### Export options
 
@@ -80,9 +80,9 @@ Set a **Password** to protect the saved PDF with AES-256. The password is kept o
 
 ### Selecting pages
 
-In a narrow desktop window, open **More** in the toolbar to find **Select by page number** and **Move to page**.
+In a narrow desktop window, open **More** in the toolbar to find rotation controls, **Select by page number**, and **Move to page**.
 
-- Click a card to select it.
+- On desktop, click a card to select it; on mobile, tap a card to toggle its selection.
 - Use the checkbox to add or remove that page without clearing the current selection.
 - Hold `Ctrl` / `⌘` while clicking to toggle pages.
 - Hold `Shift` while clicking to select a range.
@@ -167,7 +167,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 - PDF has no standard native WebP image filter, so WebP is converted locally before embedding. Alpha/lossless WebP uses PNG; opaque lossy WebP uses high-quality JPEG.
 - Editing a digitally signed PDF invalidates its signature.
 - Bookmarks, attachments, forms, signatures, and other document-level data may not be preserved.
-- Large PDFs, high-resolution images, and PowerPoint decks with many slides or charts can consume substantial device memory.
+- When more than 120 pages are loaded, offscreen PDF/image thumbnails are discarded and regenerated as needed. Source data and undo history are still retained when needed; large PDFs, high-resolution images, and complex PowerPoint decks can consume substantial device memory.
 - Complex PowerPoint effects, charts, and unsupported content are rasterized for visual fidelity. Supported basic shapes are overlaid as vectors where possible, and a Unicode text layer is added for search/copy.
 - Word (DOCX) input is not supported yet.
 - The file size limit is 250 MiB per input file.
