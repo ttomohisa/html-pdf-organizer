@@ -1857,6 +1857,52 @@ body.is-sorting .page-card.drag-source {
 }
 
 
+
+.workspace-viewbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.workspace-viewbar[hidden],.source-view[hidden],.workspace-segment[hidden],.mobile-selection-actions[hidden]{display:none!important}
+.workspace-segment{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);background:var(--surface-muted);border-radius:10px}
+.workspace-segment button{border:0;border-radius:7px;background:transparent;color:var(--text-muted);font:inherit;font-size:12px;padding:7px 12px;cursor:pointer}
+.workspace-segment button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-sm);font-weight:700}
+.workspace-segment button:disabled,.source-row:disabled{opacity:.5;cursor:default}
+.workspace-segment button:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.toolbar .zoom-control{display:none}
+.source-view{display:grid;gap:8px}
+.source-view-note{margin:0 0 4px;font-size:12px;color:var(--text-muted)}
+.source-row{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);text-align:start;cursor:pointer}
+.source-row[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.source-row>svg{width:22px;height:22px;flex:none;color:var(--accent)}
+.source-row-copy{min-width:0;flex:1;display:grid;gap:3px}
+.source-row-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.source-row-detail{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
+.source-row-state{flex:none;font-size:12px;color:var(--accent)}
+.source-view .source-add{justify-self:start}
+.save-options-panel{width:min(310px,calc(100vw - 32px))}
+.save-options-summary{padding:8px;margin:0 0 4px;border-bottom:1px solid var(--line);color:var(--text-muted);font-size:12px}
+.button.save-option>.save-option-state{visibility:visible;color:var(--text-muted)}
+.button.save-option.is-active>.save-option-state,.button.save-option[aria-pressed="true"]>.save-option-state{color:var(--accent)}
+#paperSizeState{margin-inline-start:auto;color:var(--text-muted);font-size:11px}
+.mobile-selection-actions{display:none}
+@media(max-width:760px){
+.workspace-segment button{min-height:40px;padding:6px 9px}
+.pages-grid[data-density="large"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pages-grid[data-density="medium"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pages-grid[data-density="small"]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.pages-grid .select-indicator{min-width:32px;min-height:32px}
+.mobile-dock-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:2px}
+.mobile-dock-actions>:nth-child(n+2):nth-child(-n+4){display:none}
+.mobile-dock-actions .mobile-dock-button{min-height:40px;display:flex;justify-content:center;gap:6px}
+.mobile-dock-actions .mobile-dock-button span{font-size:11px}
+.export-bar:has(.mobile-selection-actions:not([hidden])){flex-wrap:wrap;row-gap:4px}
+.mobile-selection-actions{flex:0 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.mobile-selection-actions button{min-width:0;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--text);display:grid;align-content:center;justify-items:center;gap:2px;font:inherit;font-size:10px;cursor:pointer}
+.mobile-selection-actions button svg{width:18px;height:18px}
+.mobile-selection-actions button:disabled{opacity:.35}
+.mobile-selection-actions button.danger{color:var(--danger)}
+body:has(.mobile-selection-actions:not([hidden])) .main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+body:has(.mobile-selection-actions:not([hidden])) .toast-region{bottom:calc(160px + env(safe-area-inset-bottom))}
+.save-options-panel{width:auto;max-height:calc(100dvh - 150px - env(safe-area-inset-bottom))}
+}
+@media(max-width:389px){.pages-grid[data-density="small"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -1977,6 +2023,11 @@ body.is-sorting .page-card.drag-source {
         <button class="button danger ghost" id="clearAllButton" type="button" data-i18n-title="clearAll" data-i18n-aria-label="clearAll"><span id="clearAllIcon"></span><span class="button-label optional" data-i18n="clearAll">すべて削除</span></button>
       </div>
 
+      <div class="workspace-viewbar" id="workspaceViewbar" hidden>
+        <div class="workspace-segment" id="workspaceViewControls" role="group"></div>
+        <div class="workspace-segment" id="workspaceDensityControls" role="group"></div>
+      </div>
+      <div class="source-view" id="sourceView" hidden></div>
       <div class="pages-grid" id="pagesGrid" data-i18n-aria-label="pdfPageList" aria-label="PDFページ一覧"></div>
       <div class="empty-state" id="emptyState" hidden>
         <div>
@@ -1996,6 +2047,7 @@ body.is-sorting .page-card.drag-source {
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
+    <div class="mobile-selection-actions" id="mobileSelectionActions" hidden></div>
     <div class="filename-wrap" id="filenameWrap">
       <label class="save-filename-label" id="saveFilenameLabel" for="filenameInput" data-i18n="filenameLabel">保存ファイル名</label>
       <input class="filename-input" id="filenameInput" type="text" aria-labelledby="saveFilenameLabel" value="organized.pdf" maxlength="180" autocomplete="off" spellcheck="false">
@@ -2005,6 +2057,7 @@ body.is-sorting .page-card.drag-source {
         <span id="saveOptionsIcon" aria-hidden="true"></span><span data-i18n="saveOptions">保存設定</span><span class="save-options-indicator" aria-hidden="true"></span>
       </button>
       <div class="save-options-panel" id="saveOptionsPanel" hidden>
+        <div class="save-options-summary" id="saveOptionsSummary"></div>
         <button class="button ghost save-option" id="paperSizeButton" type="button" aria-haspopup="dialog" aria-controls="paperSizeDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 17h8M8 10v4m8-4v4"/></svg><span data-i18n="paperSize">用紙サイズ</span><span id="paperSizeState"></span></button>
         <button class="button ghost save-option" id="splitButton" type="button" aria-haspopup="dialog" aria-controls="splitDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.1 8.1 11.9 11.9M8.1 15.9 20 4"/></svg><span data-i18n="splitSave">分割して保存</span></button>
         <button class="button ghost save-option" id="watermarkButton" type="button" aria-haspopup="dialog" aria-controls="watermarkDialog"><span id="watermarkIcon" aria-hidden="true"></span><span data-i18n="watermark">透かし</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
@@ -4328,12 +4381,14 @@ SOFTWARE.</pre>
 
     function renderGrid() {
       if (thumbnailObserver) thumbnailObserver.disconnect();
+      for (const task of pdfThumbnailTasks) task.cancel();
       disposeThumbnailPptxHandles();
       state.renderQueue.length = 0;
       elements.pagesGrid.classList.toggle("has-multiple-sources", new Set(state.pages.map(page => page.docId)).size > 1);
-      const children = state.pages.map(createPageCard);
-      if (state.pages.length) children.push(createAddPdfCard());
-      elements.pagesGrid.replaceChildren(...children);
+      const fragment = document.createDocumentFragment();
+      state.pages.forEach((page, index) => fragment.append(createPageCard(page, index)));
+      if (state.pages.length) fragment.append(createAddPdfCard());
+      elements.pagesGrid.replaceChildren(fragment);
       releaseUnusedDocuments();
       updateUiState();
       observeVisibleThumbnails();
@@ -4658,24 +4713,42 @@ SOFTWARE.</pre>
     }
 
     let thumbnailObserver = null;
+    const pdfThumbnailTasks = new Set();
+    const activeThumbnailFrames = new Set();
     function observeVisibleThumbnails() {
+      if (elements.pagesGrid.hidden) return;
       const frames = elements.pagesGrid.querySelectorAll(".thumb-frame");
       if (!("IntersectionObserver" in window)) {
         frames.forEach((frame) => enqueueThumbnail(frame.dataset.pageId));
         return;
       }
-      thumbnailObserver = new IntersectionObserver((entries) => {
+      const observer = new IntersectionObserver((entries) => {
+        if (thumbnailObserver !== observer) return;
         entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          thumbnailObserver.unobserve(entry.target);
-          enqueueThumbnail(entry.target.dataset.pageId);
+          const frame = entry.target;
+          if (!frame.isConnected) return;
+          const pageId = frame.dataset.pageId;
+          if (entry.isIntersecting) {
+            if (!frame.dataset.rendered) enqueueThumbnail(pageId);
+          } else {
+            const pending = state.renderQueue.indexOf(pageId);
+            if (pending >= 0) state.renderQueue.splice(pending, 1);
+            if (state.pages.length > 120 && frame.dataset.rendered === "true" &&
+                frame.firstElementChild instanceof HTMLCanvasElement) {
+              frame.replaceChildren();
+              delete frame.dataset.rendered;
+            }
+          }
         });
-      }, { rootMargin: "400px 0px" });
-      frames.forEach((frame) => thumbnailObserver.observe(frame));
+      }, { rootMargin: "600px 0px" });
+      thumbnailObserver = observer;
+      frames.forEach((frame) => observer.observe(frame));
     }
 
     function enqueueThumbnail(pageId) {
       if (!pageId || state.renderQueue.includes(pageId)) return;
+      const frame = elements.pagesGrid.querySelector(`.thumb-frame[data-page-id="${CSS.escape(pageId)}"]`);
+      if (!frame || activeThumbnailFrames.has(frame) || frame.dataset.rendered === "true") return;
       state.renderQueue.push(pageId);
       processRenderQueue();
     }
@@ -4710,10 +4783,15 @@ SOFTWARE.</pre>
       while (state.activeRenders < state.maxConcurrentRenders && state.renderQueue.length) {
         const pageId = state.renderQueue.shift();
         const expectedFrame = elements.pagesGrid.querySelector(`.thumb-frame[data-page-id="${CSS.escape(pageId)}"]`);
+        if (!expectedFrame || activeThumbnailFrames.has(expectedFrame)) continue;
+        activeThumbnailFrames.add(expectedFrame);
         state.activeRenders += 1;
         renderThumbnail(pageId)
-          .catch((error) => showThumbnailError(pageId, error, expectedFrame))
+          .catch((error) => {
+            if (error?.name !== "RenderingCancelledException") showThumbnailError(pageId, error, expectedFrame);
+          })
           .finally(() => {
+            activeThumbnailFrames.delete(expectedFrame);
             state.activeRenders -= 1;
             processRenderQueue();
           });
@@ -4798,12 +4876,14 @@ SOFTWARE.</pre>
       canvas.style.width = `${Math.floor(viewport.width)}px`;
       canvas.style.height = `${Math.floor(viewport.height)}px`;
 
-      await pdfPage.render({
+      const task = pdfPage.render({
         canvasContext: context,
         viewport,
         transform: pixelRatio === 1 ? null : [pixelRatio, 0, 0, pixelRatio, 0, 0],
         background: "rgb(255,255,255)"
-      }).promise;
+      });
+      pdfThumbnailTasks.add(task);
+      try { await task.promise; } finally { pdfThumbnailTasks.delete(task); }
 
       if (!frame.isConnected || !state.pages.some((page) => page.id === pageId)) return;
       frame.replaceChildren(canvas);
@@ -6955,7 +7035,8 @@ SOFTWARE.</pre>
         if (action === "delete") deleteSelected();
         return;
       }
-      selectPage(card.dataset.pageId, event);
+      selectPage(card.dataset.pageId, window.matchMedia("(max-width: 760px)").matches
+        ? { ctrlKey: true } : event);
     });
 
     elements.pagesGrid.addEventListener("dblclick", (event) => {
@@ -7715,6 +7796,108 @@ SOFTWARE.</pre>
       syncMobileDock();
     })();
 
+
+
+    // View changes do not change the page sequence used for export.
+    (() => {
+      const mobile = window.matchMedia("(max-width: 760px)");
+      const label = (ja,en) => currentLanguage === "ja" ? ja : en;
+      const viewbar = $("#workspaceViewbar"), sourceView = $("#sourceView");
+      const viewControls = $("#workspaceViewControls"), densityControls = $("#workspaceDensityControls");
+      const selectionActions = $("#mobileSelectionActions"), summary = $("#saveOptionsSummary");
+      const widths = {small:120, medium:174, large:250};
+      let view = "pages", density = "medium";
+      try { const stored = localStorage.getItem("pdf-organizer-density"); if (Object.hasOwn(widths,stored)) density = stored; } catch {}
+      function setDensity(value, redraw=true) {
+        density=value;
+        document.documentElement.style.setProperty("--thumb-width",widths[value]+"px");
+        elements.pagesGrid.dataset.density=value;
+        elements.zoomSlider.value=String(widths[value]);
+        try { localStorage.setItem("pdf-organizer-density",value); } catch {}
+        if (redraw && state.pages.length) { cancelPointerDrag(); renderGrid(); }
+      }
+      function segment(parent,value,action) {
+        const b=document.createElement("button"); b.type="button"; b.dataset.value=value;
+        b.addEventListener("click",action); parent.append(b); return b;
+      }
+      const viewButtons=["pages","files"].map(value=>segment(viewControls,value,()=>{
+        if(state.isBusy||view===value)return; cancelPointerDrag(); view=value; renderGrid();
+      }));
+      const densityButtons=Object.keys(widths).map(value=>segment(densityControls,value,()=>{
+        if(!state.isBusy&&density!==value)setDensity(value);
+      }));
+      const proxies=[
+        [elements.rotateLeftButton,icons.rotateLeft,"rotateLeft"],
+        [elements.rotateRightButton,icons.rotateRight,"rotateRight"],
+        [elements.moveTargetButton,icons.moveTarget,"moveTarget"],
+        [elements.deleteButton,icons.trash,"delete"]
+      ].map(([source,icon,key])=>{
+        const b=document.createElement("button"); b.type="button";
+        if(key==="delete")b.className="danger";
+        b.innerHTML=icon+"<span></span>"; b.addEventListener("click",()=>source.click());
+        selectionActions.append(b); return {b,source,key};
+      });
+      function ranges(positions) {
+        const result=[]; let start=positions[0],end=start;
+        for(const p of positions.slice(1)){
+          if(p===end+1)end=p;
+          else{result.push(start===end?String(start):start+"–"+end);start=end=p;}
+        }
+        result.push(start===end?String(start):start+"–"+end);
+        return result.slice(0,6).join(", ")+(result.length>6?", …":"");
+      }
+      function updateSources(){
+        const focused=document.activeElement?.dataset?.sourceId;
+        const groups=new Map();
+        state.pages.forEach((page,index)=>{
+          if(!groups.has(page.docId))groups.set(page.docId,{ids:[],positions:[]});
+          const group=groups.get(page.docId);group.ids.push(page.id);group.positions.push(index+1);
+        });
+        const fragment=document.createDocumentFragment(),note=document.createElement("p");
+        note.className="source-view-note";
+        note.textContent=label("ファイルごとにページを選択できます。表示を切り替えてもページ順は変わりません。","Select pages by source file. Switching views does not change page order.");
+        fragment.append(note);
+        for(const [docId,group] of groups){
+          const doc=state.documents.get(docId),count=group.ids.filter(id=>state.selected.has(id)).length,all=count===group.ids.length;
+          const b=document.createElement("button");b.type="button";b.className="source-row";b.dataset.sourceId=docId;b.disabled=state.isBusy;
+          b.setAttribute("aria-pressed",String(all));
+          b.innerHTML=icons.file+'<span class="source-row-copy"><span class="source-row-name"></span><span class="source-row-detail"></span></span><span class="source-row-state"></span>';
+          b.querySelector(".source-row-name").textContent=doc?.name||"PDF";
+          b.querySelector(".source-row-detail").textContent=label(group.ids.length+"ページ · 現在の順番 "+ranges(group.positions),group.ids.length+" pages · Positions "+ranges(group.positions));
+          b.querySelector(".source-row-state").textContent=all?label("選択済み","Selected"):count?count+"/"+group.ids.length:label("選択","Select");
+          b.addEventListener("click",()=>{
+            if(state.isBusy)return;cancelPointerDrag();
+            for(const id of group.ids){if(all)state.selected.delete(id);else state.selected.add(id);}
+            state.lastSelectedId=all?null:group.ids.at(-1);refreshSelectionUi();
+          });
+          fragment.append(b);
+        }
+        const add=document.createElement("button");add.type="button";add.className="button source-add";add.disabled=state.isBusy;
+        add.innerHTML=icons.addFile+"<span></span>";add.querySelector("span").textContent=t("addPdf");
+        add.addEventListener("click",()=>elements.fileInput.click());bindDropZone(add);fragment.append(add);
+        sourceView.replaceChildren(fragment);
+        if(focused)Array.from(sourceView.querySelectorAll(".source-row")).find(row=>row.dataset.sourceId===focused)?.focus({preventScroll:true});
+      }
+      function syncWorkspace(){
+        const hasPages=state.pages.length>0;if(!hasPages)view="pages";
+        viewbar.hidden=!hasPages;sourceView.hidden=!hasPages||view!=="files";elements.pagesGrid.hidden=!hasPages||view!=="pages";
+        densityControls.hidden=view!=="pages";
+        viewControls.setAttribute("aria-label",label("表示方法","View"));densityControls.setAttribute("aria-label",t("thumbnailSize"));
+        viewButtons.forEach((b,i)=>{b.textContent=i?label("ファイル","Files"):label("ページ","Pages");b.setAttribute("aria-pressed",String(view===b.dataset.value));b.disabled=state.isBusy;});
+        densityButtons.forEach((b,i)=>{b.textContent=[label("小","Small"),label("中","Medium"),label("大","Large")][i];b.setAttribute("aria-pressed",String(density===b.dataset.value));b.disabled=state.isBusy;});
+        if(!sourceView.hidden)updateSources();else sourceView.replaceChildren();
+        selectionActions.hidden=!mobile.matches||!hasPages||!state.selected.size;
+        proxies.forEach(({b,source,key})=>{b.querySelector("span").textContent=key==="moveTarget"?label("移動","Move"):t(key);b.setAttribute("aria-label",t(key));b.disabled=source.disabled;});
+        const total=state.pages.length,selected=state.selected.size;
+        summary.textContent=label("全 "+total+"ページ"+(selected?" · 選択 "+selected+"ページ":""),total+" pages"+(selected?" · "+selected+" selected":""));
+        const flags=[[elements.watermarkButton,!!state.watermark],[elements.pageNumbersButton,state.pageNumbers],[elements.imageCompressionButton,state.compressImages],[elements.saveOptionsPasswordButton,outputProtection.enabled&&!!outputProtection.password]];
+        for(const [button,active] of flags){const indicator=button.querySelector(".save-option-state");indicator.removeAttribute("data-i18n");indicator.removeAttribute("aria-hidden");indicator.textContent=active?label("オン","On"):label("オフ","Off");}
+        if(state.paperSize==="original")elements.paperSizeState.textContent=label("元のサイズ","Original");
+      }
+      const previousUpdate=updateUiState;updateUiState=function workspaceUpdate(){previousUpdate();syncWorkspace();};
+      mobile.addEventListener("change",()=>{if(state.pages.length){cancelPointerDrag();renderGrid();}else syncWorkspace();});
+      setDensity(density,false);syncWorkspace();
+    })();
 
     applyLanguage(currentLanguage, false);
     }
