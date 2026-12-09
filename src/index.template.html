@@ -1347,7 +1347,7 @@
 
     /* Keep these actions compact even when the workspace reaches its desktop width cap. */
     .toolbar :is(#moveStartButton, #moveEndButton, #rotateLeftButton, #rotateRightButton) .button-label { display: none; }
-    @media (761px <= width <= 1380px) {
+    @media (min-width: 761px) {
       .toolbar .button-label.optional { display: none; }
       .toolbar-spacer { flex-basis: 0; }
       .zoom-control input { width: 70px; }
@@ -1860,16 +1860,16 @@ body.is-sorting .page-card.drag-source {
 
 .workspace-view-toggle{flex:none;white-space:nowrap;gap:5px}
 .workspace-view-toggle svg{width:18px;height:18px;flex:none}
-.workspace-view-toggle[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.workspace-view-toggle[aria-pressed="true"],.toolbar .workspace-view-toggle[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
 .workspace-view-toggle:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .source-view[hidden],.workspace-view-toggle[hidden],.toolbar .zoom-control[hidden]{display:none!important}
-@media (761px <= width <= 1380px){.toolbar .workspace-view-toggle{width:36px;min-width:36px;padding:0;justify-content:center}.toolbar .workspace-view-toggle span{display:none}}
+@media (min-width: 761px){.toolbar .workspace-view-toggle{width:36px;min-width:36px;padding:0;justify-content:center}.toolbar .workspace-view-toggle span{display:none}}
 @media (761px <= width <= 1100px){
   .toolbar :is(#rotateLeftButton,#rotateRightButton){display:none}
   .toolbar .zoom-control{padding-inline:2px;gap:3px}
   .toolbar .zoom-control input{width:clamp(56px,8vw,96px)}
 }
-@media (761px <= width <= 1380px){
+@media (min-width: 761px){
   .toolbar .workspace-view-toggle{flex:0 0 36px}
   .toolbar .selection-status{padding-inline:4px;min-width:70px}
 }
