@@ -1864,7 +1864,15 @@ body.is-sorting .page-card.drag-source {
 .workspace-view-toggle:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .source-view[hidden],.workspace-view-toggle[hidden],.toolbar .zoom-control[hidden]{display:none!important}
 @media (761px <= width <= 1380px){.toolbar .workspace-view-toggle{width:36px;min-width:36px;padding:0;justify-content:center}.toolbar .workspace-view-toggle span{display:none}}
-@media (761px <= width <= 850px){.toolbar .zoom-control{padding-inline:2px;gap:3px}.toolbar .zoom-control input{width:56px}}
+@media (761px <= width <= 1100px){
+  .toolbar :is(#rotateLeftButton,#rotateRightButton){display:none}
+  .toolbar .zoom-control{padding-inline:2px;gap:3px}
+  .toolbar .zoom-control input{width:clamp(56px,8vw,96px)}
+}
+@media (761px <= width <= 1380px){
+  .toolbar .workspace-view-toggle{flex:0 0 36px}
+  .toolbar .selection-status{padding-inline:4px;min-width:70px}
+}
 .source-view{display:grid;gap:8px}
 .source-view-note{margin:0 0 4px;font-size:12px;color:var(--text-muted)}
 .source-row{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);text-align:start;cursor:pointer}
@@ -7728,10 +7736,10 @@ SOFTWARE.</pre>
             createMobileTool(elements.selectAllButton, icons.selectAll, t("selectAll")),
             createMobileTool(elements.undoButton, icons.undo, t("undo")),
             createMobileTool(elements.redoButton, icons.redo, t("redo")),
-            createMobileTool(elements.rotateLeftButton, icons.rotateLeft, t("rotateLeft")),
-            createMobileTool(elements.rotateRightButton, icons.rotateRight, t("rotateRight")),
             createMobileTool(elements.deleteButton, icons.trash, t("delete"), true)
           ] : []),
+          createMobileTool(elements.rotateLeftButton, icons.rotateLeft, t("rotateLeft")),
+          createMobileTool(elements.rotateRightButton, icons.rotateRight, t("rotateRight")),
           createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
           ...(!compact ? [createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert"))] : []),
           createMobileTool(elements.clearSelectionButton, icons.clearSelection, t("clearSelection")),
