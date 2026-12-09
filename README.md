@@ -51,17 +51,17 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 1. Add one or more PDF, JPG, PNG, WebP, or PowerPoint (PPTX) files. You can drag and drop them together in one batch.
 2. PDF pages, images, and PowerPoint slides appear in the same card list. Drag cards to change the order.
 3. Select multiple pages and drag one selected card to move the group together. Use `To start` / `To end` in the toolbar, or `Move selection to start` / `Move selection to end` under mobile `More`, to move the group directly to an edge while keeping its current page order.
-4. On mobile, tap cards to add or remove them from the selection. Selected-page actions appear above the save buttons. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
+4. On mobile, tap cards to add or remove them from the selection. The compact toolbar shows rotation and delete when pages are selected; other editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
 5. Rotate, preview, or delete pages from the toolbar or card controls. Image cards also let you choose `Fit`, `Fill`, or `Original Size`.
 6. Save all pages or only the selection. With one source file, the default filename adds `_organized.pdf` to the original name without its extension. With multiple source files, it defaults to `organized.pdf`. On mobile, selecting pages reveals **Save selected** in the save bar.
 
-Use **Move to page** to move selected pages before or after an unselected page number (**Move** in the mobile selection bar, also available under **More**). The destination thumbnail helps identify the page. Undo restores the previous order. When multiple source files are present, mobile cards show their original filenames. In the preview, check or uncheck **Select page** while browsing; selection stays in sync with the list.
+Use **Move to page** to move selected pages before or after an unselected page number (under **More** on mobile). The destination thumbnail helps identify the page. Undo restores the previous order. When multiple source files are present, mobile cards show their original filenames. In the preview, check or uncheck **Select page** while browsing; selection stays in sync with the list.
 
 To split the entire current page list (regardless of selection), open **Save settings → Split and save**, mark the first page of each new PDF, and name the parts. Save them together in a ZIP; repeated names receive a numeric suffix. Current PDF export settings apply to each part, and page numbers restart at 1 when enabled. If password protection is enabled, each PDF is encrypted with AES-256; the ZIP itself is not encrypted. With image compression enabled, the notification reports the combined PDF sizes before and after compression, before encryption if applicable.
 
 Use **Add pages** (under **More** on mobile) to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
 
-Use **Pages / Files** above the workspace to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, then use the existing move, rotation, delete, or save actions. Switching views never changes the export order. Choose **Small / Medium / Large** in page view to change thumbnail density. Only this display preference is saved locally; the files and page contents are not stored by this setting.
+Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, then use the existing move, rotation, delete, or save actions. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
 
 ### Export options
 
