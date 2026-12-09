@@ -65,18 +65,19 @@ async function exercise(browser, buffer, width, height, mobile) {
         getComputedStyle(inner).backgroundColor,
         getComputedStyle(inner).borderTopWidth === '0px' || getComputedStyle(inner).borderTopColor === 'rgba(0, 0, 0, 0)'
       ];
-    }), ['8px', '16px', 'rgba(0, 0, 0, 0)', true], 'The editing bar uses flat controls and 8px spacing');
+    }), [mobile ? '4px' : '8px', mobile ? '8px' : '16px', 'rgba(0, 0, 0, 0)', true], 'The editing bar uses flat, compact controls');
     assert.equal(await page.locator('#addButton').isVisible(), !mobile, 'Only the desktop editing toolbar has the top add button');
     if (mobile) {
       await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
-      assert.equal(await page.locator('.mobile-tools-dialog').getByRole('button', { name: /^(やり直す|Redo)$/i }).count(), 0);
+      assert.equal(await page.locator('.mobile-tools-dialog').getByRole('button', { name: /^(やり直す|Redo)$/i }).count(), 1);
       const menu = page.locator('.mobile-tools-dialog');
       const rangeIcon = await menu.getByRole('button', { name: /ページ番号で選択|Select by page number/i }).locator('svg').innerHTML();
       const moveIcon = await menu.getByRole('button', { name: /移動先を指定|Move to page/i }).locator('svg').innerHTML();
       assert.notEqual(moveIcon, rangeIcon, 'Moving and selecting have distinct icons');
       assert.equal(moveIcon, await page.locator('#moveTargetButton svg').innerHTML(), 'Move icon matches desktop');
       await page.locator('.mobile-tools-close').click();
-      assert.ok(await page.locator('.mobile-edit-dock').getByRole('button', { name: /^(やり直す|Redo)$/i }).isVisible());
+      assert.ok(await page.locator('.mobile-edit-dock').getByRole('button', { name: /^(元に戻す|Undo)$/i }).isVisible());
+      assert.ok(await editingBar.evaluate(bar => bar.getBoundingClientRect().height <= 56 && bar.scrollWidth <= bar.clientWidth + 1), 'Mobile toolbar fits in one row');
     }
     if (!mobile) {
       const originalViewport = page.viewportSize();
