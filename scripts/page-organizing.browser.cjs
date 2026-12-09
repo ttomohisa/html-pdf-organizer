@@ -41,6 +41,25 @@ async function run(browser) {
     });
     await page.locator('#fileInput').setInputFiles(fixtures.map((data,i) => ({name:'source-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')})));
     await count(page,3,0);
+    const density = page.locator('#workspaceDensityControls');
+    await density.locator('[data-value="small"]').click();
+    assert.equal(await page.locator('#pagesGrid').getAttribute('data-density'),'small');
+    await density.locator('[data-value="large"]').click();
+    assert.equal(await page.locator('#pagesGrid').getAttribute('data-density'),'large');
+    await density.locator('[data-value="medium"]').click();
+    await page.locator('#workspaceViewControls [data-value="files"]').click();
+    assert.ok(await page.locator('#pagesGrid').isHidden());
+    assert.equal(await page.locator('.source-row').count(),2);
+    await page.locator('.source-row').filter({hasText:'source-1.pdf'}).click();
+    assert.equal(await page.locator('.source-row').filter({hasText:'source-1.pdf'}).getAttribute('aria-pressed'),'true');
+    await page.locator('#moveStartButton').click();
+    assert.deepEqual(await save(page,'#saveAllButton'),[[300,500,0],[400,600,0],[700,400,0]]);
+    await page.locator('#undoButton').click();
+    await page.locator('#workspaceViewControls [data-value="pages"]').click();
+    await count(page,3,1);
+    assert.deepEqual(await save(page,'#saveAllButton'),[[400,600,0],[700,400,0],[300,500,0]]);
+    await page.locator('#clearSelectionButton').click();
+    await count(page,3,0);
     await select(page,'#selectOddButton');
     await count(page,3,2);
     await select(page,'#invertSelectionButton');
@@ -69,6 +88,12 @@ async function run(browser) {
     await count(page,6,1);
     assert.equal(await page.locator('.page-card').nth(4).evaluate(card => card.classList.contains('selected')), true, 'Redo selects the restored blank page');
     await page.locator('#saveOptionsButton').click();
+    assert.match(await page.locator('#saveOptionsSummary').innerText(), /6ページ/);
+    assert.equal(await page.locator('#imageCompressionButton .save-option-state').innerText(),'オフ');
+    assert.equal(await page.locator('#paperSizeState').innerText(),'元のサイズ');
+    await page.locator('#imageCompressionButton').click();
+    assert.equal(await page.locator('#imageCompressionButton .save-option-state').innerText(),'オン');
+    await page.locator('#imageCompressionButton').click();
     await page.locator('#paperSizeButton').click();
     await page.locator('#paperSizeInput').selectOption('a4p');
     await page.locator('#paperSizeForm button[type=submit]').click();
@@ -84,6 +109,11 @@ async function run(browser) {
     assert.equal(selected.length,3);
     assert.deepEqual(selected,standardized.slice(0,3));
     await page.setViewportSize({width:390,height:844});
+    await page.locator('#mobileSelectionActions').waitFor({state:'visible'});
+    await page.locator('.page-card').first().locator('.thumb-frame').click();
+    await count(page,6,2);
+    await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
+    await count(page,6,3);
     const more = page.locator('.mobile-dock-button').filter({hasText:'その他'});
     await more.click();
     await page.locator('.mobile-tools-action').filter({hasText:'ページを追加'}).click();
@@ -102,6 +132,25 @@ async function run(browser) {
         return b.left>=bounds.left && b.right<=bounds.right;
       });
     }), 'Paper summary does not push save buttons outside the 320px bar');
+    // Large documents release offscreen raster thumbnails and recreate them on return.
+    const large = await context.newPage();
+    await large.setViewportSize({width:1280,height:800});
+    await large.goto(app);
+    await large.locator('#initialDropIcon svg').waitFor();
+    const bigPdf = await large.evaluate(async () => {
+      const doc = await PDFLib.PDFDocument.create();
+      for (let i=0;i<140;i++) doc.addPage([400,600]).drawText(String(i+1));
+      return doc.saveAsBase64();
+    });
+    await large.locator('#fileInput').setInputFiles({name:'large.pdf',mimeType:'application/pdf',buffer:Buffer.from(bigPdf,'base64')});
+    await count(large,140,0);
+    const first = large.locator('.thumb-frame').first();
+    await first.locator('canvas').waitFor();
+    await large.evaluate(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+    await first.locator('canvas').waitFor({state:'detached'});
+    await large.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+    await first.locator('canvas').waitFor();
+    await large.close();
     console.log('Page organizing browser regression passed.');
   } finally { await context.close(); }
 }
