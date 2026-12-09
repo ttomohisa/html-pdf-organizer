@@ -116,7 +116,14 @@ async function run(browser) {
     assert.ok(await page.locator('#sourceView').isVisible());
     await mobileToggle.click();
     await count(page,6,3);
-    assert.ok(await page.locator('.mobile-edit-dock').evaluate(el => el.getBoundingClientRect().height <= 56), 'Mobile editing toolbar stays in one compact row');
+    const dock = page.locator('.mobile-edit-dock');
+    assert.ok(await dock.evaluate(el => el.getBoundingClientRect().height <= 100), 'Mobile editing toolbar fits in its existing two rows');
+    const mobileActions = dock.locator('.mobile-dock-actions button');
+    assert.equal(await mobileActions.count(),5);
+    const buttonGeometry = () => mobileActions.evaluateAll(buttons=>buttons.map(b=>({x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight})));
+    const originalGeometry = await buttonGeometry();
+    for (const b of await mobileActions.all()) assert.ok(await b.isVisible(), 'All five original actions stay visible');
+    for (const b of await dock.locator('.mobile-history-button').all()) assert.ok(await b.isVisible(), 'Undo and redo stay visible');
     assert.equal(await page.locator('#mobileSelectionActions').count(),0);
     await page.locator('.page-card').first().locator('.thumb-frame').click();
     await count(page,6,2);
@@ -124,6 +131,22 @@ async function run(browser) {
     await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
     await count(page,6,3);
     assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), ['2','3','5']);
+    assert.deepEqual(await buttonGeometry(),originalGeometry,'Action positions are stable across selection changes');
+    await dock.locator('.mobile-clear-selection').click();
+    await count(page,6,0);
+    assert.deepEqual(await buttonGeometry(),originalGeometry,'Clearing selection does not move actions');
+    await page.locator('.page-card').first().locator('.thumb-frame').click();
+    await count(page,6,1);
+    assert.deepEqual(await buttonGeometry(),originalGeometry);
+    if (process.env.PDF_ORGANIZER_SCREENSHOTS) {
+      const dir = path.join(path.dirname(process.env.PDF_ORGANIZER_SCREENSHOTS),'workspace');
+      await fs.mkdir(dir,{recursive:true});
+      await page.screenshot({path:path.join(dir,'mobile-pages-selected.png')});
+      await mobileToggle.click();
+      await page.screenshot({path:path.join(dir,'mobile-files-selected.png')});
+      await mobileToggle.click();
+      await count(page,6,1);
+    }
     const more = page.locator('.mobile-dock-button').filter({hasText:'その他'});
     await more.click();
     await page.locator('.mobile-tools-action').filter({hasText:'ページを追加'}).click();
@@ -133,6 +156,14 @@ async function run(browser) {
     await page.locator('.mobile-tools-action').filter({hasText:'ページ番号で選択'}).click();
     await page.locator('#selectEvenButton').click();
     await count(page,6,3);
+    for (const width of [320,360,390,430]) {
+      await page.setViewportSize({width,height:620});
+      assert.ok(await dock.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height <= 100), 'Dock fits at '+width+'px');
+      assert.ok(await mobileToggle.isVisible());
+      assert.ok(await dock.locator('.mobile-clear-selection').isVisible());
+      assert.ok(await dock.locator('.mobile-dock-top').evaluate(el => [...el.children].filter(x=>x.getClientRects().length).every(x=>x.getBoundingClientRect().right<=el.getBoundingClientRect().right+1)), 'Status row fits at '+width+'px');
+      assert.equal(await page.locator('#pagesGrid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3,'Three-column page grid is preserved');
+    }
     await page.setViewportSize({width:320,height:620});
     assert.ok(await page.locator('#exportPaperSummary').isVisible());
     assert.ok(await page.locator('#exportBar').evaluate(el => {
