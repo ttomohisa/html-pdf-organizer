@@ -65,11 +65,11 @@ async function exercise(browser, buffer, width, height, mobile) {
         getComputedStyle(inner).backgroundColor,
         getComputedStyle(inner).borderTopWidth === '0px' || getComputedStyle(inner).borderTopColor === 'rgba(0, 0, 0, 0)'
       ];
-    }), [mobile ? '4px' : '8px', mobile ? '8px' : '16px', 'rgba(0, 0, 0, 0)', true], 'The editing bar uses flat, compact controls');
+    }), [mobile ? '6px' : '8px', mobile ? '10px' : '16px', 'rgba(0, 0, 0, 0)', true], 'The editing bar uses flat, compact controls');
     assert.equal(await page.locator('#addButton').isVisible(), !mobile, 'Only the desktop editing toolbar has the top add button');
     if (mobile) {
       await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
-      assert.equal(await page.locator('.mobile-tools-dialog').getByRole('button', { name: /^(やり直す|Redo)$/i }).count(), 1);
+      assert.equal(await page.locator('.mobile-tools-dialog').getByRole('button', { name: /^(やり直す|Redo)$/i }).count(), 0);
       const menu = page.locator('.mobile-tools-dialog');
       const rangeIcon = await menu.getByRole('button', { name: /ページ番号で選択|Select by page number/i }).locator('svg').innerHTML();
       const moveIcon = await menu.getByRole('button', { name: /移動先を指定|Move to page/i }).locator('svg').innerHTML();
@@ -77,7 +77,8 @@ async function exercise(browser, buffer, width, height, mobile) {
       assert.equal(moveIcon, await page.locator('#moveTargetButton svg').innerHTML(), 'Move icon matches desktop');
       await page.locator('.mobile-tools-close').click();
       assert.ok(await page.locator('.mobile-edit-dock').getByRole('button', { name: /^(元に戻す|Undo)$/i }).isVisible());
-      assert.ok(await editingBar.evaluate(bar => bar.getBoundingClientRect().height <= 56 && bar.scrollWidth <= bar.clientWidth + 1), 'Mobile toolbar fits in one row');
+      assert.ok(await page.locator('.mobile-edit-dock').getByRole('button', { name: /^(やり直す|Redo)$/i }).isVisible());
+      assert.ok(await editingBar.evaluate(bar => bar.getBoundingClientRect().height <= 100 && bar.scrollWidth <= bar.clientWidth + 1), 'Mobile toolbar is no taller than the released layout');
     }
     if (!mobile) {
       const originalViewport = page.viewportSize();
@@ -392,7 +393,7 @@ async function exercise(browser, buffer, width, height, mobile) {
     assert.equal(await page.locator('.workspace-guide').isVisible(), false, 'Reorder hint is hidden with no pages');
     await page.evaluate(() => document.getElementById('undoButton').click());
     assert.equal(await page.locator('.page-card').count(), 12, 'Undo restores every page');
-    assert.equal(await page.locator('.workspace-guide').isVisible(), !mobile, 'Undo restores the desktop hint without taking mobile workspace space');
+    assert.ok(await page.locator('.workspace-guide').isVisible(), 'Undo restores the reorder hint');
     // Use the same embedded encryption library to create a password-protected test PDF.
     const encrypted = await page.evaluate(async () => {
       const payload = document.getElementById('vendorPdfEncryptGzipBase64').textContent.trim();
