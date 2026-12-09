@@ -1878,6 +1878,7 @@ body.is-sorting .page-card.drag-source {
 
 .source-row{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);text-align:start;cursor:pointer}
 .source-row[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.source-row[aria-pressed="mixed"]{border-color:var(--accent)}
 .source-row>svg{width:22px;height:22px;flex:none;color:var(--accent)}
 .source-row-copy{min-width:0;flex:1;display:grid;gap:3px}
 .source-row-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
@@ -2060,7 +2061,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.7.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.8.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2368,12 +2369,12 @@ body.is-sorting .page-card.drag-source {
         <h3 id="mobileHelpHeading" data-i18n="helpMobileHeading">スマホでの使い方</h3>
         <ol class="help-steps">
           <li><strong data-i18n="helpStepAdd">ファイルを追加</strong><span data-i18n="helpMobileAdd">「ファイルを選択」からPDF・画像・PowerPointを開きます。</span></li>
-          <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpMobileEdit">カードを長押しして、置きたい位置まで動かします。回転や削除をするときは、ページを選んで画面下のボタンを押します。</span></li>
+          <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpMobileEdit">カードを長押しして、置きたい位置まで動かします。回転や削除をするときは、ページを選んで一覧上部のツールバーを使います。</span></li>
           <li><strong data-i18n="helpStepSave">PDFを保存</strong><span data-i18n="helpMobileSave">「すべて保存」か「選択を保存」をタップします。ファイル名を変えるときは「保存設定」を開きます。</span></li>
         </ol>
         <details class="help-disclosure">
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
-          <p data-i18n="helpMobileSelect">右上のチェックで複数選択できます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
+          <p data-i18n="helpMobileSelect">カードをタップすると選択を追加・解除できます。「ファイル」に切り替えると、元ファイルごとにまとめて選べます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
           <p data-i18n="helpMobileTools">離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。</p>
           <p data-i18n="helpMobilePreview">右下のボタンでプレビューを開き、指2本で拡大・縮小します。別のページに飛ぶときは上の番号をタップして入力し、確定します。下のチェックでページを選べます。</p>
         </details>
@@ -2387,14 +2388,14 @@ body.is-sorting .page-card.drag-source {
         </ol>
         <details class="help-disclosure">
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
-          <p data-i18n="helpDesktopSelect">右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
+          <p data-i18n="helpDesktopSelect">右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
           <p data-i18n="helpDesktopTools">選んだページを別のページの前後へ移すには、「移動先を指定」を開きます。複製と白紙の挿入には「ページを追加」を使います。画面幅が狭いと、一部のボタンは「その他」に入ります。</p>
           <p data-i18n="helpDesktopPreview">カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。</p>
         </details>
       </section>
       <details class="help-disclosure">
         <summary data-i18n="helpOutputTools">保存設定と分割</summary>
-        <p data-i18n="helpSaveSettings">「保存設定」で透かしやページ番号を付けたり、画像を圧縮したりできます。パスワードもここで指定します。</p>
+        <p data-i18n="helpSaveSettings">「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。</p>
         <p data-i18n="helpPaper">「用紙サイズ」を変えなければ、元のサイズで保存します。「用紙サイズ」でA4やLetterに揃えると、リンク・フォーム・注釈は残りません。</p>
         <p data-i18n="helpSplit">「分割して保存」を開き、2つ目以降のPDFが始まるページにチェックを付けます。選択したページだけでなく、一覧全体が分割の対象です。PDFはZIPでまとめて保存します。</p>
       </details>
@@ -2428,7 +2429,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.7.0</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.8.0</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -3119,17 +3120,17 @@ SOFTWARE.</pre>
         helpDesktopEdit: "カードをドラッグして順番を変えます。回転や削除は、ページを選んでツールバーから操作します。",
         helpDesktopSave: "全部まとめるなら「すべて保存」を選びます。一部だけなら、必要なページを選んで保存します。",
         helpMobileAdd: "「ファイルを選択」からPDF・画像・PowerPointを開きます。",
-        helpMobileEdit: "カードを長押しして、置きたい位置まで動かします。回転や削除をするときは、ページを選んで画面下のボタンを押します。",
+        helpMobileEdit: "カードを長押しして、置きたい位置まで動かします。回転や削除をするときは、ページを選んで一覧上部のツールバーを使います。",
         helpMobileSave: "「すべて保存」か「選択を保存」をタップします。ファイル名を変えるときは「保存設定」を開きます。",
         helpPageTools: "選択・移動・プレビュー",
-        helpDesktopSelect: "右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
+        helpDesktopSelect: "右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
         helpDesktopTools: "選んだページを別のページの前後へ移すには、「移動先を指定」を開きます。複製と白紙の挿入には「ページを追加」を使います。画面幅が狭いと、一部のボタンは「その他」に入ります。",
         helpDesktopPreview: "カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。",
-        helpMobileSelect: "右上のチェックで複数選択できます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
+        helpMobileSelect: "カードをタップすると選択を追加・解除できます。「ファイル」に切り替えると、元ファイルごとにまとめて選べます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
         helpMobileTools: "離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。",
         helpMobilePreview: "右下のボタンでプレビューを開き、指2本で拡大・縮小します。別のページに飛ぶときは上の番号をタップして入力し、確定します。下のチェックでページを選べます。",
         helpOutputTools: "保存設定と分割",
-        helpSaveSettings: "「保存設定」で透かしやページ番号を付けたり、画像を圧縮したりできます。パスワードもここで指定します。",
+        helpSaveSettings: "「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。",
         helpPaper: "「用紙サイズ」を変えなければ、元のサイズで保存します。「用紙サイズ」でA4やLetterに揃えると、リンク・フォーム・注釈は残りません。",
         helpSplit: "「分割して保存」を開き、2つ目以降のPDFが始まるページにチェックを付けます。選択したページだけでなく、一覧全体が分割の対象です。PDFはZIPでまとめて保存します。",
         helpImageLayout: "Fitなら画像全体がA4に収まります。FillはA4いっぱいに広げ、はみ出す部分を切り取ります。画像に合わせて用紙サイズを変えるならOriginal Sizeを選びます。",
@@ -3394,17 +3395,17 @@ SOFTWARE.</pre>
         helpDesktopEdit: "Drag the cards into order. To rotate or delete pages, select them and use the toolbar.",
         helpDesktopSave: "Use Save all for the whole list. To save only some pages, select them first.",
         helpMobileAdd: "Tap Choose files and pick a PDF, image, or PowerPoint file.",
-        helpMobileEdit: "Touch and hold a card, then drag it where you want it. To rotate or delete pages, select them and use the buttons at the bottom.",
+        helpMobileEdit: "Touch and hold a card, then drag it where you want it. To rotate or delete pages, select them and use the toolbar above the list.",
         helpMobileSave: "Tap Save all or Save selected. Change the filename in Save settings.",
         helpPageTools: "Select, move, and preview pages",
-        helpDesktopSelect: "Use the checkboxes to select several pages, or Shift-click for a range. In Select by page number, enter numbers like 2-5, 9. You can also choose odd or even pages, select by source file, or invert the selection.",
+        helpDesktopSelect: "Use the checkboxes to select several pages, or Shift-click for a range. Switch to Files to select pages by source file. In Select by page number, enter numbers like 2-5, 9. You can also choose odd or even pages, select by source file, or invert the selection.",
         helpDesktopTools: "Use Move to page to place selected pages before or after another page. Add pages lets you duplicate pages or insert a blank sheet. In a narrow window, look under More for some actions.",
         helpDesktopPreview: "Double-click a card to preview it. Use the arrow keys to go back or forward. To jump to a page, edit the number at the top and press Enter.",
-        helpMobileSelect: "Tap the top-right checkboxes to select several pages. To select by number, open More → Select by page number and enter something like 2-5, 9. The same menu also lets you select odd or even pages, select by source file, or invert the selection.",
+        helpMobileSelect: "Tap cards to add or remove pages from the selection. Switch to Files to select pages by source file. To select by number, open More → Select by page number and enter something like 2-5, 9. The same menu also lets you select odd or even pages, select by source file, or invert the selection.",
         helpMobileTools: "To move pages across the list, tap More → Move to page. For duplicates or blank pages, tap Add pages in the same menu.",
         helpMobilePreview: "Tap the button at the lower right of a card to preview it, then pinch to zoom. To jump to another page, tap the number at the top, enter a page number, and tap Go. To select the page, tap the checkbox below it.",
         helpOutputTools: "Save settings and splitting",
-        helpSaveSettings: "Use Save settings to add a watermark or page numbers, compress images, or set a password.",
+        helpSaveSettings: "Use Save settings to check the page counts and current settings, add a watermark or page numbers, compress images, or set a password.",
         helpPaper: "Pages keep their original sizes unless you change Paper size. Fitting to A4 or Letter removes links, forms, and annotations.",
         helpSplit: "In Split and save, mark where each new PDF starts. The app splits the whole list, regardless of your selection, and saves the PDFs in a ZIP.",
         helpImageLayout: "Choose Fit to keep the entire image on an A4 page, or Fill to cover the page and crop the edges. Original Size makes the page fit the image.",
@@ -4398,6 +4399,7 @@ SOFTWARE.</pre>
 
     function renderGrid() {
       if (thumbnailObserver) thumbnailObserver.disconnect();
+      thumbnailObserver = null;
       for (const task of pdfThumbnailTasks) task.cancel();
       disposeThumbnailPptxHandles();
       state.renderQueue.length = 0;
@@ -7084,7 +7086,8 @@ SOFTWARE.</pre>
       if (!card || event.target.closest("button, select")) return;
       if (event.key === " " || event.key === "Enter") {
         event.preventDefault();
-        selectPage(card.dataset.pageId, event);
+        selectPage(card.dataset.pageId, window.matchMedia("(max-width: 760px)").matches && !event.shiftKey
+          ? { ctrlKey: true } : event);
       }
     });
 
@@ -7880,7 +7883,7 @@ SOFTWARE.</pre>
         for(const [docId,group] of groups){
           const doc=state.documents.get(docId),count=group.ids.filter(id=>state.selected.has(id)).length,all=count===group.ids.length;
           const b=document.createElement("button");b.type="button";b.className="source-row";b.dataset.sourceId=docId;b.disabled=state.isBusy;
-          b.setAttribute("aria-pressed",String(all));
+          b.setAttribute("aria-pressed", all ? "true" : count ? "mixed" : "false");
           b.innerHTML=icons.file+'<span class="source-row-copy"><span class="source-row-name"></span><span class="source-row-detail"></span></span><span class="source-row-state"></span>';
           b.querySelector(".source-row-name").textContent=doc?.name||"PDF";
           b.querySelector(".source-row-detail").textContent=label(group.ids.length+"ページ · 現在の順番 "+ranges(group.positions),group.ids.length+" pages · Positions "+ranges(group.positions));
