@@ -115,13 +115,15 @@ async function run(browser) {
     await mobileToggle.click();
     assert.ok(await page.locator('#sourceView').isVisible());
     await mobileToggle.click();
-    await count(page,6,1);
+    await count(page,6,3);
     assert.ok(await page.locator('.mobile-edit-dock').evaluate(el => el.getBoundingClientRect().height <= 56), 'Mobile editing toolbar stays in one compact row');
     assert.equal(await page.locator('#mobileSelectionActions').count(),0);
     await page.locator('.page-card').first().locator('.thumb-frame').click();
     await count(page,6,2);
+    assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), ['3','5']);
     await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
     await count(page,6,3);
+    assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), ['2','3','5']);
     const more = page.locator('.mobile-dock-button').filter({hasText:'その他'});
     await more.click();
     await page.locator('.mobile-tools-action').filter({hasText:'ページを追加'}).click();
