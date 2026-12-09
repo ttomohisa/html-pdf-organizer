@@ -41,6 +41,23 @@ async function run(browser) {
     });
     await page.locator('#fileInput').setInputFiles(fixtures.map((data,i) => ({name:'source-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')})));
     await count(page,3,0);
+    // Partial file selection is represented accurately and can be toggled from either language.
+    await page.locator('.page-card').first().locator('.thumb-frame').click();
+    await page.locator('#workspaceViewToggle').click();
+    const firstSource = page.locator('.source-row').filter({hasText:'source-0.pdf'});
+    assert.equal(await firstSource.getAttribute('aria-pressed'),'mixed');
+    assert.equal(await firstSource.locator('.source-row-state').innerText(),'1/2');
+    await page.locator('#languageButton').click();
+    assert.equal(await firstSource.getAttribute('aria-pressed'),'mixed');
+    assert.match(await firstSource.locator('.source-row-detail').innerText(),/2 pages.*Positions/);
+    await firstSource.click();
+    assert.equal(await firstSource.getAttribute('aria-pressed'),'true');
+    assert.deepEqual(await save(page,'#saveSelectedButton'),[[400,600,0],[700,400,0]]);
+    await firstSource.click();
+    assert.equal(await firstSource.getAttribute('aria-pressed'),'false');
+    await page.locator('#languageButton').click();
+    await page.locator('#workspaceViewToggle').click();
+    await count(page,3,0);
     const slider = page.locator('#zoomSlider');
     await slider.fill('120');
     await slider.dispatchEvent('change');
@@ -179,6 +196,13 @@ async function run(browser) {
     await page.locator('.mobile-tools-action').filter({hasText:'ページ番号で選択'}).click();
     await page.locator('#selectEvenButton').click();
     await count(page,6,3);
+    // The keyboard activation of a focused page is equivalent to tapping it on mobile.
+    const firstCard = page.locator('.page-card').first();
+    await firstCard.focus();
+    await firstCard.press('Space');
+    await count(page,6,4);
+    await firstCard.press('Space');
+    await count(page,6,3);
     for (const width of [320,360,390,430]) {
       await page.setViewportSize({width,height:620});
       assert.ok(await dock.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height <= 100), 'Dock fits at '+width+'px');
@@ -214,6 +238,14 @@ async function run(browser) {
     await first.locator('canvas').waitFor({state:'detached'});
     await large.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
     await first.locator('canvas').waitFor();
+    // Switch rapidly during rendering; cancelled jobs must not leave visible pages blank.
+    for (let i=0;i<3;i++) {
+      await large.locator('#workspaceViewToggle').click();
+      assert.ok(await large.locator('#sourceView').isVisible());
+      await large.locator('#workspaceViewToggle').click();
+    }
+    await first.locator('canvas').waitFor();
+    assert.equal(await large.locator('.thumbnail-error').count(),0);
     await large.close();
     console.log('Page organizing browser regression passed.');
   } finally { await context.close(); }
