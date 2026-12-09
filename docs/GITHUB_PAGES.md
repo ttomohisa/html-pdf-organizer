@@ -11,7 +11,7 @@ The published app is [PDF Organizer on GitHub Pages](https://ttomohisa.github.io
 3. The Windows build runs `build-offline.ps1` with the dependencies pinned in `versions.json`, copies `dist/index.html` to the distribution filename, and runs the Node regression tests. The deploy job publishes the contents of `dist` to the `github-pages` environment.
 4. Open the site URL in the successful deployment job. A fork uses its own Pages URL.
 
-Pull requests run **Build offline HTML**. A separate workflow can publish a Cloudflare preview for a pull request from the same repository when its credentials are configured. Production Pages updates on a push to `main` or a manual Pages run.
+Pull requests run **Build offline HTML**. A separate workflow can publish a Cloudflare preview for a pull request from the same repository when its credentials are configured. Production Pages updates on a push to `main` or a manual Pages run. After a PR is merged into `main`, **Release after merge** separately builds and tests the merge commit and publishes the unused version from `app.config.json` as a tag and GitHub Release with `pdf-organizer.html`.
 
 ## Troubleshooting
 
