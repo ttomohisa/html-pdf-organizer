@@ -1858,9 +1858,10 @@ body.is-sorting .page-card.drag-source {
 
 
 
-.workspace-view-toggle{flex:none;white-space:nowrap;gap:5px}
+.workspace-view-toggle{flex:none;white-space:nowrap;gap:5px;border-color:transparent;background:transparent;box-shadow:none;color:var(--text-muted)}
+.workspace-view-toggle:hover:not(:disabled){border-color:transparent;background:var(--surface-hover);color:var(--accent)}
 .workspace-view-toggle svg{width:18px;height:18px;flex:none}
-.workspace-view-toggle[aria-pressed="true"],.toolbar .workspace-view-toggle[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.workspace-view-toggle[aria-pressed="true"],.toolbar .workspace-view-toggle[aria-pressed="true"]{color:var(--accent);background:transparent;border-color:transparent}
 .workspace-view-toggle:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .source-view[hidden],.workspace-view-toggle[hidden],.toolbar .zoom-control[hidden]{display:none!important}
 @media (min-width: 761px){.toolbar .workspace-view-toggle{width:36px;min-width:36px;padding:0;justify-content:center}.toolbar .workspace-view-toggle span{display:none}}
@@ -1874,7 +1875,7 @@ body.is-sorting .page-card.drag-source {
   .toolbar .selection-status{padding-inline:4px;min-width:70px}
 }
 .source-view{display:grid;gap:8px}
-.source-view-note{margin:0 0 4px;font-size:12px;color:var(--text-muted)}
+
 .source-row{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);text-align:start;cursor:pointer}
 .source-row[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .source-row>svg{width:22px;height:22px;flex:none;color:var(--accent)}
@@ -1882,7 +1883,11 @@ body.is-sorting .page-card.drag-source {
 .source-row-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .source-row-detail{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
 .source-row-state{flex:none;font-size:12px;color:var(--accent)}
-.source-view .source-add{justify-self:start}
+.source-view .source-add{width:100%;min-height:44px;aspect-ratio:auto;display:flex;justify-content:center;align-items:center;gap:8px;padding:5px 12px;border-radius:12px}
+.source-view .source-add .add-pdf-card-icon{width:28px;height:28px;border-radius:8px;flex:none}
+.source-view .source-add .add-pdf-card-icon svg{width:18px;height:18px}
+.source-view .source-add .add-pdf-card-label{font-size:13px}
+.source-view .source-add:disabled{opacity:.42;cursor:not-allowed;pointer-events:none}
 .save-options-panel{width:min(310px,calc(100vw - 32px))}
 .save-options-summary{padding:8px;margin:0 0 4px;border-bottom:1px solid var(--line);color:var(--text-muted);font-size:12px}
 .button.save-option>.save-option-state{visibility:visible;color:var(--text-muted)}
@@ -1898,7 +1903,7 @@ body.is-sorting .page-card.drag-source {
   .mobile-dock-history{flex:none}
   .mobile-history-button{height:36px;min-width:32px}
   .mobile-clear-selection{flex:none;min-height:36px;padding:0 5px;white-space:nowrap}
-  .mobile-edit-dock .workspace-view-toggle{min-height:36px;padding:0 6px;gap:4px;border-radius:8px;font-size:11px}
+  .mobile-edit-dock .workspace-view-toggle{min-height:36px;flex:0 0 76px;width:76px;padding:0 4px;gap:4px;border-radius:8px;font-size:11px}
   .mobile-edit-dock .workspace-view-toggle svg{width:16px;height:16px}
   .mobile-dock-actions{gap:4px;margin-top:3px;padding:0}
   .mobile-dock-button{min-height:44px;gap:4px}
@@ -1906,7 +1911,10 @@ body.is-sorting .page-card.drag-source {
   .workspace-guide{margin-bottom:5px}
   .save-options-panel{width:auto;max-height:calc(100dvh - 80px - env(safe-area-inset-bottom))}
   .source-row{min-height:58px;padding:10px;gap:10px}
-  .source-view-note{font-size:11px;margin:0}
+  .source-view .source-add{min-height:38px;height:38px;gap:6px;padding:3px 8px;border-radius:12px}
+  .source-view .source-add .add-pdf-card-icon{width:24px;height:24px;border-radius:7px}
+  .source-view .source-add .add-pdf-card-icon svg{width:16px;height:16px}
+  .source-view .source-add .add-pdf-card-label{font-size:12px}
 }
 @media(max-width:360px){
   .mobile-edit-dock{margin-inline:-4px}
@@ -7868,10 +7876,7 @@ SOFTWARE.</pre>
           if(!groups.has(page.docId))groups.set(page.docId,{ids:[],positions:[]});
           const group=groups.get(page.docId);group.ids.push(page.id);group.positions.push(index+1);
         });
-        const fragment=document.createDocumentFragment(),note=document.createElement("p");
-        note.className="source-view-note";
-        note.textContent=label("ファイルをタップしてまとめて選択","Select all pages from a file");
-        fragment.append(note);
+        const fragment=document.createDocumentFragment();
         for(const [docId,group] of groups){
           const doc=state.documents.get(docId),count=group.ids.filter(id=>state.selected.has(id)).length,all=count===group.ids.length;
           const b=document.createElement("button");b.type="button";b.className="source-row";b.dataset.sourceId=docId;b.disabled=state.isBusy;
@@ -7887,9 +7892,9 @@ SOFTWARE.</pre>
           });
           fragment.append(b);
         }
-        const add=document.createElement("button");add.type="button";add.className="button source-add";add.disabled=state.isBusy;
-        add.innerHTML=icons.addFile+"<span></span>";add.querySelector("span").textContent=t("addPdf");
-        add.addEventListener("click",()=>elements.fileInput.click());bindDropZone(add);fragment.append(add);
+        const add=createAddPdfCard();
+        add.classList.add("source-add");add.disabled=state.isBusy;
+        fragment.append(add);
         sourceView.replaceChildren(fragment);
         if(focused)Array.from(sourceView.querySelectorAll(".source-row")).find(row=>row.dataset.sourceId===focused)?.focus({preventScroll:true});
       }
@@ -7897,7 +7902,13 @@ SOFTWARE.</pre>
         const hasPages=state.pages.length>0;if(!hasPages){view="pages";state.workspaceView="pages";}
         sourceView.hidden = !hasPages || view !== "files";
         elements.pagesGrid.hidden = !hasPages || view !== "pages";
-        elements.workspaceGuide.hidden = !hasPages || view !== "pages";
+        // Both modes share the same existing guide row, keeping the toolbar stationary.
+        elements.workspaceGuide.hidden = !hasPages;
+        const fileGuide = label("ファイルをタップしてまとめて選択", "Select all pages from a file");
+        elements.workspaceGuide.querySelector(".workspace-guide-desktop").textContent =
+          view === "files" ? label("ファイルをクリックしてまとめて選択", "Select all pages from a file") : t("workspaceGuideBody");
+        elements.workspaceGuide.querySelector(".workspace-guide-mobile").textContent =
+          view === "files" ? fileGuide : t("workspaceGuideBodyMobile");
         zoomControl.hidden = view !== "pages";
         elements.zoomSlider.disabled = state.isBusy;
         const files = view === "files";
