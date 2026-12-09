@@ -66,7 +66,7 @@ https://ttomohisa.github.io/html-pdf-organizer/
 
 `main` へのプッシュごとに、Pages用HTMLが自動で再生成・公開されます。`dist/index.html` を手動でコミットする必要はありません。
 
-Pull Requestでは **Build offline HTML** がビルドと回帰テストを実行します。同じリポジトリからのPull Requestでは、認証情報が設定されていれば別のワークフローがCloudflareにプレビューを公開します。本番のPagesは `main` へのプッシュまたはPagesワークフローの手動実行で更新されます。
+Pull Requestでは **Build offline HTML** がビルドと回帰テストを実行します。同じリポジトリからのPull Requestでは、認証情報が設定されていれば別のワークフローがCloudflareにプレビューを公開します。本番のPagesは `main` へのプッシュまたはPagesワークフローの手動実行で更新されます。Pull Requestを `main` にマージすると、別の **Release after merge** がマージコミットをビルド・検査し、`app.config.json` の未使用バージョンでタグとGitHub Releaseを作成して `pdf-organizer.html` を添付します。
 
 ## デモ版のプライバシー
 
