@@ -1858,14 +1858,11 @@ body.is-sorting .page-card.drag-source {
 
 
 
-.workspace-viewbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-.workspace-viewbar[hidden],.source-view[hidden],.workspace-segment[hidden],.mobile-selection-actions[hidden]{display:none!important}
-.workspace-segment{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);background:var(--surface-muted);border-radius:10px}
-.workspace-segment button{border:0;border-radius:7px;background:transparent;color:var(--text-muted);font:inherit;font-size:12px;padding:7px 12px;cursor:pointer}
-.workspace-segment button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-sm);font-weight:700}
-.workspace-segment button:disabled,.source-row:disabled{opacity:.5;cursor:default}
-.workspace-segment button:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.toolbar .zoom-control{display:none}
+.workspace-view-toggle{flex:none;white-space:nowrap;gap:5px}
+.workspace-view-toggle svg{width:18px;height:18px;flex:none}
+.workspace-view-toggle[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.workspace-view-toggle:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.source-view[hidden],.workspace-view-toggle[hidden],.toolbar .zoom-control[hidden]{display:none!important}
 .source-view{display:grid;gap:8px}
 .source-view-note{margin:0 0 4px;font-size:12px;color:var(--text-muted)}
 .source-row{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);text-align:start;cursor:pointer}
@@ -1881,28 +1878,28 @@ body.is-sorting .page-card.drag-source {
 .button.save-option>.save-option-state{visibility:visible;color:var(--text-muted)}
 .button.save-option.is-active>.save-option-state,.button.save-option[aria-pressed="true"]>.save-option-state{color:var(--accent)}
 #paperSizeState{margin-inline-start:auto;color:var(--text-muted);font-size:11px}
-.mobile-selection-actions{display:none}
 @media(max-width:760px){
-.workspace-segment button{min-height:40px;padding:6px 9px}
-.pages-grid[data-density="large"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-.pages-grid[data-density="medium"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.pages-grid[data-density="small"]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.pages-grid .select-indicator{min-width:32px;min-height:32px}
-.mobile-dock-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:2px}
-.mobile-dock-actions>:nth-child(n+2):nth-child(-n+4){display:none}
-.mobile-dock-actions .mobile-dock-button{min-height:40px;display:flex;justify-content:center;gap:6px}
-.mobile-dock-actions .mobile-dock-button span{font-size:11px}
-.export-bar:has(.mobile-selection-actions:not([hidden])){flex-wrap:wrap;row-gap:4px}
-.mobile-selection-actions{flex:0 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-bottom:1px solid var(--line);padding-bottom:4px}
-.mobile-selection-actions button{min-width:0;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--text);display:grid;align-content:center;justify-items:center;gap:2px;font:inherit;font-size:10px;cursor:pointer}
-.mobile-selection-actions button svg{width:18px;height:18px}
-.mobile-selection-actions button:disabled{opacity:.35}
-.mobile-selection-actions button.danger{color:var(--danger)}
-body:has(.mobile-selection-actions:not([hidden])) .main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}
-body:has(.mobile-selection-actions:not([hidden])) .toast-region{bottom:calc(160px + env(safe-area-inset-bottom))}
-.save-options-panel{width:auto;max-height:calc(100dvh - 150px - env(safe-area-inset-bottom))}
+  .mobile-edit-dock{display:flex;align-items:center;gap:2px;padding:4px;margin:0 0 8px;border-radius:12px;top:4px}
+  .mobile-dock-top,.mobile-dock-actions,.mobile-dock-history{display:contents}
+  .mobile-dock-status{order:0;flex:1;min-width:0;padding-inline:4px;font-size:11px}
+  .mobile-edit-dock .workspace-view-toggle{order:1;min-height:40px;min-width:40px;padding:0 6px;font-size:11px}
+  .mobile-dock-button,.mobile-history-button{min-width:40px;width:40px;min-height:40px;height:40px;display:grid;place-items:center;padding:0;gap:0}
+  .mobile-dock-button span{display:none}
+  .mobile-dock-actions>:first-child{order:2}
+  .mobile-dock-history>:first-child{order:3}
+  .mobile-dock-actions>:last-child{order:5}
+  .mobile-dock-actions>:nth-child(2),.mobile-dock-actions>:nth-child(3),.mobile-dock-actions>:nth-child(4),.mobile-dock-history>:last-child,.mobile-clear-selection{display:none}
+  .mobile-edit-dock[data-selection="true"] .mobile-dock-actions>:first-child,.mobile-edit-dock[data-selection="true"] .mobile-dock-history>:first-child{display:none}
+  .mobile-edit-dock[data-selection="true"] .mobile-dock-actions>:nth-child(3){display:grid;order:2}
+  .mobile-edit-dock[data-selection="true"] .mobile-dock-actions>:nth-child(4){display:grid;order:3}
+  .workspace-guide{display:none}
+  .save-options-panel{width:auto;max-height:calc(100dvh - 80px - env(safe-area-inset-bottom))}
 }
-@media(max-width:389px){.pages-grid[data-density="small"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:360px){
+  .mobile-edit-dock{margin-inline:0}
+  .mobile-edit-dock .workspace-view-toggle{padding-inline:4px}
+  .mobile-dock-button,.mobile-history-button{min-width:36px;width:36px}
+}
 </style>
 </head>
 <body>
@@ -2015,6 +2012,7 @@ body:has(.mobile-selection-actions:not([hidden])) .toast-region{bottom:calc(160p
         <button class="button" id="addButton" type="button" data-i18n-aria-label="addPdf" data-i18n-title="addPdf"><span id="addIcon" aria-hidden="true"></span><span class="button-label" data-i18n="addPdf">ファイルを追加</span></button>
         <button class="button icon-only" id="compactMoreButton" type="button" aria-haspopup="dialog" aria-controls="extraEditActions"></button>
         <div class="toolbar-spacer"></div>
+        <button class="button workspace-view-toggle" id="workspaceViewToggle" type="button" aria-pressed="false"></button>
         <label class="zoom-control" data-i18n-title="thumbnailSize" title="サムネイルの大きさ">
           <span id="zoomSmallIcon" aria-hidden="true"></span>
           <input id="zoomSlider" type="range" min="120" max="250" step="10" value="174" data-i18n-aria-label="thumbnailSize" aria-label="サムネイルの大きさ">
@@ -2023,10 +2021,6 @@ body:has(.mobile-selection-actions:not([hidden])) .toast-region{bottom:calc(160p
         <button class="button danger ghost" id="clearAllButton" type="button" data-i18n-title="clearAll" data-i18n-aria-label="clearAll"><span id="clearAllIcon"></span><span class="button-label optional" data-i18n="clearAll">すべて削除</span></button>
       </div>
 
-      <div class="workspace-viewbar" id="workspaceViewbar" hidden>
-        <div class="workspace-segment" id="workspaceViewControls" role="group"></div>
-        <div class="workspace-segment" id="workspaceDensityControls" role="group"></div>
-      </div>
       <div class="source-view" id="sourceView" hidden></div>
       <div class="pages-grid" id="pagesGrid" data-i18n-aria-label="pdfPageList" aria-label="PDFページ一覧"></div>
       <div class="empty-state" id="emptyState" hidden>
@@ -2047,7 +2041,6 @@ body:has(.mobile-selection-actions:not([hidden])) .toast-region{bottom:calc(160p
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
-    <div class="mobile-selection-actions" id="mobileSelectionActions" hidden></div>
     <div class="filename-wrap" id="filenameWrap">
       <label class="save-filename-label" id="saveFilenameLabel" for="filenameInput" data-i18n="filenameLabel">保存ファイル名</label>
       <input class="filename-input" id="filenameInput" type="text" aria-labelledby="saveFilenameLabel" value="organized.pdf" maxlength="180" autocomplete="off" spellcheck="false">
@@ -7230,7 +7223,7 @@ SOFTWARE.</pre>
     elements.zoomSlider.addEventListener("input", () => {
       document.documentElement.style.setProperty("--thumb-width", `${elements.zoomSlider.value}px`);
     });
-    elements.zoomSlider.addEventListener("change", renderGrid);
+    elements.zoomSlider.addEventListener("change", () => { cancelPointerDrag(); renderGrid(); });
 
     elements.filenameInput.addEventListener("input", () => {
       elements.filenameInput.dataset.customName = "true";
@@ -7728,7 +7721,15 @@ SOFTWARE.</pre>
         mobileToolsTitle.textContent = mobileText("その他の操作", "More actions");
         mobileToolsClose.setAttribute("aria-label", mobileText("閉じる", "Close"));
         mobileToolsList.replaceChildren(
-          ...(!compact ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : []),
+          ...(!compact ? [
+            createMobileTool(elements.addButton, icons.addFile, t("addPdf")),
+            createMobileTool(elements.selectAllButton, icons.selectAll, t("selectAll")),
+            createMobileTool(elements.undoButton, icons.undo, t("undo")),
+            createMobileTool(elements.redoButton, icons.redo, t("redo")),
+            createMobileTool(elements.rotateLeftButton, icons.rotateLeft, t("rotateLeft")),
+            createMobileTool(elements.rotateRightButton, icons.rotateRight, t("rotateRight")),
+            createMobileTool(elements.deleteButton, icons.trash, t("delete"), true)
+          ] : []),
           createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
           ...(!compact ? [createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert"))] : []),
           createMobileTool(elements.clearSelectionButton, icons.clearSelection, t("clearSelection")),
@@ -7784,6 +7785,7 @@ SOFTWARE.</pre>
 
       function syncMobileDock() {
         dockStatus.innerHTML = elements.selectionStatus.innerHTML;
+        mobileDock.dataset.selection = String(state.selected.size > 0);
         mobileClearSelectionButton.hidden = state.selected.size === 0;
         mobileDock.hidden = elements.workspace.hidden || state.pages.length === 0;
         compactMoreButton.disabled = state.isBusy || state.pages.length === 0;
@@ -7815,41 +7817,26 @@ SOFTWARE.</pre>
     (() => {
       const mobile = window.matchMedia("(max-width: 760px)");
       const label = (ja,en) => currentLanguage === "ja" ? ja : en;
-      const viewbar = $("#workspaceViewbar"), sourceView = $("#sourceView");
-      const viewControls = $("#workspaceViewControls"), densityControls = $("#workspaceDensityControls");
-      const selectionActions = $("#mobileSelectionActions"), summary = $("#saveOptionsSummary");
-      const widths = {small:120, medium:174, large:250};
-      let view = "pages", density = "medium";
-      try { const stored = localStorage.getItem("pdf-organizer-density"); if (Object.hasOwn(widths,stored)) density = stored; } catch {}
-      function setDensity(value, redraw=true) {
-        density=value;
-        document.documentElement.style.setProperty("--thumb-width",widths[value]+"px");
-        elements.pagesGrid.dataset.density=value;
-        elements.zoomSlider.value=String(widths[value]);
-        try { localStorage.setItem("pdf-organizer-density",value); } catch {}
-        if (redraw && state.pages.length) { cancelPointerDrag(); renderGrid(); }
+      const sourceView = $("#sourceView"), summary = $("#saveOptionsSummary");
+      const viewToggle = $("#workspaceViewToggle");
+      const mobileViewToggle = document.createElement("button");
+      mobileViewToggle.type = "button";
+      mobileViewToggle.id = "mobileWorkspaceViewToggle";
+      mobileViewToggle.className = "button workspace-view-toggle";
+      document.querySelector(".mobile-dock-top").append(mobileViewToggle);
+      const zoomControl = elements.zoomSlider.closest(".zoom-control");
+      let view = "pages";
+      const fileViewIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="5" rx="1.5"/><rect x="5" y="11" width="14" height="5" rx="1.5"/><path d="M5 20h14"/></svg>';
+      const pageViewIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="8" rx="1"/><rect x="14" y="3" width="7" height="8" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg>';
+      for (const button of [viewToggle, mobileViewToggle]) {
+        button.addEventListener("click", () => {
+          if (state.isBusy || !state.pages.length) return;
+          cancelPointerDrag();
+          view = view === "pages" ? "files" : "pages";
+          state.workspaceView = view;
+          renderGrid();
+        });
       }
-      function segment(parent,value,action) {
-        const b=document.createElement("button"); b.type="button"; b.dataset.value=value;
-        b.addEventListener("click",action); parent.append(b); return b;
-      }
-      const viewButtons=["pages","files"].map(value=>segment(viewControls,value,()=>{
-        if(state.isBusy||view===value)return; cancelPointerDrag(); view=value; state.workspaceView=value; renderGrid();
-      }));
-      const densityButtons=Object.keys(widths).map(value=>segment(densityControls,value,()=>{
-        if(!state.isBusy&&density!==value)setDensity(value);
-      }));
-      const proxies=[
-        [elements.rotateLeftButton,icons.rotateLeft,"rotateLeft"],
-        [elements.rotateRightButton,icons.rotateRight,"rotateRight"],
-        [elements.moveTargetButton,icons.moveTarget,"moveTarget"],
-        [elements.deleteButton,icons.trash,"delete"]
-      ].map(([source,icon,key])=>{
-        const b=document.createElement("button"); b.type="button";
-        if(key==="delete")b.className="danger";
-        b.innerHTML=icon+"<span></span>"; b.addEventListener("click",()=>source.click());
-        selectionActions.append(b); return {b,source,key};
-      });
       function ranges(positions) {
         const result=[]; let start=positions[0],end=start;
         for(const p of positions.slice(1)){
@@ -7893,14 +7880,23 @@ SOFTWARE.</pre>
       }
       function syncWorkspace(){
         const hasPages=state.pages.length>0;if(!hasPages){view="pages";state.workspaceView="pages";}
-        viewbar.hidden=!hasPages;sourceView.hidden=!hasPages||view!=="files";elements.pagesGrid.hidden=!hasPages||view!=="pages";
-        densityControls.hidden=view!=="pages";
-        viewControls.setAttribute("aria-label",label("表示方法","View"));densityControls.setAttribute("aria-label",t("thumbnailSize"));
-        viewButtons.forEach((b,i)=>{b.textContent=i?label("ファイル","Files"):label("ページ","Pages");b.setAttribute("aria-pressed",String(view===b.dataset.value));b.disabled=state.isBusy;});
-        densityButtons.forEach((b,i)=>{b.textContent=[label("小","Small"),label("中","Medium"),label("大","Large")][i];b.setAttribute("aria-pressed",String(density===b.dataset.value));b.disabled=state.isBusy;});
-        if(!sourceView.hidden)updateSources();else sourceView.replaceChildren();
-        selectionActions.hidden=!mobile.matches||!hasPages||!state.selected.size;
-        proxies.forEach(({b,source,key})=>{b.querySelector("span").textContent=key==="moveTarget"?label("移動","Move"):t(key);b.setAttribute("aria-label",t(key));b.disabled=source.disabled;});
+        sourceView.hidden = !hasPages || view !== "files";
+        elements.pagesGrid.hidden = !hasPages || view !== "pages";
+        zoomControl.hidden = view !== "pages";
+        elements.zoomSlider.disabled = state.isBusy;
+        const files = view === "files";
+        for (const button of [viewToggle, mobileViewToggle]) {
+          button.hidden = !hasPages;
+          button.disabled = state.isBusy;
+          button.setAttribute("aria-pressed", String(files));
+          button.setAttribute("aria-label", label("ファイル単位表示", "File view"));
+          button.title = files ? label("ページ表示に切り替え", "Switch to page view") : label("ファイル表示に切り替え", "Switch to file view");
+          const caption = document.createElement("span");
+          caption.textContent = files ? label("ページ", "Pages") : label("ファイル", "Files");
+          button.innerHTML = files ? pageViewIcon : fileViewIcon;
+          button.append(caption);
+        }
+        if (!sourceView.hidden) updateSources(); else sourceView.replaceChildren();
         const total=state.pages.length,selected=state.selected.size;
         summary.textContent=label("全 "+total+"ページ"+(selected?" · 選択 "+selected+"ページ":""),total+" pages"+(selected?" · "+selected+" selected":""));
         const flags=[[elements.watermarkButton,!!state.watermark],[elements.pageNumbersButton,state.pageNumbers],[elements.imageCompressionButton,state.compressImages],[elements.saveOptionsPasswordButton,outputProtection.enabled&&!!outputProtection.password]];
@@ -7909,7 +7905,7 @@ SOFTWARE.</pre>
       }
       const previousUpdate=updateUiState;updateUiState=function workspaceUpdate(){previousUpdate();syncWorkspace();};
       mobile.addEventListener("change",()=>{if(state.pages.length){cancelPointerDrag();renderGrid();}else syncWorkspace();});
-      setDensity(density,false);syncWorkspace();
+      syncWorkspace();
     })();
 
     applyLanguage(currentLanguage, false);
