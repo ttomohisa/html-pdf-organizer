@@ -8,7 +8,7 @@
 - Avoid creating hidden page cards, cancel stale PDF thumbnail renders, and release offscreen raster thumbnails when more than 120 pages are loaded. Recreate them when needed.
 - Extend offline browser regressions for both views, selection, responsive layout, export, and large documents.
 
-## 1.7.0
+## 1.7.0 - 2026-12-07
 
 - Enter a page number in the preview to jump directly to that page.
 - Duplicate selected pages immediately after their originals, and insert blank A4 or Letter pages after the selection or at the end.
