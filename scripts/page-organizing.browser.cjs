@@ -311,6 +311,20 @@ async function runPageSearch(browser) {
       await page.locator('#pageSearchSelect').click();
       await count(page,4,2);
       assert.deepEqual(await save(page,'#saveSelectedButton'),[[300,500,0],[330,530,0]]);
+      const more = page.locator('#extraEditActions');
+      if (width < 761) {
+        const dock = page.locator('.mobile-edit-dock');
+        await dock.locator('button[aria-controls="extraEditActions"]').click();
+        assert.equal(await more.getByRole('button',{name:'選択解除',exact:true}).count(), 0, 'Mobile More does not duplicate Clear selection');
+        await page.keyboard.press('Escape');
+        await dock.getByRole('button',{name:'選択解除',exact:true}).click();
+      } else {
+        await page.setViewportSize({width:900,height:780});
+        await page.locator('#compactMoreButton').click();
+        await more.getByRole('button',{name:'Clear selection',exact:true}).click();
+        await page.setViewportSize({width,height:780});
+      }
+      await count(page,4,0);
       await open();
       await page.keyboard.press('Escape');
       assert.ok(await page.locator('#pageSearchDialog').isHidden());

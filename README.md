@@ -51,7 +51,7 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 1. Add one or more PDF, JPG, PNG, WebP, or PowerPoint (PPTX) files. You can drag and drop them together in one batch.
 2. PDF pages, images, and PowerPoint slides appear in the same card list. Drag cards to change the order.
 3. Select multiple pages and drag one selected card to move the group together. Use `To start` / `To end` in the toolbar, or `Move selection to start` / `Move selection to end` under mobile `More`, to move the group directly to an edge while keeping its current page order.
-4. On mobile, tap cards to add or remove them from the selection. The toolbar keeps selection, rotation, delete, undo and redo in their usual positions; additional editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
+4. On mobile, tap cards to add or remove them from the selection. Use **Clear** next to the selection count to clear all selected pages. The toolbar keeps selection, rotation, delete, undo and redo in their usual positions; additional editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
 5. Rotate, preview, or delete pages from the toolbar or card controls. Image cards also let you choose `Fit`, `Fill`, or `Original Size`.
 6. Save all pages or only the selection. With one source file, the default filename adds `_organized.pdf` to the original name without its extension. With multiple source files, it defaults to `organized.pdf`. On mobile, selecting pages reveals **Save selected** in the save bar.
 

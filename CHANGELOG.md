@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove the duplicate Clear selection item from the phone’s More menu. Clear stays next to the selection count.
 - Search text across imported PDFs, then select every match or extract matching pages in workspace order.
 
 ## 1.8.0 - Unreleased

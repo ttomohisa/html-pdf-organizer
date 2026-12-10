@@ -7957,7 +7957,7 @@ SOFTWARE.</pre>
           createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
           createMobileTool(elements.pageSearchButton, elements.pageSearchButton.innerHTML, t("pageSearch")),
           ...(!compact ? [createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert"))] : []),
-          createMobileTool(elements.clearSelectionButton, icons.clearSelection, t("clearSelection")),
+          ...(compact ? [createMobileTool(elements.clearSelectionButton, icons.clearSelection, t("clearSelection"))] : []),
           createMobileTool(elements.moveStartButton, icons.moveStart, t("moveSelectionStart")),
           createMobileTool(elements.moveEndButton, icons.moveEnd, t("moveSelectionEnd")),
           createMobileTool($("#moveTargetButton"), icons.moveTarget, t("moveTarget")),
