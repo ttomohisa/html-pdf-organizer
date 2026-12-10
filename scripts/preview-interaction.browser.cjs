@@ -686,9 +686,209 @@ async function exerciseStartup(browser) {
   } finally { await context.close(); }
 }
 
+async function verifyPdfInformationAndOnePageSplit(browser) {
+  const context=await browser.newContext({locale:'ja',viewport:{width:375,height:820},isMobile:true,hasTouch:true,offline:true,acceptDownloads:true});
+  try {
+    const page=await context.newPage();
+    await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
+    await page.locator('#initialDropIcon svg').waitFor();
+    const input=await page.evaluate(async()=>{
+      const pdf=await PDFLib.PDFDocument.create();
+      pdf.setTitle('original title');pdf.setAuthor('original author');
+      for(const width of [401,402,403]) pdf.addPage([width,700]).drawText('Sample');
+      return pdf.saveAsBase64();
+    });
+    await page.locator('#fileInput').setInputFiles({name:'source.pdf',mimeType:'application/pdf',buffer:Buffer.from(input,'base64')});
+    await page.waitForFunction(()=>document.querySelectorAll('.page-card').length===3&&document.querySelector('#busyOverlay').hidden);
+    await page.locator('.page-card .thumb-frame').nth(1).tap();
+    const settings=page.locator('#saveOptionsButton');
+    async function metadata(mode) {
+      await settings.click();
+      assert.ok(await page.locator('#pdfMetadataButton').isVisible(),'PDF information appears in Save settings');
+      await page.locator('#pdfMetadataButton').click();
+      await page.locator('#pdfMetadataMode').selectOption(mode);
+    }
+    async function download(selector) {
+      const [d]=await Promise.all([page.waitForEvent('download'),page.locator(selector).click()]);
+      const bytes=await fs.readFile(await d.path());
+      await page.locator('#busyOverlay').waitFor({state:'hidden'});
+      return bytes;
+    }
+    async function info(bytes){
+      return page.evaluate(async data=>{
+        const pdf=await PDFLib.PDFDocument.load(data,{updateMetadata:false});
+        const hasInfo=!!pdf.context.trailerInfo.Info;
+        const hasXmp=pdf.catalog.has(PDFLib.PDFName.of('Metadata'));
+        return {hasInfo,hasXmp,title:pdf.getTitle()||null,author:pdf.getAuthor()||null,subject:pdf.getSubject()||null,
+          keywords:pdf.getKeywords()||null,pages:pdf.getPages().map(x=>x.getWidth())};
+      },bytes.toString('base64'));
+    }
+    await metadata('custom');
+    await page.locator('#pdfMetadataTitleInput').fill('検証用 PDF');
+    await page.locator('#pdfMetadataAuthorInput').fill('テスト担当');
+    await page.locator('#pdfMetadataSubjectInput').fill('分割テスト');
+    await page.locator('#pdfMetadataKeywordsInput').fill('one, two');
+    await page.locator('#pdfMetadataForm button[type=submit]').click();
+    assert.deepEqual(await info(await download('#saveSelectedButton')),{
+      hasInfo:true,hasXmp:false,title:'検証用 PDF',author:'テスト担当',subject:'分割テスト',keywords:'one two',pages:[402]
+    });
+    await metadata('custom');
+    await page.locator('#pdfMetadataAuthorInput').fill('変更しない');
+    await page.locator('#pdfMetadataCancel').click();
+    await settings.click();
+    await page.locator('#splitButton').click();
+    await page.locator('#splitOnePageButton').click();
+    const zip=await download('#splitApply');
+    const entries=[];
+    for(let offset=0;zip.readUInt32LE(offset)===0x04034b50;){
+      const length=zip.readUInt16LE(offset+26),size=zip.readUInt32LE(offset+18),start=offset+30+length+zip.readUInt16LE(offset+28);
+      entries.push({name:zip.toString('utf8',offset+30,offset+30+length),bytes:zip.subarray(start,start+size)});
+      offset=start+size;
+    }
+    assert.deepEqual(entries.map(x=>x.name),['part-1.pdf','part-2.pdf','part-3.pdf']);
+    for(let i=0;i<entries.length;i++){
+      const m=await info(entries[i].bytes);
+      assert.equal(m.author,'テスト担当');
+      assert.deepEqual(m.pages,[401+i]);
+    }
+    assert.equal(await page.locator('.page-card.selected').count(),1,'Splitting does not change the selection');
+    await metadata('strip');
+    await page.locator('#pdfMetadataForm button[type=submit]').click();
+    const stripped=await info(await download('#saveAllButton'));
+    assert.deepEqual(stripped,{hasInfo:false,hasXmp:false,title:null,author:null,subject:null,keywords:null,pages:[401,402,403]});
+    await metadata('default');
+    await page.locator('#pdfMetadataForm button[type=submit]').click();
+    const standard=await info(await download('#saveAllButton'));
+    assert.equal(standard.title,null);
+    assert.equal(standard.hasInfo,true);
+    await metadata('strip');
+    await page.locator('#pdfMetadataForm button[type=submit]').click();
+    await settings.click();
+    await page.locator('#saveOptionsPasswordButton').click();
+    await page.locator('#outputPasswordEnabled').check();
+    await page.locator('#outputPasswordInput').fill('fixture-password');
+    await page.locator('#outputPasswordConfirmInput').fill('fixture-password');
+    await page.locator('#outputPasswordForm button[type=submit]').click();
+    const protectedBytes = (await download('#saveAllButton')).toString('base64');
+    assert.deepEqual(await page.evaluate(async data=>{
+      const d=await PDFLib.PDFDocument.load(data,{ignoreEncryption:true,updateMetadata:false});
+      return [d.isEncrypted,!!d.context.trailerInfo.Info,d.catalog.has(PDFLib.PDFName.of('Metadata'))];
+    },protectedBytes),[true,false,false],'Password protection does not recreate PDF information');
+    console.log('PASS PDF information, cancel, and one-page ZIP export');
+  }finally{await context.close();}
+}
+
+async function verifyDesktopFooter(browser) {
+  const context = await browser.newContext({locale: 'ja', viewport: {width: 1360, height: 900}, offline: true});
+  try {
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href);
+    await page.locator('#initialDropIcon svg').waitFor();
+    const footer = page.locator('.app-footer .footer-inner');
+    const geometry = () => footer.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const bar = document.querySelector('#exportBar');
+      const rows = [...document.querySelectorAll('#pagesGrid .page-card')];
+      return {top: r.top, bottom: r.bottom, barTop: bar.hidden ? innerHeight : bar.getBoundingClientRect().top,
+        height: innerHeight, cardsBottom: Math.max(0, ...rows.map(card => card.getBoundingClientRect().bottom))};
+    });
+    const empty = await geometry();
+    assert.ok(empty.height - empty.bottom <= 48, 'The desktop footer sits at the bottom before importing');
+    const add = async (pages, name) => {
+      const base64 = await page.evaluate(async count => {
+        const doc = await PDFLib.PDFDocument.create();
+        for (let i = 0; i < count; i++) doc.addPage([420, 594]).drawText('Footer specimen');
+        return doc.saveAsBase64();
+      }, pages);
+      await page.locator('#fileInput').setInputFiles({name,mimeType:'application/pdf',buffer:Buffer.from(base64,'base64')});
+    };
+    await add(3,'short.pdf');
+    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 3 && document.querySelector('#busyOverlay').hidden);
+    const oneRow = await geometry();
+    assert.ok(oneRow.height - oneRow.bottom <= 132 && oneRow.bottom <= oneRow.barTop - 8,
+      'With one row, the footer is near the bottom without overlapping the export bar');
+    await add(21,'long.pdf');
+    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 24 && document.querySelector('#busyOverlay').hidden);
+    await page.evaluate(() => scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+    const manyRows = await geometry();
+    assert.ok(manyRows.top > manyRows.cardsBottom && manyRows.bottom <= manyRows.barTop - 8,
+      'With many rows, the footer follows the cards and stays above the export bar at the end');
+    await page.setViewportSize({width:390,height:820});
+    assert.ok(await footer.isHidden(), 'The footer remains hidden on phones');
+    console.log('PASS desktop footer with no cards, one row, and many rows');
+  } finally { await context.close(); }
+}
+
+async function verifyLongSplitDialog(browser) {
+  for (const viewport of [{width: 320, height: 640}, {width: 667, height: 340}, {width: 1280, height: 440}]) {
+    const mobile = viewport.width < 761;
+    const context = await browser.newContext({
+      locale: mobile ? 'ja' : 'en', viewport, isMobile: mobile, hasTouch: mobile,
+      offline: true, acceptDownloads: true
+    });
+    try {
+      const page = await context.newPage();
+      const count = 48;
+      await page.goto(pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href);
+      await page.locator('#initialDropIcon svg').waitFor();
+      const bytes = await page.evaluate(async pageCount => {
+        const doc = await PDFLib.PDFDocument.create();
+        for (let i = 0; i < pageCount; i++) doc.addPage([420 + i, 594]).drawText('Split specimen');
+        return doc.saveAsBase64();
+      }, count);
+      await page.locator('#fileInput').setInputFiles({
+        name: 'split-' + 'long-filename-'.repeat(8) + '.pdf',
+        mimeType: 'application/pdf', buffer: Buffer.from(bytes, 'base64')
+      });
+      await page.waitForFunction(n => document.querySelectorAll('.page-card').length === n &&
+        document.querySelector('#busyOverlay').hidden, count);
+      await page.locator('#saveOptionsButton').click();
+      await page.locator('#splitButton').click();
+      const dialog = page.locator('#splitDialog');
+      const body = dialog.locator('.dialog-body');
+      const save = page.locator('#splitApply');
+      await page.locator('#splitOnePageButton').click();
+      assert.equal(await page.locator('#splitParts input').count(), count);
+      const assertReachable = async () => {
+        assert.ok(await save.evaluate(button => {
+          const r = button.getBoundingClientRect(), frame = button.closest('dialog').getBoundingClientRect();
+          return r.bottom <= Math.min(frame.bottom, innerHeight) + 1 &&
+            r.top >= Math.max(frame.top, 0) - 1 && r.left >= 0 && r.right <= innerWidth + 1 &&
+            button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        }), 'ZIP save must stay fully visible and clickable, even with many parts');
+      };
+      await assertReachable();
+      assert.ok(await body.evaluate(el => el.scrollHeight > el.clientHeight && el.scrollWidth <= el.clientWidth + 1));
+      const last = page.locator('#splitParts input').last();
+      await last.scrollIntoViewIfNeeded();
+      assert.ok(await last.evaluate(el => {
+        const r = el.getBoundingClientRect(), visible = el.closest('.dialog-body').getBoundingClientRect();
+        return r.top >= visible.top - 1 && r.bottom <= visible.bottom + 1;
+      }), 'The last part name can be reached by scrolling');
+      await last.fill('last-part');
+      await assertReachable();
+      if (viewport.width === 320) {
+        const [download] = await Promise.all([page.waitForEvent('download'), save.click()]);
+        const zip = await fs.readFile(await download.path());
+        const end = zip.length - 22; // The app emits an end record with no ZIP comment.
+        assert.equal(zip.readUInt32LE(end), 0x06054b50);
+        assert.equal(zip.readUInt16LE(end + 10), count);
+        assert.ok(zip.includes('last-part.pdf'));
+      } else {
+        await page.locator('#splitCancel').click();
+        assert.ok(await dialog.isHidden());
+      }
+      console.log('PASS scrolling split dialog and pinned ZIP save', viewport.width, viewport.height);
+    } finally { await context.close(); }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
+    await verifyDesktopFooter(browser);
+    await verifyLongSplitDialog(browser);
+    await verifyPdfInformationAndOnePageSplit(browser);
     await exerciseStartup(browser);
     const buffer = fixture();
     await exercise(browser, buffer, 1360, 900, false);

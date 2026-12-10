@@ -75,7 +75,7 @@ async function run(browser) {
     assert.equal(await page.locator('.source-row').count(),2);
     await page.locator('.source-row').filter({hasText:'source-1.pdf'}).click();
     assert.equal(await page.locator('.source-row').filter({hasText:'source-1.pdf'}).getAttribute('aria-pressed'),'true');
-    await desktopMore(page,/選択ページを先頭へ|Move selection to start/i);
+    await desktopMore(page,/先頭へ移動|Move to start/i);
     assert.deepEqual(await save(page,'#saveAllButton'),[[300,500,0],[400,600,0],[700,400,0]]);
     await page.locator('#undoButton').click();
     await page.locator('#workspaceViewToggle').click();
@@ -256,7 +256,7 @@ async function run(browser) {
   } finally { await context.close(); }
 }
 async function runPageSearch(browser) {
-  for (const [locale, width] of [['ja-JP', 320], ['en-US', 1360]]) {
+  for (const [locale, width] of [['ja-JP', 320], ['en-US', 390], ['en-US', 1360]]) {
     const context = await browser.newContext({locale, viewport:{width,height:780},offline:true});
     try {
       const page = await context.newPage();
@@ -278,12 +278,36 @@ async function runPageSearch(browser) {
         name:'search-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')
       })));
       await count(page,4,0);
+      const moreOpener = page.locator(width < 761 ? '.mobile-edit-dock [aria-controls="extraEditActions"]' : '#compactMoreButton');
+      const actions = page.locator('#extraEditActions');
+      await moreOpener.click();
+      const groupNames = locale === 'ja-JP'
+        ? ['追加', '検索・選択', '並べ替え']
+        : ['Add', 'Find & select', 'Reorder'];
+      assert.deepEqual(await actions.getByRole('group').evaluateAll(groups => groups.map(group => group.getAttribute('aria-label'))), groupNames);
+      assert.deepEqual(await Promise.all(groupNames.map(name => actions.getByRole('group',{name,exact:true}).getByRole('button').count())),
+        width < 761 ? [2,2,5] : [1,1,5]);
+      const reorder = actions.getByRole('group',{name:groupNames[2],exact:true});
+      const reverse = reorder.getByRole('button',{name:/全ページを逆順|Reverse all pages/});
+      assert.ok(await reverse.isEnabled());
+      assert.ok(await reorder.getByRole('button',{name:/先頭へ移動|Move to start/}).isDisabled());
+      const deleteAll = actions.getByRole('button',{name:/全ページを一覧から削除|Remove every page/});
+      assert.equal(await deleteAll.locator('xpath=ancestor::*[@role="group"]').count(),0);
+      assert.ok(await actions.evaluate(el => {
+        const list = el.querySelector('.mobile-tools-list');
+        const buttons = [...list.querySelectorAll('button')];
+        return list.scrollWidth <= list.clientWidth + 1 && list.scrollHeight <= list.clientHeight + 1 &&
+          buttons.every(button => button.getBoundingClientRect().height >= 44);
+      }), 'All actions fit at the tested size with touch targets at least 44px tall');
+      await page.keyboard.press('Escape');
+      assert.ok(await actions.isHidden());
+      assert.ok(await moreOpener.evaluate(el => document.activeElement === el));
       const open = async () => {
         if (width < 761) {
           const dock = page.locator('.mobile-edit-dock');
           assert.equal(await dock.locator('button[aria-controls="pageSearchDialog"]').count(), 0, 'Search remains in More on mobile');
           await dock.locator('button[aria-controls="extraEditActions"]').click();
-          await page.locator('#extraEditActions').getByRole('button',{name:'ページ内の文字列検索',exact:true}).click();
+          await page.locator('#extraEditActions').getByRole('button',{name:locale==='ja-JP'?'ページ内検索':'Search page text',exact:true}).click();
         } else await page.locator('#pageSearchButton').click();
         await page.locator('#pageSearchInput').waitFor();
       };
@@ -332,9 +356,9 @@ async function runPageSearch(browser) {
       if (width < 761) {
         const dock = page.locator('.mobile-edit-dock');
         await dock.locator('button[aria-controls="extraEditActions"]').click();
-        assert.equal(await more.getByRole('button',{name:'選択解除',exact:true}).count(), 0, 'Mobile More does not duplicate Clear selection');
+        assert.equal(await more.getByRole('button',{name:locale==='ja-JP'?'選択解除':'Clear',exact:true}).count(), 0, 'Mobile More does not duplicate Clear selection');
         await page.keyboard.press('Escape');
-        await dock.getByRole('button',{name:'選択解除',exact:true}).click();
+        await dock.getByRole('button',{name:locale==='ja-JP'?'選択解除':'Clear',exact:true}).click();
       } else {
         await page.setViewportSize({width:900,height:780});
         await page.locator('#clearSelectionButton').click();
@@ -379,8 +403,8 @@ async function runFileReorder(browser) {
       await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
       if (mobile) {
         await page.locator('.mobile-dock-actions button[aria-controls="extraEditActions"]').click();
-        await page.locator('#extraEditActions').getByRole('button',{name:/選択ページを末尾へ/}).click();
-      } else await desktopMore(page,/Move selection to end/);
+        await page.locator('#extraEditActions').getByRole('button',{name:/末尾へ移動/}).click();
+      } else await desktopMore(page,/Move to end/);
       await count(page,4,1);
       const toggle = page.locator(mobile?'#mobileWorkspaceViewToggle':'#workspaceViewToggle');
       const warning = page.locator('#fileReorderWarning');

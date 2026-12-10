@@ -54,7 +54,7 @@ function harness(filename) {
   const names = ['setBusy', 'pushHistory', 'performEdit', 'reconcileSelection', 'restoreEdit', 'undo', 'redo', 'selectPage', 'ensureTargetSelected', 'rotateSelected', 'deleteSelected', 'selectAll', 'clearSelection', 'addFiles', 'beginPointerDrag', 'finishPointerDrag', 'exportPdf', 'sanitizeFilename', 'updateUiState'];
   const optional = ['cancelPointerDrag', 'getSelectionEdgeOrder', 'canMoveSelectionToEdge', 'moveSelectionToEdge', 'askToDeleteAll', 'commitDeleteSelected', 'getWatermarkPlacement', 'drawPdfWatermark'];
   optional.push('getPdfJpegSize', 'inspectPdfJpeg', 'reencodePdfJpeg', 'compressPdfImages', 'formatBytes', 'closeSaveOptions');
-  optional.push('getPdfPageView', 'getPageNumberLayout', 'drawPdfPageNumber', 'buildPdfBytes', 'normalizeOutputPaper', 'paperDimensions', 'paperSizeLabel', 'duplicateSelectedPages');
+  optional.push('getPdfPageView', 'getPageNumberLayout', 'drawPdfPageNumber', 'buildPdfBytes', 'createPdfNavigation', 'normalizeOutputPaper', 'paperDimensions', 'paperSizeLabel', 'duplicateSelectedPages');
   for (const name of optional) if (source.includes('function ' + name + '(')) names.push(name);
   const initial = source.slice(source.indexOf('    const state = {'), source.indexOf('    function setIcon'));
   const helpers = source.slice(source.indexOf('    const makeId = '), source.indexOf('    const A4_WIDTH = '));
@@ -418,7 +418,7 @@ for (const filename of targets) {
     const source = fs.readFileSync(filename, 'utf8');
     for (const [id, key] of [['moveStartButton', 'moveSelectionStart'], ['moveEndButton', 'moveSelectionEnd']]) {
       assert.match(source, new RegExp('<button[^>]*id="' + id + '"[^>]*data-i18n-aria-label="' + key + '"'));
-      assert.match(source, new RegExp('createMobileTool\\(elements\\.' + id + ', icons\\.move(?:Start|End), t\\("' + key + '"\\)\\)'));
+      assert.match(source, new RegExp('createMobileTool\\(elements\\.' + id + ', icons\\.move(?:Start|End), mobileText\\("[^"]+", "Move to (?:start|end)"\\)\\)'));
     }
     assert.match(source, /moveSelectionStart: "Move selection to start"/);
     assert.match(source, /moveSelectionEnd: "Move selection to end"/);

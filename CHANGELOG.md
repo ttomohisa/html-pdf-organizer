@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.0 - 2026-12-10
+
+- Keep the desktop footer near the bottom when only a few cards are shown.
+- Keep ZIP save visible when a long split list needs to scroll.
+- Group More actions by task in a compact grid and separate Remove every page.
+- Reverse all or selected pages, or interleave two files with an option to reverse the second file.
+- Split into one PDF per page and download the parts in a ZIP.
+- Preserve supported bookmarks and links and remap destinations to the saved page order.
+- Edit or remove PDF document information on export.
+
 ## 1.9.0 - 2026-12-10
 
 - Drag file rows to change their order, or touch and hold on a phone. Move selected files together, with the other rows shifting to show the drop position. Interleaved pages are regrouped by file, with a notice and an immediate Undo option. Switching views alone does not change the order. Dragging when every file is selected leaves the selection unchanged.
