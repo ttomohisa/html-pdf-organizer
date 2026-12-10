@@ -84,8 +84,8 @@ async function exercise(browser, buffer, width, height, mobile) {
       const originalViewport = page.viewportSize();
       for (const width of [761, 820, 899, 900, 980, 1020, 1021, 1100, 1101, 1220, 1221, 1280, 1381, 1451, 1600]) {
         await page.setViewportSize({ width, height: 680 });
-        assert.ok(await editingBar.evaluate(bar => bar.scrollWidth <= bar.clientWidth + 1),
-          'Editing actions fit at ' + width + 'px');
+        const [used, available] = await editingBar.evaluate(bar => [bar.scrollWidth, bar.clientWidth]);
+        assert.ok(used <= available + 1, `Editing actions fit at ${width}px: ${used}/${available}`);
         for (const id of ['clearSelectionButton','rotateLeftButton','rotateRightButton','pageSearchButton','compactMoreButton']) {
           assert.ok(await page.locator('#'+id).isVisible(), id+' stays in the desktop toolbar at '+width+'px');
         }

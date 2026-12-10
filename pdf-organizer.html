@@ -1376,6 +1376,10 @@
       .toolbar .zoom-control { padding-inline: 2px; gap: 3px; }
       .toolbar .zoom-control input { width: clamp(56px, 8vw, 96px); }
     }
+    @media (761px <= width < 900px) {
+      .toolbar, .toolbar-group { gap: 3px; }
+      .toolbar .button:not(.workspace-view-toggle) { width: 34px; flex: 0 0 34px; padding-inline: 0; }
+    }
     @media (max-width: 760px) {
       .privacy-promise { display: none !important; }
       .app-header { position: static; }
