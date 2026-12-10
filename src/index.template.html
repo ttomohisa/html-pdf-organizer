@@ -1914,15 +1914,11 @@ body.is-sorting .page-card.drag-source {
 .source-row[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .source-row[aria-pressed="mixed"]{border-color:var(--accent)}
 .source-row>svg{width:22px;height:22px;flex:none;color:var(--accent)}
-/* A dedicated grip keeps selection and normal touch scrolling separate. */
-.source-item{position:relative;display:flex;align-items:center;gap:5px}
-.source-item .source-row{flex:1;min-width:0}
-.source-reorder-handle{flex:0 0 44px;min-height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:9px;background:transparent;color:var(--text-muted);cursor:grab;touch-action:none;user-select:none}
-.source-reorder-handle svg{width:18px;height:18px;fill:currentColor;pointer-events:none}
-.source-reorder-handle:hover:not(:disabled),.source-reorder-handle.is-dragging{color:var(--accent);background:var(--accent-soft)}
-.source-reorder-handle:active:not(:disabled){cursor:grabbing}
-.source-reorder-handle:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.source-reorder-handle:disabled{opacity:.42;cursor:not-allowed}
+.source-item{position:relative}
+.source-item .source-row{min-width:0;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
+.source-row[aria-keyshortcuts]{cursor:grab}
+@media(pointer:coarse){.source-row[aria-keyshortcuts]{cursor:pointer}}
+.pointer-drag-card.source-item .source-row{height:100%}
 .source-item.is-dragging .source-row{opacity:.6}
 .source-item[data-drop-side]::after{content:"";position:absolute;inset-inline:0;height:2px;border-radius:2px;background:var(--accent);pointer-events:none}
 .source-item[data-drop-side="before"]::after{top:-5px}
@@ -8105,10 +8101,10 @@ SOFTWARE.</pre>
         });
       }
       const reorderWarning = $("#fileReorderWarning");
-      const gripIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.45"/><circle cx="15" cy="5" r="1.45"/><circle cx="9" cy="12" r="1.45"/><circle cx="15" cy="12" r="1.45"/><circle cx="9" cy="19" r="1.45"/><circle cx="15" cy="19" r="1.45"/></svg>';
       let fileDrag = null;
+      let suppressFileClickUntil = 0;
       const sourceItems = () => [...sourceView.querySelectorAll(".source-item")];
-      const gripFor = id => sourceItems().find(row => row.dataset.fileId === id)?.querySelector(".source-reorder-handle");
+      const buttonFor = id => sourceItems().find(row => row.dataset.fileId === id)?.querySelector(".source-row");
       const canReorderFiles = () => view === "files" && !state.isBusy && !document.querySelector("dialog[open]");
 
       function reorderFiles(id, targetId, side) {
@@ -8129,7 +8125,7 @@ SOFTWARE.</pre>
         if (next.every((docId, index) => docId === order[index])) return;
         // Preserve each file's existing internal page order and keep the selection.
         performEdit(() => { state.pages = next.flatMap(docId => groups.get(docId)); });
-        gripFor(id)?.focus({preventScroll:true});
+        buttonFor(id)?.focus({preventScroll:true});
         if (mixed) reorderWarning.showModal();
       }
 
@@ -8143,16 +8139,21 @@ SOFTWARE.</pre>
         if (!fileDrag) return;
         const drag = fileDrag;
         fileDrag = null;
+        clearTimeout(drag.timer);
         cancelAnimationFrame(drag.frame);
+        drag.preview?.remove();
         drag.target?.removeAttribute("data-drop-side");
         drag.row.classList.remove("is-dragging");
-        drag.handle.classList.remove("is-dragging");
-        if (drag.handle.hasPointerCapture(drag.pointerId)) drag.handle.releasePointerCapture(drag.pointerId);
+        if (drag.active) suppressFileClickUntil = Date.now() + 320;
+        if (!drag.touch && drag.button.hasPointerCapture(drag.pointerId)) drag.button.releasePointerCapture(drag.pointerId);
       }
 
       function markFileTarget(drag) {
-        const hit = document.elementFromPoint(drag.x, drag.y)?.closest(".source-item");
-        const target = hit && hit !== drag.row && sourceView.contains(hit) ? hit : null;
+        drag.preview.style.transform = `translate3d(${Math.round(drag.x-drag.offsetX)}px, ${Math.round(drag.y-drag.offsetY)}px, 0) rotate(.45deg) scale(1.012)`;
+        const hit = document.elementFromPoint(drag.x, drag.y);
+        const targetRow = hit?.closest(".source-item") ||
+          (hit === sourceView ? sourceItems().find(row => row.getBoundingClientRect().bottom >= drag.y) : null);
+        const target = targetRow && targetRow !== drag.row && sourceView.contains(targetRow) ? targetRow : null;
         const bounds = target?.getBoundingClientRect();
         const side = bounds && drag.y < bounds.top + bounds.height / 2 ? "before" : "after";
         if (drag.target !== target) drag.target?.removeAttribute("data-drop-side");
@@ -8177,46 +8178,109 @@ SOFTWARE.</pre>
         }
         drag.frame = requestAnimationFrame(scrollFileDrag);
       }
-      sourceView.addEventListener("pointerdown", event => {
-        const handle = event.target.closest(".source-reorder-handle");
-        if (!handle || handle.disabled || !canReorderFiles() || fileDrag || event.button !== 0 || !event.isPrimary) return;
-        fileDrag = { handle, row:handle.closest(".source-item"), pointerId:event.pointerId, startY:event.clientY };
-        handle.setPointerCapture(event.pointerId);
-      });
-      sourceView.addEventListener("pointermove", event => {
-        const drag = fileDrag;
-        if (!drag || event.pointerId !== drag.pointerId) return;
-        drag.x = event.clientX; drag.y = event.clientY;
-        if (!drag.active) {
-          if (Math.abs(drag.y - drag.startY) < 5) return;
-          drag.active = true;
-          drag.row.classList.add("is-dragging");
-          drag.handle.classList.add("is-dragging");
-          drag.frame = requestAnimationFrame(scrollFileDrag);
-        }
+      function prepareFileDrag(button, x, y, pointerId, touch) {
+        if (!button || button.disabled || !button.hasAttribute("aria-keyshortcuts") || !canReorderFiles() || fileDrag) return;
+        const row = button.closest(".source-item");
+        const bounds = row.getBoundingClientRect();
+        suppressFileClickUntil = 0;
+        fileDrag = { button, row, x, y, startX:x, startY:y, offsetX:x-bounds.left, offsetY:y-bounds.top, pointerId, touch };
+        if (touch) {
+          const drag = fileDrag;
+          drag.timer = setTimeout(() => {
+            if (fileDrag !== drag || !canReorderFiles()) return;
+            startFileDrag(drag);
+            if (navigator.vibrate) navigator.vibrate(8);
+          }, TOUCH_DRAG_HOLD_MS);
+        } else button.setPointerCapture(pointerId);
+      }
+      function startFileDrag(drag) {
+        drag.active = true;
+        drag.preview = createPointerDragPreview(drag.row, 1);
+        drag.preview.inert = true;
+        drag.row.classList.add("is-dragging");
         markFileTarget(drag);
-      });
-      sourceView.addEventListener("pointerup", event => {
+        drag.frame = requestAnimationFrame(scrollFileDrag);
+      }
+      function finishFileDrag(x, y) {
         const drag = fileDrag;
-        if (!drag || event.pointerId !== drag.pointerId) return;
+        if (!drag) return;
         if (drag.active) {
-          drag.x = event.clientX; drag.y = event.clientY;
+          drag.x = x; drag.y = y;
           markFileTarget(drag);
         }
         const targetId = drag.target?.dataset.fileId;
         cancelFileDrag();
         if (targetId) reorderFiles(drag.row.dataset.fileId, targetId, drag.side);
+      }
+      sourceView.addEventListener("pointerdown", event => {
+        if (event.pointerType === "touch" || event.button !== 0 || !event.isPrimary) return;
+        prepareFileDrag(event.target.closest(".source-row"), event.clientX, event.clientY, event.pointerId, false);
+      });
+      sourceView.addEventListener("pointermove", event => {
+        const drag = fileDrag;
+        if (!drag || drag.touch || event.pointerId !== drag.pointerId) return;
+        drag.x = event.clientX; drag.y = event.clientY;
+        if (!drag.active) {
+          if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 4) return;
+          startFileDrag(drag);
+        }
+        markFileTarget(drag);
+      });
+      sourceView.addEventListener("pointerup", event => {
+        if (!fileDrag?.touch && event.pointerId === fileDrag?.pointerId) finishFileDrag(event.clientX,event.clientY);
       });
       for (const type of ["pointercancel","lostpointercapture"]) sourceView.addEventListener(type, event => {
-        if (event.pointerId === fileDrag?.pointerId) cancelFileDrag();
+        if (!fileDrag?.touch && event.pointerId === fileDrag?.pointerId) cancelFileDrag();
+      });
+      sourceView.addEventListener("touchstart", event => {
+        if (event.touches.length !== 1) return;
+        const touch = event.changedTouches[0];
+        if (touch) prepareFileDrag(event.target.closest(".source-row"), touch.clientX, touch.clientY, touch.identifier, true);
+      }, {passive:true});
+      sourceView.addEventListener("touchmove", event => {
+        const drag = fileDrag;
+        if (!drag?.touch) return;
+        const touch = Array.from(event.changedTouches).find(item => item.identifier === drag.pointerId);
+        if (!touch) return;
+        if (event.touches.length !== 1 || !event.cancelable) {
+          cancelFileDrag();
+          return;
+        }
+        drag.x = touch.clientX; drag.y = touch.clientY;
+        if (!drag.active) {
+          if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) >= TOUCH_SCROLL_CANCEL_DISTANCE) cancelFileDrag();
+          return; // A quick swipe scrolls normally, as it does over page cards.
+        }
+        event.preventDefault();
+        markFileTarget(drag);
+      }, {passive:false});
+      window.addEventListener("touchstart", event => {
+        if (fileDrag?.touch && event.touches.length > 1) cancelFileDrag();
+      }, {capture:true,passive:true});
+      window.addEventListener("touchend", event => {
+        if (!fileDrag?.touch) return;
+        const touch = Array.from(event.changedTouches).find(item => item.identifier === fileDrag.pointerId);
+        if (!touch) return;
+        if (fileDrag.active && event.cancelable) event.preventDefault();
+        finishFileDrag(touch.clientX,touch.clientY);
+      }, {capture:true,passive:false});
+      window.addEventListener("touchcancel", event => {
+        if (fileDrag?.touch && Array.from(event.changedTouches).some(item => item.identifier === fileDrag.pointerId)) cancelFileDrag();
+      }, {capture:true,passive:true});
+      window.addEventListener("blur", cancelFileDrag);
+      document.addEventListener("contextmenu", event => {
+        if (fileDrag?.touch || (event.target.closest(".source-row") && event.sourceCapabilities?.firesTouchEvents)) event.preventDefault();
+      }, true);
+      sourceView.addEventListener("dragstart", event => {
+        if (event.target.closest(".source-row")) event.preventDefault();
       });
       sourceView.addEventListener("keydown", event => {
-        const handle = event.target.closest(".source-reorder-handle");
+        const button = event.target.closest(".source-row");
         if (event.key === "Escape" && fileDrag) {
           event.preventDefault(); event.stopPropagation(); cancelFileDrag();
-        } else if (handle && !handle.disabled && ["ArrowUp","ArrowDown"].includes(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        } else if (button?.hasAttribute("aria-keyshortcuts") && !button.disabled && ["ArrowUp","ArrowDown"].includes(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
           event.preventDefault();
-          const row = handle.closest(".source-item");
+          const row = button.closest(".source-item");
           const rows = sourceItems();
           const up = event.key === "ArrowUp";
           const target = rows[rows.indexOf(row) + (up ? -1 : 1)];
@@ -8235,7 +8299,6 @@ SOFTWARE.</pre>
       function updateSources(){
         cancelFileDrag();
         const focused=document.activeElement?.dataset?.sourceId;
-        const focusedGrip=document.activeElement?.dataset?.reorderSourceId;
         const groups=new Map();
         state.pages.forEach((page,index)=>{
           if(!groups.has(page.docId))groups.set(page.docId,{ids:[],positions:[]});
@@ -8250,8 +8313,9 @@ SOFTWARE.</pre>
           b.querySelector(".source-row-name").textContent=doc?.name||"PDF";
           b.querySelector(".source-row-detail").textContent=label(group.ids.length+"ページ · 現在の順番 "+ranges(group.positions),group.ids.length+" pages · Positions "+ranges(group.positions));
           b.querySelector(".source-row-state").textContent=all?label("選択済み","Selected"):count?count+"/"+group.ids.length:label("選択","Select");
-          b.addEventListener("click",()=>{
-            if(state.isBusy)return;cancelPointerDrag();
+          b.addEventListener("click",event=>{
+            if(state.isBusy || (event.detail && Date.now() < suppressFileClickUntil)) return;
+            cancelPointerDrag();
             for(const id of group.ids){if(all)state.selected.delete(id);else state.selected.add(id);}
             state.lastSelectedId=all?null:group.ids.at(-1);refreshSelectionUi();
           });
@@ -8260,16 +8324,7 @@ SOFTWARE.</pre>
           row.dataset.fileId = docId;
           row.append(b);
           if (groups.size > 1) {
-            const handle = document.createElement("button");
-            handle.type = "button";
-            handle.className = "source-reorder-handle";
-            handle.innerHTML = gripIcon;
-            handle.disabled = state.isBusy;
-            handle.dataset.reorderSourceId = docId;
-            handle.setAttribute("aria-label", label("ファイルの順番を変更: ", "Reorder file: ") + (doc?.name || "PDF"));
-            handle.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown");
-            handle.title = label("ドラッグで並べ替え。キーボードは上下キー。", "Drag to reorder. On the keyboard, use Up or Down.");
-            row.append(handle);
+            b.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown");
           }
           fragment.append(row);
         }
@@ -8277,8 +8332,7 @@ SOFTWARE.</pre>
         add.classList.add("source-add");add.disabled=state.isBusy;
         fragment.append(add);
         sourceView.replaceChildren(fragment);
-        if(focusedGrip)gripFor(focusedGrip)?.focus({preventScroll:true});
-        else if(focused)Array.from(sourceView.querySelectorAll(".source-row")).find(row=>row.dataset.sourceId===focused)?.focus({preventScroll:true});
+        if(focused)buttonFor(focused)?.focus({preventScroll:true});
       }
       function syncWorkspace(){
         const hasPages=state.pages.length>0;if(!hasPages){view="pages";state.workspaceView="pages";}
@@ -8287,13 +8341,13 @@ SOFTWARE.</pre>
         // Both modes share the same existing guide row, keeping the toolbar stationary.
         elements.workspaceGuide.hidden = !hasPages;
         const hasMultipleFiles = new Set(state.pages.map(page => page.docId)).size > 1;
-        const fileGuide = hasMultipleFiles
-          ? label("ファイル名で選択 · 右のつまみで並べ替え", "Select a file by name. Drag its handle to reorder.")
-          : label("ファイルを選ぶと全ページを選択", "Select the file to select all of its pages.");
+        const fileGuide = label("ファイルを選ぶと全ページを選択", "Select the file to select all of its pages.");
+        const fileGuideDesktop = hasMultipleFiles ? label("クリックで選択 · ドラッグで並べ替え", "Click to select. Drag to reorder.") : fileGuide;
+        const fileGuideMobile = hasMultipleFiles ? label("タップで選択 · 長押しして並べ替え", "Tap to select. Touch and hold to reorder.") : fileGuide;
         elements.workspaceGuide.querySelector(".workspace-guide-desktop").textContent =
-          view === "files" ? fileGuide : t("workspaceGuideBody");
+          view === "files" ? fileGuideDesktop : t("workspaceGuideBody");
         elements.workspaceGuide.querySelector(".workspace-guide-mobile").textContent =
-          view === "files" ? fileGuide : t("workspaceGuideBodyMobile");
+          view === "files" ? fileGuideMobile : t("workspaceGuideBodyMobile");
         zoomControl.hidden = view !== "pages";
         elements.zoomSlider.disabled = state.isBusy;
         const files = view === "files";

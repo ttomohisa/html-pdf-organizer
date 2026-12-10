@@ -143,7 +143,7 @@ async function run(browser) {
     assert.equal(await mobileToggle.evaluate(el=>getComputedStyle(el).borderTopColor),'rgba(0, 0, 0, 0)');
     await mobileToggle.click();
     assert.ok(await page.locator('#sourceView').isVisible());
-    assert.match(await guide.innerText(), /ファイル名で選択.*つまみで並べ替え/);
+    assert.match(await guide.innerText(), /タップで選択.*長押しして並べ替え/);
     assert.deepEqual(await guide.boundingBox(), guideBefore, 'Switching views keeps the guide in the same row');
     assert.deepEqual(await page.locator('.mobile-edit-dock').boundingBox(), dockBefore, 'Switching views does not move the dock');
     assert.deepEqual(await mobileToggle.boundingBox(),toggleBefore,'Toggle stays in place');
@@ -390,15 +390,37 @@ async function runFileReorder(browser) {
       assert.ok(await warning.isHidden());
       const row = (name) => page.locator('.source-item').filter({hasText:name+'.pdf'});
       const cd = mobile ? await context.newCDPSession(page) : null;
+      const cRow = row('C').locator('.source-row');
+      if (mobile) await cRow.tap(); else await cRow.click();
+      assert.equal(await cRow.getAttribute('aria-pressed'),'true','A tap or click still selects the file');
+      if (mobile) await cRow.tap(); else await cRow.click();
+      assert.equal(await cRow.getAttribute('aria-pressed'),'false');
+      if (cd) {
+        const from = await row('B').boundingBox(), to = await row('A').boundingBox();
+        const x=from.x+from.width/2, y=from.y+from.height/2;
+        await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+        await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:to.y+9}]});
+        await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        assert.ok(await warning.isHidden(),'Swiping without a hold does not reorder files');
+        assert.deepEqual(await save(page,'#saveAllButton'),expected([401,501,601,402]));
+      }
+
       async function drag(from,to) {
-        const handle=row(from).locator('.source-reorder-handle');
+        assert.equal(await page.locator('.source-reorder-handle').count(),0,'File rows do not have a separate drag grip');
+        const card=row(from).locator('.source-row');
         const target=row(to);
-        await handle.scrollIntoViewIfNeeded();
-        const f=await handle.boundingBox(), t=await target.boundingBox();
-        assert.ok(f&&t,'Source grip and drop target are visible');
+        await page.evaluate(async () => {
+          scrollTo({top:0,behavior:'instant'});
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        });
+        await page.waitForFunction(()=>!document.querySelector('#toastRegion .toast'));
+        const f=await card.boundingBox(), t=await target.boundingBox();
+        assert.ok(f&&t,'Source card and drop target are visible');
         const x=f.x+f.width/2, y=f.y+f.height/2, end=t.y+9;
+        assert.ok(await card.evaluate((el,point)=>el.contains(document.elementFromPoint(point.x,point.y)),{x,y}),'The drag starts inside the unobstructed file row');
         if (cd) {
           await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+          await page.locator('.pointer-drag-preview').waitFor({state:'visible'});
           for (const n of [0.25,0.5,0.75,1]) await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+(end-y)*n}]});
           await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         } else {
@@ -416,8 +438,8 @@ async function runFileReorder(browser) {
       await drag('C','B');
       assert.ok(await warning.isHidden(),'Already grouped files need no warning');
       assert.deepEqual(await save(page,'#saveAllButton'),expected([601,501,401,402]));
-      await row('B').locator('.source-reorder-handle').press('ArrowUp');
-      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'The grip supports keyboard reordering');
+      await row('B').locator('.source-row').press('ArrowUp');
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'The file row supports keyboard reordering');
       await toggle.click();
       await count(page,4,1);
       assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]));
