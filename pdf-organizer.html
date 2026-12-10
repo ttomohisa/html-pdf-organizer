@@ -1914,6 +1914,19 @@ body.is-sorting .page-card.drag-source {
 .source-row[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .source-row[aria-pressed="mixed"]{border-color:var(--accent)}
 .source-row>svg{width:22px;height:22px;flex:none;color:var(--accent)}
+/* A dedicated grip keeps selection and normal touch scrolling separate. */
+.source-item{position:relative;display:flex;align-items:center;gap:5px}
+.source-item .source-row{flex:1;min-width:0}
+.source-reorder-handle{flex:0 0 44px;min-height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:9px;background:transparent;color:var(--text-muted);cursor:grab;touch-action:none;user-select:none}
+.source-reorder-handle svg{width:18px;height:18px;fill:currentColor;pointer-events:none}
+.source-reorder-handle:hover:not(:disabled),.source-reorder-handle.is-dragging{color:var(--accent);background:var(--accent-soft)}
+.source-reorder-handle:active:not(:disabled){cursor:grabbing}
+.source-reorder-handle:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.source-reorder-handle:disabled{opacity:.42;cursor:not-allowed}
+.source-item.is-dragging .source-row{opacity:.6}
+.source-item[data-drop-side]::after{content:"";position:absolute;inset-inline:0;height:2px;border-radius:2px;background:var(--accent);pointer-events:none}
+.source-item[data-drop-side="before"]::after{top:-5px}
+.source-item[data-drop-side="after"]::after{bottom:-5px}
 .source-row-copy{min-width:0;flex:1;display:grid;gap:3px}
 .source-row-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .source-row-detail{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
@@ -2096,7 +2109,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.8.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.9.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2377,6 +2390,15 @@ body.is-sorting .page-card.drag-source {
     </div>
   </dialog>
 
+  <dialog class="password-dialog" id="fileReorderWarning" aria-labelledby="fileReorderTitle" aria-describedby="fileReorderBody">
+    <div class="dialog-header"><h2 id="fileReorderTitle" data-i18n="fileReorderTitle">ページをファイルごとにまとめました</h2></div>
+    <div class="dialog-body"><p id="fileReorderBody" data-i18n="fileReorderBody">別のファイルと混ざっていたページが、元のファイルごとにまとまりました。同じファイル内のページ順は変わりません。</p></div>
+    <div class="dialog-actions">
+      <button class="button" id="fileReorderUndo" type="button" data-i18n="undo">元に戻す</button>
+      <button class="button primary" id="fileReorderClose" type="button" data-i18n="close" autofocus>閉じる</button>
+    </div>
+  </dialog>
+
   <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
     <div class="dialog-header">
       <div class="preview-title">
@@ -2490,7 +2512,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.8.0</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.9.0</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -3028,6 +3050,8 @@ SOFTWARE.</pre>
         selectAll: "すべて選択",
         clearSelection: "選択解除",
         selectPageRanges: "ページ番号で選択",
+        fileReorderTitle: "ページをファイルごとにまとめました",
+        fileReorderBody: "別のファイルと混ざっていたページが、元のファイルごとにまとまりました。同じファイル内のページ順は変わりません。",
         pageSearch: "ページ内の文字列検索", pageSearchLabel: "探す文字列", pageSearchSubmit: "検索",
         pageSearchHint: "PDFの文字を検索します。画像だけのページやPowerPointは対象外です。",
         pageSearchRunning: "検索中…", pageSearchCount: "{count}ページに一致", pageSearchNone: "一致するページはありません。",
@@ -3312,6 +3336,8 @@ SOFTWARE.</pre>
         selectAll: "Select all",
         clearSelection: "Clear selection",
         selectPageRanges: "Select by page number",
+        fileReorderTitle: "Pages were grouped by file",
+        fileReorderBody: "Interleaved pages are now grouped by their source file. The order within each file has not changed.",
         pageSearch: "Search page text", pageSearchLabel: "Text to find", pageSearchSubmit: "Search",
         pageSearchHint: "Searches PDF text. Image-only pages and PowerPoint slides are not searched.",
         pageSearchRunning: "Searching…", pageSearchCount: "{count} matching pages", pageSearchNone: "No matching pages.",
@@ -4736,9 +4762,9 @@ SOFTWARE.</pre>
 
     function normalizePageSearchText(text) {
       // PDF.js returns text in reading order by item. Ignore width/case and
-      // line-wrap spacing between Japanese characters, but keep Latin word boundaries.
+      // line-wrap spacing between Japanese characters (including ー), but keep Latin word boundaries.
       return text.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim()
-        .replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]) (?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu, "$1");
+        .replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]) (?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー])/gu, "$1");
     }
 
     async function searchPdfPages(pages, documents, query, isCurrent, onProgress = () => {}) {
@@ -8078,6 +8104,125 @@ SOFTWARE.</pre>
           renderGrid();
         });
       }
+      const reorderWarning = $("#fileReorderWarning");
+      const gripIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.45"/><circle cx="15" cy="5" r="1.45"/><circle cx="9" cy="12" r="1.45"/><circle cx="15" cy="12" r="1.45"/><circle cx="9" cy="19" r="1.45"/><circle cx="15" cy="19" r="1.45"/></svg>';
+      let fileDrag = null;
+      const sourceItems = () => [...sourceView.querySelectorAll(".source-item")];
+      const gripFor = id => sourceItems().find(row => row.dataset.fileId === id)?.querySelector(".source-reorder-handle");
+      const canReorderFiles = () => view === "files" && !state.isBusy && !document.querySelector("dialog[open]");
+
+      function reorderFiles(id, targetId, side) {
+        if (!canReorderFiles() || id === targetId) return;
+        const groups = new Map();
+        let mixed = false;
+        let previousId;
+        for (const page of state.pages) {
+          if (page.docId !== previousId && groups.has(page.docId)) mixed = true;
+          if (!groups.has(page.docId)) groups.set(page.docId, []);
+          groups.get(page.docId).push(page);
+          previousId = page.docId;
+        }
+        if (!groups.has(id) || !groups.has(targetId)) return;
+        const order = [...groups.keys()];
+        const next = order.filter(docId => docId !== id);
+        next.splice(next.indexOf(targetId) + (side === "after" ? 1 : 0), 0, id);
+        if (next.every((docId, index) => docId === order[index])) return;
+        // Preserve each file's existing internal page order and keep the selection.
+        performEdit(() => { state.pages = next.flatMap(docId => groups.get(docId)); });
+        gripFor(id)?.focus({preventScroll:true});
+        if (mixed) reorderWarning.showModal();
+      }
+
+      $("#fileReorderClose").addEventListener("click", () => reorderWarning.close());
+      $("#fileReorderUndo").addEventListener("click", () => {
+        reorderWarning.close();
+        undo();
+      });
+
+      function cancelFileDrag() {
+        if (!fileDrag) return;
+        const drag = fileDrag;
+        fileDrag = null;
+        cancelAnimationFrame(drag.frame);
+        drag.target?.removeAttribute("data-drop-side");
+        drag.row.classList.remove("is-dragging");
+        drag.handle.classList.remove("is-dragging");
+        if (drag.handle.hasPointerCapture(drag.pointerId)) drag.handle.releasePointerCapture(drag.pointerId);
+      }
+
+      function markFileTarget(drag) {
+        const hit = document.elementFromPoint(drag.x, drag.y)?.closest(".source-item");
+        const target = hit && hit !== drag.row && sourceView.contains(hit) ? hit : null;
+        const bounds = target?.getBoundingClientRect();
+        const side = bounds && drag.y < bounds.top + bounds.height / 2 ? "before" : "after";
+        if (drag.target !== target) drag.target?.removeAttribute("data-drop-side");
+        drag.target = target;
+        drag.side = side;
+        if (target) target.dataset.dropSide = side;
+      }
+
+      function scrollFileDrag() {
+        const drag = fileDrag;
+        if (!drag?.active) return;
+        const dock = $(mobile.matches ? ".mobile-edit-dock" : ".toolbar");
+        const top = Math.max(0, dock.getBoundingClientRect().bottom);
+        const bottom = innerHeight - 64;
+        const bounds = sourceView.getBoundingClientRect();
+        if (drag.x >= bounds.left && drag.x <= bounds.right && drag.y >= top && drag.y <= innerHeight) {
+          const delta = drag.y < top + 32 ? -12 : drag.y > bottom - 28 ? 12 : 0;
+          if (delta) {
+            window.scrollBy({top:delta, behavior:"instant"});
+            markFileTarget(drag);
+          }
+        }
+        drag.frame = requestAnimationFrame(scrollFileDrag);
+      }
+      sourceView.addEventListener("pointerdown", event => {
+        const handle = event.target.closest(".source-reorder-handle");
+        if (!handle || handle.disabled || !canReorderFiles() || fileDrag || event.button !== 0 || !event.isPrimary) return;
+        fileDrag = { handle, row:handle.closest(".source-item"), pointerId:event.pointerId, startY:event.clientY };
+        handle.setPointerCapture(event.pointerId);
+      });
+      sourceView.addEventListener("pointermove", event => {
+        const drag = fileDrag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        drag.x = event.clientX; drag.y = event.clientY;
+        if (!drag.active) {
+          if (Math.abs(drag.y - drag.startY) < 5) return;
+          drag.active = true;
+          drag.row.classList.add("is-dragging");
+          drag.handle.classList.add("is-dragging");
+          drag.frame = requestAnimationFrame(scrollFileDrag);
+        }
+        markFileTarget(drag);
+      });
+      sourceView.addEventListener("pointerup", event => {
+        const drag = fileDrag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        if (drag.active) {
+          drag.x = event.clientX; drag.y = event.clientY;
+          markFileTarget(drag);
+        }
+        const targetId = drag.target?.dataset.fileId;
+        cancelFileDrag();
+        if (targetId) reorderFiles(drag.row.dataset.fileId, targetId, drag.side);
+      });
+      for (const type of ["pointercancel","lostpointercapture"]) sourceView.addEventListener(type, event => {
+        if (event.pointerId === fileDrag?.pointerId) cancelFileDrag();
+      });
+      sourceView.addEventListener("keydown", event => {
+        const handle = event.target.closest(".source-reorder-handle");
+        if (event.key === "Escape" && fileDrag) {
+          event.preventDefault(); event.stopPropagation(); cancelFileDrag();
+        } else if (handle && !handle.disabled && ["ArrowUp","ArrowDown"].includes(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          event.preventDefault();
+          const row = handle.closest(".source-item");
+          const rows = sourceItems();
+          const up = event.key === "ArrowUp";
+          const target = rows[rows.indexOf(row) + (up ? -1 : 1)];
+          if (target) reorderFiles(row.dataset.fileId, target.dataset.fileId, up ? "before" : "after");
+        }
+      });
       function ranges(positions) {
         const result=[]; let start=positions[0],end=start;
         for(const p of positions.slice(1)){
@@ -8088,7 +8233,9 @@ SOFTWARE.</pre>
         return result.slice(0,6).join(", ")+(result.length>6?", …":"");
       }
       function updateSources(){
+        cancelFileDrag();
         const focused=document.activeElement?.dataset?.sourceId;
+        const focusedGrip=document.activeElement?.dataset?.reorderSourceId;
         const groups=new Map();
         state.pages.forEach((page,index)=>{
           if(!groups.has(page.docId))groups.set(page.docId,{ids:[],positions:[]});
@@ -8108,13 +8255,30 @@ SOFTWARE.</pre>
             for(const id of group.ids){if(all)state.selected.delete(id);else state.selected.add(id);}
             state.lastSelectedId=all?null:group.ids.at(-1);refreshSelectionUi();
           });
-          fragment.append(b);
+          const row = document.createElement("div");
+          row.className = "source-item";
+          row.dataset.fileId = docId;
+          row.append(b);
+          if (groups.size > 1) {
+            const handle = document.createElement("button");
+            handle.type = "button";
+            handle.className = "source-reorder-handle";
+            handle.innerHTML = gripIcon;
+            handle.disabled = state.isBusy;
+            handle.dataset.reorderSourceId = docId;
+            handle.setAttribute("aria-label", label("ファイルの順番を変更: ", "Reorder file: ") + (doc?.name || "PDF"));
+            handle.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown");
+            handle.title = label("ドラッグで並べ替え。キーボードは上下キー。", "Drag to reorder. On the keyboard, use Up or Down.");
+            row.append(handle);
+          }
+          fragment.append(row);
         }
         const add=createAddPdfCard();
         add.classList.add("source-add");add.disabled=state.isBusy;
         fragment.append(add);
         sourceView.replaceChildren(fragment);
-        if(focused)Array.from(sourceView.querySelectorAll(".source-row")).find(row=>row.dataset.sourceId===focused)?.focus({preventScroll:true});
+        if(focusedGrip)gripFor(focusedGrip)?.focus({preventScroll:true});
+        else if(focused)Array.from(sourceView.querySelectorAll(".source-row")).find(row=>row.dataset.sourceId===focused)?.focus({preventScroll:true});
       }
       function syncWorkspace(){
         const hasPages=state.pages.length>0;if(!hasPages){view="pages";state.workspaceView="pages";}
@@ -8122,9 +8286,12 @@ SOFTWARE.</pre>
         elements.pagesGrid.hidden = !hasPages || view !== "pages";
         // Both modes share the same existing guide row, keeping the toolbar stationary.
         elements.workspaceGuide.hidden = !hasPages;
-        const fileGuide = label("ファイルをタップしてまとめて選択", "Select all pages from a file");
+        const hasMultipleFiles = new Set(state.pages.map(page => page.docId)).size > 1;
+        const fileGuide = hasMultipleFiles
+          ? label("ファイル名で選択 · 右のつまみで並べ替え", "Select a file by name. Drag its handle to reorder.")
+          : label("ファイルを選ぶと全ページを選択", "Select the file to select all of its pages.");
         elements.workspaceGuide.querySelector(".workspace-guide-desktop").textContent =
-          view === "files" ? label("ファイルをクリックしてまとめて選択", "Select all pages from a file") : t("workspaceGuideBody");
+          view === "files" ? fileGuide : t("workspaceGuideBody");
         elements.workspaceGuide.querySelector(".workspace-guide-mobile").textContent =
           view === "files" ? fileGuide : t("workspaceGuideBodyMobile");
         zoomControl.hidden = view !== "pages";
@@ -8141,7 +8308,7 @@ SOFTWARE.</pre>
           button.innerHTML = files ? pageViewIcon : fileViewIcon;
           button.append(caption);
         }
-        if (!sourceView.hidden) updateSources(); else sourceView.replaceChildren();
+        if (!sourceView.hidden) updateSources(); else { cancelFileDrag(); sourceView.replaceChildren(); }
         const total=state.pages.length,selected=state.selected.size;
         summary.textContent=label("全 "+total+"ページ"+(selected?" · 選択 "+selected+"ページ":""),total+" pages"+(selected?" · "+selected+" selected":""));
         const flags=[[elements.watermarkButton,!!state.watermark],[elements.pageNumbersButton,state.pageNumbers],[elements.imageCompressionButton,state.compressImages],[elements.saveOptionsPasswordButton,outputProtection.enabled&&!!outputProtection.password]];

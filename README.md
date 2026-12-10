@@ -63,6 +63,8 @@ Use **More → Add pages** to duplicate each selected page immediately after its
 
 Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, including duplicates; tap or click it again to deselect them. Partially selected files show the selected count. Use the existing move, rotation, delete, or save actions. Blank pages appear as their own source entries. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
 
+Drag the handle on the right to change file order. If pages are interleaved, they regroup by file and a notice appears with an Undo option. The order within each file is preserved. With the handle focused, use Up or Down to move a file.
+
 ### Export options
 
 Open **Save settings** to see total and selected page counts, current paper size, and whether watermark, page numbers, image compression, and password protection are enabled. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.

@@ -18,11 +18,11 @@ for (const file of ['src/index.template.html', 'pdf-organizer.html']) {
   }
   test(file + ': searches literal PDF text across fragments, with mixed width and case', async () => {
     const h = harness();
-    const items = [{str:'Ｗelcome to '},{str:'ＰＤＦ',hasEOL:true},{str:'お問い',hasEOL:true},{str:'合わせ [A+B]'}];
+    const items = [{str:'Ｗelcome to '},{str:'ＰＤＦ',hasEOL:true},{str:'お問い',hasEOL:true},{str:'合わせ [A+B]',hasEOL:true},{str:'ユー',hasEOL:true},{str:'ザー設定'}];
     const pages = [{id:'a',docId:'pdf',pageIndex:0},{id:'b',docId:'pdf',pageIndex:1},{id:'dupe',docId:'pdf',pageIndex:0},{id:'image',docId:'image',pageIndex:0}];
     const calls = [];
     const documents = new Map([['pdf',{pdfjsDoc:{async getPage(n) { calls.push(n); return {async getTextContent(){return {items:n===1 ? items : [{str:'Nonmatching'}]};}};}}}]]);
-    for (const query of ['welcome to pdf', 'お問い合わせ', '[a+b]']) {
+    for (const query of ['welcome to pdf', 'お問い合わせ', '[a+b]', 'ユーザー設定']) {
       calls.length = 0;
       const result = await h.searchPdfPages(pages, documents, h.normalizePageSearchText(query), () => true);
       assert.deepEqual(Array.from(result.hits, x => x.id), ['a','dupe']);

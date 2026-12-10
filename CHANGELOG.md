@@ -1,14 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 - 2026-12-10
 
+- Drag file handles to change file order. Interleaved pages are regrouped by file, with a notice and an immediate Undo option. Switching views alone does not change the order.
+- Find Japanese text across line breaks next to long vowel marks (ー).
 - Keep image, PDF, and add-file cards the same height while retaining the image layout selector.
 - Keep Select all, Clear selection, and both rotation controls visible on desktop. Keep the selection icons and show both labels when there is room. Move page insertion, range selection, explicit moves, and Remove every page into More.
 
 - Remove the duplicate Clear selection item from the phone’s More menu. Clear stays next to the selection count.
 - Search text across imported PDFs, then select or extract matching pages in workspace order. The search dialog uses a magnifying-glass submit button.
 
-## 1.8.0 - Unreleased
+## 1.8.0 - 2026-12-10
 
 - Switch between the page grid and a source-file list without changing the page or export order. Select all remaining pages from a file, including duplicates.
 - On mobile, tap cards to add or remove pages from the selection. Keep the labelled editing controls in fixed positions and integrate the view toggle into the existing toolbar.
