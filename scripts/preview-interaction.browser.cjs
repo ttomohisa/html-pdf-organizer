@@ -86,8 +86,12 @@ async function exercise(browser, buffer, width, height, mobile) {
         if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
         for (const width of [761, 820, 899, 900, 980, 1020, 1021, 1100, 1101, 1220, 1221, 1280, 1381, 1451, 1600]) {
           await page.setViewportSize({ width, height: 680 });
-          const [used, available] = await editingBar.evaluate(bar => [bar.scrollWidth, bar.clientWidth]);
-          assert.ok(used <= available + 1, `Editing actions fit at ${width}px: ${used}/${available}`);
+          assert.equal(await editingBar.locator('.toolbar-rotate-caption').count(), 0, 'Rotation icons do not need a separate heading');
+          const [used, available] = await editingBar.evaluate(async bar => {
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            return [bar.scrollWidth, bar.clientWidth];
+          });
+          assert.ok(used <= available + 1, `Editing actions fit at ${width}px (${language}): ${used}/${available}`);
           for (const id of ['selectAllButton','clearSelectionButton','rotateLeftButton','rotateRightButton','pageSearchButton','compactMoreButton']) {
             assert.ok(await page.locator('#'+id).isVisible(), id+' stays in the desktop toolbar at '+width+'px');
           }
@@ -99,7 +103,7 @@ async function exercise(browser, buffer, width, height, mobile) {
             const label = button.locator('.button-label');
             assert.equal(await label.isVisible(), width >= 900, `${id} matches the other selection label at ${width}px (${language})`);
             assert.equal(await label.textContent(), language === 'ja' ? ja : en);
-            assert.equal(await button.locator('svg').isVisible(), width < 900, `${id} matches the other selection icon at ${width}px (${language})`);
+            assert.ok(await button.locator('svg').isVisible(), `${id} keeps its icon at ${width}px (${language})`);
           }
           for (const id of ['selectPageRangesButton','pageInsertButton','moveStartButton','moveEndButton','moveTargetButton','clearAllButton']) {
             assert.ok(await page.locator('#'+id).isHidden(), id+' belongs in desktop More at '+width+'px');
@@ -511,6 +515,17 @@ async function screenshotAndSplitSettings(browser) {
         {name:'photo.jpg',mimeType:'image/jpeg',buffer:Buffer.from(input.jpg,'base64')}
       ]);
       await page.waitForFunction(() => document.querySelectorAll('.page-card').length===4 && document.querySelector('#busyOverlay').hidden);
+      for (const width of mobile ? [320, 393] : [900, 1360]) {
+        await page.setViewportSize({width, height:852});
+        const cards = page.locator('.page-card');
+        const heights = await cards.evaluateAll(elements => elements.map(card => card.getBoundingClientRect().height));
+        assert.ok(Math.max(...heights) - Math.min(...heights) <= 1,
+          `Mixed image and PDF cards have the same height at ${width}px (${lang}): ${heights}`);
+        const layout = cards.last().locator('.image-layout-select');
+        await layout.selectOption('fill');
+        assert.equal(await layout.inputValue(), 'fill');
+        await layout.selectOption('fit');
+      }
       const settings=page.locator('#saveOptionsButton');
       await settings.click();
       await page.locator('#pageNumbersButton').click();

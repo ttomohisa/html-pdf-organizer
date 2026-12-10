@@ -732,14 +732,20 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .source-page { color: var(--text-muted); font-size: 11px; }
+    .source-page {
+      overflow: hidden;
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 22px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .image-layout-control {
       min-width: 0;
-      min-height: 18px;
+      min-height: 22px;
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 1px;
       pointer-events: auto;
     }
     .image-layout-select {
@@ -1365,11 +1371,8 @@
       .toolbar-spacer { flex-basis: 0; }
       .toolbar .zoom-control input { width: 70px; }
     }
-    .toolbar-rotate-caption { display: none; }
     @media (width >= 900px) {
       .toolbar :is(#selectAllButton, #clearSelectionButton) .button-label { display: inline; }
-      .toolbar :is(#selectAllIcon, #clearSelectionIcon) { display: none; }
-      .toolbar-rotate-caption { display: inline; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
     }
     @media (761px <= width <= 1020px) { .toolbar #addButton .button-label { display: none; } }
     @media (761px <= width <= 1100px) {
@@ -1649,19 +1652,8 @@ body.is-sorting .page-card.drag-source {
   .source-name { display: none; }
   .has-multiple-sources .source-name { display: block; text-align: center; font-size: 10px; }
   .has-multiple-sources .card-actions { bottom: 43px !important; }
-  .source-page {
-    overflow: hidden;
-    font-size: 9px;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .image-layout-control {
-    min-height: 22px;
-    justify-content: center;
-    gap: 4px;
-    margin-top: 0;
-  }
+  .source-page { font-size: 9px; text-align: center; }
+  .image-layout-control { justify-content: center; gap: 4px; }
   .image-layout-select {
     max-width: 82px;
     min-width: 58px;
@@ -2037,7 +2029,6 @@ body.is-sorting .page-card.drag-source {
           <button class="button" id="moveEndButton" type="button" data-i18n-title="moveSelectionEnd" data-i18n-aria-label="moveSelectionEnd" title="選択ページを末尾へ" aria-label="選択ページを末尾へ"><span id="moveEndIcon" aria-hidden="true"></span><span class="button-label optional" data-i18n="moveEnd">末尾へ</span></button>
           <button class="button icon-only" id="pageInsertButton" type="button" aria-haspopup="dialog" aria-controls="pageInsertDialog" data-i18n-title="pageInsert" data-i18n-aria-label="pageInsert"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M4 7v14h12m-2-14v8m-4-4h8"/></svg></button>
           <button class="button icon-only" id="moveTargetButton" type="button" aria-haspopup="dialog" aria-controls="moveTargetDialog" data-i18n-title="moveTarget" data-i18n-aria-label="moveTarget"></button>
-          <span class="toolbar-rotate-caption" aria-hidden="true" data-i18n="rotateToolbarLabel">回転</span>
           <button class="button" id="rotateLeftButton" type="button" data-i18n-title="rotateLeft" data-i18n-aria-label="rotateLeft"><span id="rotateLeftIcon"></span><span class="button-label optional" data-i18n="rotateLeft">左回転</span></button>
           <button class="button" id="rotateRightButton" type="button" data-i18n-title="rotateRight" data-i18n-aria-label="rotateRight"><span id="rotateRightIcon"></span><span class="button-label optional" data-i18n="rotateRight">右回転</span></button>
           <button class="button danger" id="deleteButton" type="button" data-i18n-title="delete" data-i18n-aria-label="delete"><span id="deleteIcon"></span><span class="button-label optional" data-i18n="delete">削除</span></button>
@@ -3070,7 +3061,6 @@ SOFTWARE.</pre>
         moveEnd: "末尾へ",
         moveSelectionStart: "選択ページを先頭へ",
         moveSelectionEnd: "選択ページを末尾へ",
-        rotateToolbarLabel: "回転",
         rotateLeft: "左回転",
         rotateRight: "右回転",
         delete: "削除",
@@ -3355,7 +3345,6 @@ SOFTWARE.</pre>
         moveEnd: "To end",
         moveSelectionStart: "Move selection to start",
         moveSelectionEnd: "Move selection to end",
-        rotateToolbarLabel: "Rotate",
         rotateLeft: "Rotate left",
         rotateRight: "Rotate right",
         delete: "Delete",
