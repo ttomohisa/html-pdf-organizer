@@ -464,6 +464,28 @@ async function runFileReorder(browser) {
       assert.deepEqual(await save(page,'#saveSelectedButton'),expected([501,401,402]),'The grouped selection remains intact');
       await page.locator(mobile ? '.mobile-dock-history button[aria-label="元に戻す"]' : '#undoButton').click();
       assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'One undo restores the whole move');
+      await page.locator(mobile ? '.mobile-dock-actions [data-label-key="selectAll"]' : '#selectAllButton').click();
+      const selectedStates = () => page.locator('.source-row').evaluateAll(rows=>rows.map(row=>row.getAttribute('aria-pressed')));
+      assert.deepEqual(await selectedStates(),['true','true','true']);
+      await page.waitForFunction(()=>!document.querySelector('#toastRegion .toast'));
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      const firstFile = row('B').locator('.source-row');
+      const f = await firstFile.boundingBox(), x=f.x+f.width/2, y=f.y+14;
+      assert.ok(await firstFile.evaluate((el,pt)=>el.contains(document.elementFromPoint(pt.x,pt.y)),{x,y}));
+      if (cd) {
+        await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+        // A hold can last longer than the post-drag click suppression window.
+        await new Promise(resolve=>setTimeout(resolve,650));
+        await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      } else {
+        await page.mouse.move(x,y); await page.mouse.down();
+        await page.mouse.move(x,y+16,{steps:4}); await page.mouse.up();
+      }
+      assert.deepEqual(await selectedStates(),['true','true','true'],'A reorder gesture with all files selected must not deselect a file');
+      assert.ok(await warning.isHidden());
+      assert.deepEqual(await save(page,'#saveSelectedButton'),expected([501,601,401,402]),'The selection still exports every page');
+      if (mobile) await firstFile.tap(); else await firstFile.click();
+      assert.deepEqual(await selectedStates(),['false','true','true'],'An intentional tap or click still toggles selection');
       console.log('File drag, interleaving warning and undo passed:', mobile ? 'touch' : 'mouse');
     } finally { await context.close(); }
   }

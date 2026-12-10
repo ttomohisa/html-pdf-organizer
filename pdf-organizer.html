@@ -8149,7 +8149,7 @@ SOFTWARE.</pre>
           row.classList.remove("is-dragging");
           row.style.removeProperty("--file-drag-shift");
         }
-        if (drag.active) suppressFileClickUntil = Date.now() + 320;
+        if (drag.claimed) suppressFileClickUntil = Date.now() + 320;
         if (!drag.touch && drag.button.hasPointerCapture(drag.pointerId)) drag.button.releasePointerCapture(drag.pointerId);
       }
 
@@ -8213,11 +8213,14 @@ SOFTWARE.</pre>
         } else button.setPointerCapture(pointerId);
       }
       function startFileDrag(drag) {
+        // A drag or hold still consumes the click when every file is
+        // selected and there is nowhere for the group to move.
+        drag.claimed = true;
         const rows = sourceItems();
         const moving = fileRowsToMove(drag.row, rows);
         const movingSet = new Set(moving);
         const remaining = rows.filter(row => !movingSet.has(row));
-        if (!remaining.length) { cancelFileDrag(); return; }
+        if (!remaining.length) return;
         const boxes = new Map(rows.map(row => {
           const r = row.getBoundingClientRect(), top = r.top + scrollY;
           return [row, {top,height:r.height,middle:top+r.height/2}];
@@ -8251,7 +8254,7 @@ SOFTWARE.</pre>
         const drag = fileDrag;
         if (!drag || drag.touch || event.pointerId !== drag.pointerId) return;
         drag.x = event.clientX; drag.y = event.clientY;
-        if (!drag.active) {
+        if (!drag.claimed) {
           if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 4) return;
           startFileDrag(drag);
         }
@@ -8278,12 +8281,12 @@ SOFTWARE.</pre>
           return;
         }
         drag.x = touch.clientX; drag.y = touch.clientY;
-        if (!drag.active) {
+        if (!drag.claimed) {
           if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) >= TOUCH_SCROLL_CANCEL_DISTANCE) cancelFileDrag();
           return; // A quick swipe scrolls normally, as it does over page cards.
         }
         event.preventDefault();
-        previewFileDrop(drag);
+        if (drag.active) previewFileDrop(drag);
       }, {passive:false});
       window.addEventListener("touchstart", event => {
         if (fileDrag?.touch && event.touches.length > 1) cancelFileDrag();
@@ -8292,7 +8295,7 @@ SOFTWARE.</pre>
         if (!fileDrag?.touch) return;
         const touch = Array.from(event.changedTouches).find(item => item.identifier === fileDrag.pointerId);
         if (!touch) return;
-        if (fileDrag.active && event.cancelable) event.preventDefault();
+        if (fileDrag.claimed && event.cancelable) event.preventDefault();
         finishFileDrag(touch.clientX,touch.clientY);
       }, {capture:true,passive:false});
       window.addEventListener("touchcancel", event => {

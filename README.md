@@ -94,7 +94,7 @@ A selection move keeps rotations, image placement, and selection intact and can 
 
 ### Search page text
 
-Open the magnifying glass in the toolbar, or choose **More → Search page text** on a phone. Use the magnifying glass next to the input to run the search. One search covers all loaded PDFs.
+Open the magnifying glass in the toolbar, or choose **More → Search page text** on a phone. Use the magnifying glass next to the input to run the search. Search covers the PDF pages still in the workspace.
 
 - **Select matches** replaces the current selection with every matching page.
 - **Extract to PDF** saves every match in workspace order without changing the selection. It uses the filename and settings in the save bar.
@@ -192,7 +192,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 | pdf-lib | 1.17.1 | MIT | Page copying, rotation, and export |
 | @pdfsmaller/pdf-encrypt | 1.2.0 | MIT | AES-256 password protection for exported PDFs |
 
-Drag and drop is implemented directly with Pointer Events and has no drag-library dependency. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
+Drag and drop uses Pointer Events and Touch Events directly, without a drag library. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 
 ## Contributing
 
