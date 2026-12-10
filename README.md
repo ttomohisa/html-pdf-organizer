@@ -71,9 +71,9 @@ Drag a file row to change its order. On a phone, touch and hold the row before m
 
 Open **Save settings** to see total and selected page counts, current paper size, and whether watermark, page numbers, image compression, and password protection are enabled. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.
 
-**Bookmarks and links** are remapped to the saved page order. Links to omitted pages are dropped. If a destination is duplicated, links and bookmarks use the first saved copy, except that a self-link stays on its own copy. Supported external links use HTTP, HTTPS or mailto. When fitting paper sizes, internal links and bookmarks open the destination page at full-page fit.
+**Supported bookmarks and links** are remapped to the saved page order. Links to omitted pages are dropped. If a destination is duplicated, links and bookmarks use the first saved copy, except that a self-link stays on its own copy. Supported external links use HTTP, HTTPS or mailto. When fitting paper sizes, internal links and bookmarks open the destination page at full-page fit.
 
-**PDF information** lets you set the exported title, author, subject and keywords. Blank fields are not saved. Choose **Remove information** to omit document-level metadata. This does not redact text or images on the pages.
+**PDF information** lets you set the exported title, author, subject and keywords. Blank fields are not saved. By default, the source PDF’s title and author are not carried over. Choose **Remove information** to omit document-level metadata. This does not redact text or images on the pages.
 
 **Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and previews retain the original sizes. Supported links are preserved when standardizing sizes; forms and other annotations are not. This setting also applies to selected-page and split exports.
 
@@ -182,7 +182,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 - Password-protected PDFs can be opened with the correct password. The input password is not automatically carried over to the output, so set an output password at export time if protection is still required.
 - PDF has no standard native WebP image filter, so WebP is converted locally before embedding. Alpha/lossless WebP uses PNG; opaque lossy WebP uses high-quality JPEG.
 - Editing a digitally signed PDF invalidates its signature.
-- Bookmarks, attachments, forms, signatures, and other document-level data may not be preserved.
+- Bookmarks and links that use unsupported actions are not carried over. Attachments, forms and other document features may not be preserved.
 - When more than 120 pages are loaded, offscreen PDF/image thumbnails are discarded and regenerated as needed. Source data and undo history are still retained when needed; large PDFs, high-resolution images, and complex PowerPoint decks can consume substantial device memory.
 - Complex PowerPoint effects, charts, and unsupported content are rasterized for visual fidelity. Supported basic shapes are overlaid as vectors where possible, and a Unicode text layer is added for search/copy.
 - Word (DOCX) input is not supported yet.

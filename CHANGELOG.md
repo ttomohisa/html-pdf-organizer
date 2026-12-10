@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 - 2026-12-10
 
 - Group More actions by task in a compact grid and separate Remove every page.
 - Reverse all or selected pages, or interleave two files with an option to reverse the second file.
