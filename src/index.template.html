@@ -42,6 +42,9 @@
       --shadow-md: 0 12px 34px rgba(25, 28, 24, .12);
       --radius: 12px;
       --thumb-width: 174px;
+      --page-card-padding: 8px;
+      --page-card-thumb-ratio: 1 / 1.27;
+      --page-card-meta-height: 52px;
       --header-height: 66px;
     }
 
@@ -395,7 +398,7 @@
     .page-card {
       position: relative;
       min-width: 0;
-      padding: 8px;
+      padding: var(--page-card-padding);
       border: 1px solid var(--line);
       border-radius: 14px;
       background: var(--surface);
@@ -424,6 +427,31 @@
       cursor: pointer;
       transition: border-color .15s ease, background .15s ease, color .15s ease, transform .15s ease, box-shadow .15s ease;
       -webkit-tap-highlight-color: transparent;
+    }
+    .add-pdf-card-content { display: contents; }
+    .pages-grid > .add-pdf-card {
+      position: relative;
+      display: block;
+      aspect-ratio: auto;
+      padding: var(--page-card-padding);
+      border-width: 1px;
+    }
+    /* Size the add tile from the same thumbnail and footer as the page tiles,
+       including when the add tile sits alone in the last row. */
+    .pages-grid > .add-pdf-card::before {
+      content: "";
+      display: block;
+      inline-size: 100%;
+      aspect-ratio: var(--page-card-thumb-ratio);
+      margin-block-end: var(--page-card-meta-height);
+    }
+    .pages-grid > .add-pdf-card > .add-pdf-card-content {
+      position: absolute;
+      inset: var(--page-card-padding);
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: inherit;
     }
     .add-pdf-card:hover {
       border-color: var(--accent);
@@ -569,7 +597,7 @@
     .thumb-frame {
       position: relative;
       width: 100%;
-      aspect-ratio: 1 / 1.27;
+      aspect-ratio: var(--page-card-thumb-ratio);
       display: grid;
       place-items: center;
       overflow: hidden;
@@ -715,7 +743,7 @@
     .icon-button svg { width: 16px; height: 16px; }
 
     .page-meta {
-      min-height: 52px;
+      min-height: var(--page-card-meta-height);
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-items: center;
@@ -732,14 +760,20 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .source-page { color: var(--text-muted); font-size: 11px; }
+    .source-page {
+      overflow: hidden;
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 22px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .image-layout-control {
       min-width: 0;
-      min-height: 18px;
+      min-height: 22px;
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 1px;
       pointer-events: auto;
     }
     .image-layout-select {
@@ -1103,6 +1137,25 @@
     .password-visibility-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
     .password-visibility-button svg { width: 18px; height: 18px; pointer-events: none; }
     .password-error { margin: 8px 0 0; color: var(--danger); font-size: 12px; line-height: 1.5; }
+    #pageSearchDialog { width: min(520px, calc(100% - 24px)); }
+    .page-search-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+    .page-search-form label { grid-column: 1 / -1; font-size: 13px; font-weight: 650; }
+    .page-search-form input { min-width: 0; font-size: 16px; }
+    .page-search-form .button {
+      inline-size: 44px;
+      min-block-size: 44px;
+      align-self: stretch;
+      padding: 0;
+    }
+    .page-search-form .button svg { width: 20px; height: 20px; }
+    .page-search-status { margin: 14px 0 0; font-size: 13px; font-weight: 650; }
+    .page-search-list { margin: 8px 0 0; padding: 0; list-style: none; }
+    .page-search-list li { border-top: 1px solid var(--line); padding: 8px 0; overflow-wrap: anywhere; }
+    .page-search-list strong { display: block; font-size: 13px; }
+    .page-search-list span { color: var(--text-muted); font-size: 12px; }
+    #pageSearchProgress { width: 100%; margin-top: 8px; accent-color: var(--accent); }
+    #pageSearchDialog .dialog-actions { flex-wrap: wrap; }
+    #pageSearchDialog .dialog-actions .button { min-height: 42px; }
     #pageRangesHint { margin: 0 0 16px; }
     #pageRangesDialog .password-field { gap: 8px; }
     #pageRangesError { color: var(--danger); }
@@ -1345,21 +1398,25 @@
       overflow: visible;
     }
 
-    /* Keep these actions compact even when the workspace reaches its desktop width cap. */
-    .toolbar :is(#moveStartButton, #moveEndButton, #rotateLeftButton, #rotateRightButton) .button-label { display: none; }
+    /* Secondary editing commands are available through More at every desktop width. */
+    .toolbar :is(#selectPageRangesButton, #moveStartButton, #moveEndButton, #pageInsertButton, #moveTargetButton, #clearAllButton) { display: none; }
     @media (min-width: 761px) {
       .toolbar .button-label.optional { display: none; }
       .toolbar-spacer { flex-basis: 0; }
-      .zoom-control input { width: 70px; }
+      .toolbar .zoom-control input { width: 70px; }
     }
-    #compactMoreButton { display: none; }
+    @media (width >= 900px) {
+      .toolbar :is(#selectAllButton, #clearSelectionButton) .button-label { display: inline; }
+    }
+    @media (761px <= width <= 1020px) { .toolbar #addButton .button-label { display: none; } }
     @media (761px <= width <= 1100px) {
       .toolbar, .toolbar-group { gap: 4px; }
-      .toolbar :is(#selectPageRangesButton, #clearSelectionButton, #moveStartButton, #moveEndButton, #moveTargetButton, #clearAllButton) { display: none; }
-      .toolbar #compactMoreButton { display: inline-flex; }
-      .toolbar #addButton .button-label { display: none; }
+      .toolbar .zoom-control { padding-inline: 2px; gap: 3px; }
       .toolbar .zoom-control input { width: clamp(56px, 8vw, 96px); }
-      .toolbar .toolbar-spacer { flex-basis: 0; }
+    }
+    @media (761px <= width < 900px) {
+      .toolbar, .toolbar-group { gap: 3px; }
+      .toolbar .button:not(.workspace-view-toggle) { width: 34px; flex: 0 0 34px; padding-inline: 0; }
     }
     @media (max-width: 760px) {
       .privacy-promise { display: none !important; }
@@ -1395,7 +1452,7 @@
       .toolbar .button-label.optional { display: none; }
       .toolbar-spacer { display: none; }
       .pages-grid { gap: 10px; }
-      .page-card { padding: 6px; border-radius: 12px; }
+      .page-card { border-radius: 12px; }
       .page-card:hover { transform: none; }
       .card-actions { opacity: 1; transform: none; right: 11px; bottom: 50px; }
       .page-meta { padding-top: 7px; }
@@ -1459,7 +1516,7 @@ body.is-sorting .page-card.drag-source {
 .mobile-tools-dialog { display: none; }
 
 @media (max-width: 760px) {
-  :root { --thumb-width: 120px; }
+  :root { --thumb-width: 120px; --page-card-padding: 4px; --page-card-meta-height: 28px; }
 
   .main {
     padding-inline: 16px;
@@ -1574,10 +1631,8 @@ body.is-sorting .page-card.drag-source {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 7px !important;
   }
-  .page-card {
-    padding: 4px;
-    border-radius: 10px;
-  }
+  .pages-grid.has-multiple-sources { --page-card-meta-height: 43px; }
+  .page-card { border-radius: 10px; }
   .add-pdf-card {
     aspect-ratio: .68;
     gap: 6px;
@@ -1622,26 +1677,12 @@ body.is-sorting .page-card.drag-source {
   .card-actions .icon-button[data-action="preview"] { width: 27px; height: 27px; }
   .card-actions .icon-button[data-action="preview"] svg { width: 14px; height: 14px; }
 
-  .page-meta {
-    min-height: 28px;
-    padding: 5px 1px 1px;
-  }
+  .page-meta { padding: 5px 1px 1px; }
   .source-name { display: none; }
   .has-multiple-sources .source-name { display: block; text-align: center; font-size: 10px; }
   .has-multiple-sources .card-actions { bottom: 43px !important; }
-  .source-page {
-    overflow: hidden;
-    font-size: 9px;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .image-layout-control {
-    min-height: 22px;
-    justify-content: center;
-    gap: 4px;
-    margin-top: 0;
-  }
+  .source-page { font-size: 9px; text-align: center; }
+  .image-layout-control { justify-content: center; gap: 4px; }
   .image-layout-select {
     max-width: 82px;
     min-width: 58px;
@@ -1742,7 +1783,6 @@ body.is-sorting .page-card.drag-source {
 
 }
 
-@media (max-width: 1100px) {
   .mobile-tools-dialog {
     width: 100%;
     max-width: none;
@@ -1816,9 +1856,8 @@ body.is-sorting .page-card.drag-source {
   .mobile-tools-action:disabled { opacity: .38; cursor: not-allowed; }
   .mobile-tools-action svg { width: 19px; height: 19px; flex: 0 0 auto; }
   .mobile-tools-action.danger { color: var(--danger); }
-}
 
-@media (761px <= width <= 1100px) {
+@media (min-width: 761px) {
   .mobile-tools-dialog {
     width: min(420px, calc(100% - 32px));
     margin: auto;
@@ -1865,11 +1904,6 @@ body.is-sorting .page-card.drag-source {
 .workspace-view-toggle:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .source-view[hidden],.workspace-view-toggle[hidden],.toolbar .zoom-control[hidden]{display:none!important}
 @media (min-width: 761px){.toolbar .workspace-view-toggle{width:36px;min-width:36px;padding:0;justify-content:center}.toolbar .workspace-view-toggle span{display:none}}
-@media (761px <= width <= 1100px){
-  .toolbar :is(#rotateLeftButton,#rotateRightButton){display:none}
-  .toolbar .zoom-control{padding-inline:2px;gap:3px}
-  .toolbar .zoom-control input{width:clamp(56px,8vw,96px)}
-}
 @media (min-width: 761px){
   .toolbar .workspace-view-toggle{flex:0 0 36px}
   .toolbar .selection-status{padding-inline:4px;min-width:70px}
@@ -1880,6 +1914,14 @@ body.is-sorting .page-card.drag-source {
 .source-row[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .source-row[aria-pressed="mixed"]{border-color:var(--accent)}
 .source-row>svg{width:22px;height:22px;flex:none;color:var(--accent)}
+.source-item{position:relative}
+.source-item .source-row{min-width:0;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
+.source-row[aria-keyshortcuts]{cursor:grab}
+@media(pointer:coarse){.source-row[aria-keyshortcuts]{cursor:pointer}}
+.pointer-drag-card.source-item .source-row{height:100%}
+.source-view.is-file-sorting .source-item{transform:translateY(var(--file-drag-shift,0px));transition:transform 150ms ease}
+.source-view .source-item.is-dragging{opacity:0}
+@media(prefers-reduced-motion:reduce){.source-view.is-file-sorting .source-item{transition:none}}
 .source-row-copy{min-width:0;flex:1;display:grid;gap:3px}
 .source-row-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .source-row-detail{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
@@ -2034,6 +2076,7 @@ body.is-sorting .page-card.drag-source {
           <button class="button icon-only" id="redoButton" type="button" data-i18n-title="redoTitle" data-i18n-aria-label="redo" title="やり直す (Ctrl/⌘ + Shift + Z)" aria-label="やり直す"></button>
         </div>
         <button class="button" id="addButton" type="button" data-i18n-aria-label="addPdf" data-i18n-title="addPdf"><span id="addIcon" aria-hidden="true"></span><span class="button-label" data-i18n="addPdf">ファイルを追加</span></button>
+        <button class="button icon-only" id="pageSearchButton" type="button" aria-haspopup="dialog" aria-controls="pageSearchDialog" data-i18n-title="pageSearch" data-i18n-aria-label="pageSearch" title="ページ内の文字列検索" aria-label="ページ内の文字列検索"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button>
         <button class="button icon-only" id="compactMoreButton" type="button" aria-haspopup="dialog" aria-controls="extraEditActions"></button>
         <div class="toolbar-spacer"></div>
         <button class="button workspace-view-toggle" id="workspaceViewToggle" type="button" aria-pressed="false"></button>
@@ -2061,7 +2104,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.8.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.9.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2156,6 +2199,30 @@ body.is-sorting .page-card.drag-source {
         <button class="button primary" type="submit" data-i18n="pageRangesApply">選択</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="password-dialog" id="pageSearchDialog" aria-labelledby="pageSearchTitle">
+    <div class="dialog-header">
+      <h2 id="pageSearchTitle" data-i18n="pageSearch">ページ内の文字列検索</h2>
+      <button class="dialog-close" id="pageSearchClose" type="button" data-i18n-aria-label="close"></button>
+    </div>
+    <div class="dialog-body">
+      <form class="page-search-form" id="pageSearchForm" role="search">
+        <label for="pageSearchInput" data-i18n="pageSearchLabel">探す文字列</label>
+        <input class="password-input" id="pageSearchInput" type="search" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="pageSearchHint" autofocus required>
+        <button class="button primary" id="pageSearchSubmit" type="submit" aria-label="検索" title="検索" data-i18n-aria-label="pageSearchSubmit" data-i18n-title="pageSearchSubmit"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button>
+      </form>
+      <p class="password-note" id="pageSearchHint" data-i18n="pageSearchHint">PDFの文字を検索します。画像だけのページやPowerPointは対象外です。</p>
+      <p class="page-search-status" id="pageSearchStatus" role="status"></p>
+      <progress id="pageSearchProgress" data-i18n-aria-label="pageSearchRunning" hidden></progress>
+      <p class="password-note" id="pageSearchWarning" role="status" hidden></p>
+      <ul class="page-search-list" id="pageSearchList"></ul>
+      <p class="password-note" id="pageSearchMore" hidden></p>
+    </div>
+    <div class="dialog-actions">
+      <button class="button" id="pageSearchSelect" type="button" data-i18n="pageSearchSelect" disabled>一致ページを選択</button>
+      <button class="button primary" id="pageSearchExtract" type="button" data-i18n="pageSearchExtract" disabled>PDFに抽出</button>
+    </div>
   </dialog>
 
   <dialog class="password-dialog" id="pageInsertDialog" aria-labelledby="pageInsertTitle">
@@ -2318,6 +2385,15 @@ body.is-sorting .page-card.drag-source {
     </div>
   </dialog>
 
+  <dialog class="password-dialog" id="fileReorderWarning" aria-labelledby="fileReorderTitle" aria-describedby="fileReorderBody">
+    <div class="dialog-header"><h2 id="fileReorderTitle" data-i18n="fileReorderTitle">ページをファイルごとにまとめました</h2></div>
+    <div class="dialog-body"><p id="fileReorderBody" data-i18n="fileReorderBody">別のファイルと混ざっていたページが、元のファイルごとにまとまりました。同じファイル内のページ順は変わりません。</p></div>
+    <div class="dialog-actions">
+      <button class="button" id="fileReorderUndo" type="button" data-i18n="undo">元に戻す</button>
+      <button class="button primary" id="fileReorderClose" type="button" data-i18n="close" autofocus>閉じる</button>
+    </div>
+  </dialog>
+
   <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
     <div class="dialog-header">
       <div class="preview-title">
@@ -2375,6 +2451,7 @@ body.is-sorting .page-card.drag-source {
         <details class="help-disclosure">
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
           <p data-i18n="helpMobileSelect">カードをタップすると選択を追加・解除できます。「ファイル」に切り替えると、元ファイルごとにまとめて選べます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
+          <p data-i18n="helpPageSearch">「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。</p>
           <p data-i18n="helpMobileTools">離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。</p>
           <p data-i18n="helpMobilePreview">右下のボタンでプレビューを開き、指2本で拡大・縮小します。別のページに飛ぶときは上の番号をタップして入力し、確定します。下のチェックでページを選べます。</p>
         </details>
@@ -2389,7 +2466,8 @@ body.is-sorting .page-card.drag-source {
         <details class="help-disclosure">
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
           <p data-i18n="helpDesktopSelect">右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
-          <p data-i18n="helpDesktopTools">選んだページを別のページの前後へ移すには、「移動先を指定」を開きます。複製と白紙の挿入には「ページを追加」を使います。画面幅が狭いと、一部のボタンは「その他」に入ります。</p>
+          <p data-i18n="helpPageSearch">「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。</p>
+          <p data-i18n="helpDesktopTools">「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。選択解除や回転はツールバーからすぐに行えます。</p>
           <p data-i18n="helpDesktopPreview">カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。</p>
         </details>
       </section>
@@ -2429,7 +2507,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.8.0</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.9.0</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -2806,6 +2884,7 @@ SOFTWARE.</pre>
       paperSizeButton: $("#paperSizeButton"),
       paperSizeState: $("#paperSizeState"),
       pageRangesDialog: $("#pageRangesDialog"),
+      pageSearchButton: $("#pageSearchButton"),
       pageRangesInput: $("#pageRangesInput"),
       pageRangesError: $("#pageRangesError"),
       clearSelectionButton: $("#clearSelectionButton"),
@@ -2966,6 +3045,17 @@ SOFTWARE.</pre>
         selectAll: "すべて選択",
         clearSelection: "選択解除",
         selectPageRanges: "ページ番号で選択",
+        fileReorderTitle: "ページをファイルごとにまとめました",
+        fileReorderBody: "別のファイルと混ざっていたページが、元のファイルごとにまとまりました。同じファイル内のページ順は変わりません。",
+        pageSearch: "ページ内の文字列検索", pageSearchLabel: "探す文字列", pageSearchSubmit: "検索",
+        pageSearchHint: "PDFの文字を検索します。画像だけのページやPowerPointは対象外です。",
+        pageSearchRunning: "検索中…", pageSearchCount: "{count}ページに一致", pageSearchNone: "一致するページはありません。",
+        pageSearchNoText: "検索できる文字が見つかりませんでした。画像だけのPDFはOCRが必要です。",
+        pageSearchReadError: "{count}ページの文字を読み取れませんでした。",
+        pageSearchPosition: "一覧の{position}ページ目", pageSearchSource: "{file}（元の{page}ページ目）",
+        pageSearchMore: "先頭{limit}件を表示中。選択・抽出には残り{count}件も含まれます。",
+        pageSearchSelect: "一致ページを選択", pageSearchExtract: "PDFに抽出",
+        helpPageSearch: "「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。",
         pageInsert: "ページを追加",
         duplicatePages: "選択ページを複製",
         duplicateHint: "選択した各ページの直後に複製します。",
@@ -3124,7 +3214,7 @@ SOFTWARE.</pre>
         helpMobileSave: "「すべて保存」か「選択を保存」をタップします。ファイル名を変えるときは「保存設定」を開きます。",
         helpPageTools: "選択・移動・プレビュー",
         helpDesktopSelect: "右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
-        helpDesktopTools: "選んだページを別のページの前後へ移すには、「移動先を指定」を開きます。複製と白紙の挿入には「ページを追加」を使います。画面幅が狭いと、一部のボタンは「その他」に入ります。",
+        helpDesktopTools: "「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。選択解除や回転はツールバーからすぐに行えます。",
         helpDesktopPreview: "カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。",
         helpMobileSelect: "カードをタップすると選択を追加・解除できます。「ファイル」に切り替えると、元ファイルごとにまとめて選べます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
         helpMobileTools: "離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。",
@@ -3241,6 +3331,17 @@ SOFTWARE.</pre>
         selectAll: "Select all",
         clearSelection: "Clear selection",
         selectPageRanges: "Select by page number",
+        fileReorderTitle: "Pages were grouped by file",
+        fileReorderBody: "Interleaved pages are now grouped by their source file. The order within each file has not changed.",
+        pageSearch: "Search page text", pageSearchLabel: "Text to find", pageSearchSubmit: "Search",
+        pageSearchHint: "Searches PDF text. Image-only pages and PowerPoint slides are not searched.",
+        pageSearchRunning: "Searching…", pageSearchCount: "{count} matching pages", pageSearchNone: "No matching pages.",
+        pageSearchNoText: "No searchable text was found. Image-only PDFs need OCR first.",
+        pageSearchReadError: "Could not read the text on {count} pages.",
+        pageSearchPosition: "Page {position} in the list", pageSearchSource: "{file} (original page {page})",
+        pageSearchMore: "Showing the first {limit}. Select and extract also include the other {count} results.",
+        pageSearchSelect: "Select matches", pageSearchExtract: "Extract to PDF",
+        helpPageSearch: "Use Search page text to select or extract matching PDF pages together. Image-only pages cannot be searched.",
         pageInsert: "Add pages",
         duplicatePages: "Duplicate selected pages",
         duplicateHint: "Place a copy immediately after each selected page.",
@@ -3399,7 +3500,7 @@ SOFTWARE.</pre>
         helpMobileSave: "Tap Save all or Save selected. Change the filename in Save settings.",
         helpPageTools: "Select, move, and preview pages",
         helpDesktopSelect: "Use the checkboxes to select several pages, or Shift-click for a range. Switch to Files to select pages by source file. In Select by page number, enter numbers like 2-5, 9. You can also choose odd or even pages, select by source file, or invert the selection.",
-        helpDesktopTools: "Use Move to page to place selected pages before or after another page. Add pages lets you duplicate pages or insert a blank sheet. In a narrow window, look under More for some actions.",
+        helpDesktopTools: "Open More to select by page number, duplicate or insert blank pages, or move pages to a specific position. Clear selection and rotation stay in the toolbar.",
         helpDesktopPreview: "Double-click a card to preview it. Use the arrow keys to go back or forward. To jump to a page, edit the number at the top and press Enter.",
         helpMobileSelect: "Tap cards to add or remove pages from the selection. Switch to Files to select pages by source file. To select by number, open More → Select by page number and enter something like 2-5, 9. The same menu also lets you select odd or even pages, select by source file, or invert the selection.",
         helpMobileTools: "To move pages across the list, tap More → Move to page. For duplicates or blank pages, tap Add pages in the same menu.",
@@ -3953,6 +4054,11 @@ SOFTWARE.</pre>
       elements.saveSelectedButton.title = saveSelectedText;
       elements.selectAllButton.disabled = locked || (!hasPages || selectedCount === pageCount);
       elements.selectPageRangesButton.disabled = locked || !hasPages;
+      const searchButton = elements.pageSearchButton;
+      if (searchButton) searchButton.disabled = locked || !state.pages.some(page => {
+        const source = state.documents.get(page.docId);
+        return source?.pdfjsDoc && !source.blank;
+      });
       const insertButton = elements.pageInsertButton;
       if (insertButton) insertButton.disabled = locked || !hasPages;
       const paperButton = elements.paperSizeButton;
@@ -4391,7 +4497,7 @@ SOFTWARE.</pre>
       button.className = "add-pdf-card";
       button.type = "button";
       button.setAttribute("aria-label", t("addPdf"));
-      button.innerHTML = `<span class="add-pdf-card-icon" aria-hidden="true">${icons.addFile}</span><span class="add-pdf-card-label">${t("addPdf")}</span>`;
+      button.innerHTML = `<span class="add-pdf-card-content"><span class="add-pdf-card-icon" aria-hidden="true">${icons.addFile}</span><span class="add-pdf-card-label">${t("addPdf")}</span></span>`;
       button.addEventListener("click", () => elements.fileInput.click());
       bindDropZone(button);
       return button;
@@ -4647,6 +4753,47 @@ SOFTWARE.</pre>
       state.lastSelectedId = pages.at(-1).id;
       refreshSelectionUi();
       elements.pageRangesDialog.close();
+    }
+
+    function normalizePageSearchText(text) {
+      // PDF.js returns text in reading order by item. Ignore width/case and
+      // line-wrap spacing between Japanese characters (including ー), but keep Latin word boundaries.
+      return text.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim()
+        .replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]) (?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー])/gu, "$1");
+    }
+
+    async function searchPdfPages(pages, documents, query, isCurrent, onProgress = () => {}) {
+      const hits = [];
+      const checked = new Map();
+      let failed = 0;
+      let withText = 0;
+      for (let i = 0; i < pages.length; i++) {
+        if (!isCurrent()) return null;
+        const item = pages[i];
+        const source = documents.get(item.docId);
+        if (!source?.pdfjsDoc || source.blank) continue;
+        const key = `${item.docId}:${item.pageIndex}`;
+        if (!checked.has(key)) {
+          try {
+            const page = await source.pdfjsDoc.getPage(item.pageIndex + 1);
+            if (!isCurrent()) return null;
+            const { items } = await page.getTextContent();
+            if (!isCurrent()) return null;
+            const text = normalizePageSearchText(items.map(part => (part.str || "") + (part.hasEOL ? " " : "")).join(""));
+            // Cache outcomes, not the text. Duplicated cards remain separate results.
+            checked.set(key, { hasText: !!text, match: text.includes(query) });
+          } catch {
+            if (!isCurrent()) return null;
+            checked.set(key, { failed: true });
+          }
+        }
+        const outcome = checked.get(key);
+        if (outcome.failed) failed += 1;
+        if (outcome.hasText) withText += 1;
+        if (outcome.match) hits.push({ id: item.id, position: i + 1, file: source.name, page: item.pageIndex + 1 });
+        onProgress(i + 1);
+      }
+      return isCurrent() ? { hits, failed, withText } : null;
     }
 
     function selectMatchingPages(predicate) {
@@ -6420,10 +6567,10 @@ SOFTWARE.</pre>
         return { bytes, compressionMessage, compressionBefore, compressionAfter };
     }
 
-    async function exportPdf(selectedOnly = false) {
+    async function exportPdf(selectedOnly = false, matchedIds = null) {
       if (state.isBusy) return;
-      const targetPages = selectedOnly
-        ? state.pages.filter((page) => state.selected.has(page.id))
+      const targetPages = (selectedOnly || matchedIds)
+        ? state.pages.filter((page) => (matchedIds || state.selected).has(page.id))
         : [...state.pages];
       if (!targetPages.length) {
         showToast(t("noPagesToSave"), "error");
@@ -6600,7 +6747,7 @@ SOFTWARE.</pre>
     $("#splitClose").addEventListener("click", () => $("#splitDialog").close());
     $("#splitCancel").addEventListener("click", () => $("#splitDialog").close());
     $("#splitApply").addEventListener("click", exportSplit);
-    for (const dialog of [$("#moveTargetDialog"), $("#splitDialog")]) {
+    for (const dialog of [$("#moveTargetDialog"), $("#splitDialog"), $("#pageSearchDialog")]) {
       const isOutside = event => {
         const { left, right, top, bottom } = dialog.getBoundingClientRect();
         return event.target === dialog && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom);
@@ -7147,6 +7294,100 @@ SOFTWARE.</pre>
       closeSaveOptions(true);
       openOutputPasswordDialog();
     });
+    {
+      const dialog = $("#pageSearchDialog");
+      const input = $("#pageSearchInput");
+      const submit = $("#pageSearchSubmit");
+      const status = $("#pageSearchStatus");
+      const progress = $("#pageSearchProgress");
+      const warning = $("#pageSearchWarning");
+      const list = $("#pageSearchList");
+      const more = $("#pageSearchMore");
+      const select = $("#pageSearchSelect");
+      const extract = $("#pageSearchExtract");
+      let generation = 0;
+      let matches = null;
+
+      function resetSearch() {
+        generation += 1;
+        matches = null;
+        status.textContent = "";
+        progress.hidden = warning.hidden = more.hidden = true;
+        submit.disabled = false;
+        select.disabled = extract.disabled = true;
+        list.replaceChildren();
+      }
+
+      elements.pageSearchButton.addEventListener("click", () => {
+        if (state.isBusy || dialog.open) return;
+        cancelPointerDrag();
+        resetSearch();
+        input.value = "";
+        dialog.showModal();
+      });
+      $("#pageSearchClose").innerHTML = icons.close;
+      $("#pageSearchClose").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("close", () => { if (!dialog.open) resetSearch(); });
+      input.addEventListener("input", resetSearch);
+      $("#pageSearchForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const query = normalizePageSearchText(input.value);
+        if (!query || state.isBusy || !dialog.open || submit.disabled) return;
+        resetSearch();
+        const token = generation;
+        const revision = state.pageRevision;
+        const isCurrent = () => dialog.open && token === generation && revision === state.pageRevision;
+        status.textContent = t("pageSearchRunning");
+        progress.max = state.pages.length;
+        progress.value = 0;
+        progress.hidden = false;
+        submit.disabled = true;
+        const result = await searchPdfPages([...state.pages], state.documents, query, isCurrent, done => { progress.value = done; });
+        if (!result || !isCurrent()) return;
+        progress.hidden = true;
+        submit.disabled = false;
+        const { hits, failed, withText } = result;
+        status.textContent = hits.length
+          ? t("pageSearchCount", { count: hits.length })
+          : t(withText || failed ? "pageSearchNone" : "pageSearchNoText");
+        warning.hidden = !failed;
+        warning.textContent = failed ? t("pageSearchReadError", { count: failed }) : "";
+        const limit = 50;
+        list.replaceChildren(...hits.slice(0, limit).map(hit => {
+          const li = document.createElement("li");
+          const position = document.createElement("strong");
+          const origin = document.createElement("span");
+          position.textContent = t("pageSearchPosition", hit);
+          origin.textContent = t("pageSearchSource", hit);
+          li.append(position, origin);
+          return li;
+        }));
+        more.hidden = hits.length <= limit;
+        more.textContent = t("pageSearchMore", { limit, count: hits.length - limit });
+        matches = { revision, ids: new Set(hits.map(hit => hit.id)) };
+        select.disabled = extract.disabled = !hits.length;
+      });
+
+      function currentSearchIds() {
+        return !state.isBusy && matches?.revision === state.pageRevision && matches.ids.size ? matches.ids : null;
+      }
+      select.addEventListener("click", () => {
+        const ids = currentSearchIds();
+        if (!ids) return;
+        const pages = state.pages.filter(page => ids.has(page.id));
+        state.selected = new Set(pages.map(page => page.id));
+        state.lastSelectedId = pages.at(-1)?.id || null;
+        refreshSelectionUi();
+        dialog.close();
+      });
+      extract.addEventListener("click", () => {
+        const ids = currentSearchIds();
+        if (!ids) return;
+        dialog.close();
+        exportPdf(false, ids);
+      });
+    }
+
     elements.selectPageRangesButton.addEventListener("click", openPageRangesDialog);
     $("#selectOddButton").addEventListener("click", () => selectMatchingPages((_, i) => i % 2 === 0));
     $("#selectEvenButton").addEventListener("click", () => selectMatchingPages((_, i) => i % 2 === 1));
@@ -7743,17 +7984,14 @@ SOFTWARE.</pre>
         return button;
       }
 
-      function renderMobileTools(compact) {
+      function renderMobileTools(desktop) {
         mobileToolsTitle.textContent = mobileText("その他の操作", "More actions");
         mobileToolsClose.setAttribute("aria-label", mobileText("閉じる", "Close"));
         mobileToolsList.replaceChildren(
-          ...(!compact ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : [
-            createMobileTool(elements.rotateLeftButton, icons.rotateLeft, t("rotateLeft")),
-            createMobileTool(elements.rotateRightButton, icons.rotateRight, t("rotateRight"))
-          ]),
+          ...(!desktop ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : []),
           createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
-          ...(!compact ? [createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert"))] : []),
-          createMobileTool(elements.clearSelectionButton, icons.clearSelection, t("clearSelection")),
+          ...(!desktop ? [createMobileTool(elements.pageSearchButton, elements.pageSearchButton.innerHTML, t("pageSearch"))] : []),
+          createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert")),
           createMobileTool(elements.moveStartButton, icons.moveStart, t("moveSelectionStart")),
           createMobileTool(elements.moveEndButton, icons.moveEnd, t("moveSelectionEnd")),
           createMobileTool($("#moveTargetButton"), icons.moveTarget, t("moveTarget")),
@@ -7765,18 +8003,16 @@ SOFTWARE.</pre>
       compactMoreButton.innerHTML = mobileIcon.more;
       mobileMoreButton.setAttribute("aria-haspopup", "dialog");
       mobileMoreButton.setAttribute("aria-controls", mobileToolsDialog.id);
-      function openExtraActions(compact) {
+      function openExtraActions(desktop) {
         if (state.isBusy || mobileToolsDialog.open) return;
-        renderMobileTools(compact);
+        renderMobileTools(desktop);
         mobileToolsDialog.showModal();
       }
       mobileMoreButton.addEventListener("click", () => openExtraActions(false));
       compactMoreButton.addEventListener("click", () => openExtraActions(true));
-      for (const breakpoint of ["(max-width: 760px)", "(max-width: 1100px)"]) {
-        window.matchMedia(breakpoint).addEventListener("change", () => {
-          if (mobileToolsDialog.open) mobileToolsDialog.close();
-        });
-      }
+      window.matchMedia("(max-width: 760px)").addEventListener("change", () => {
+        if (mobileToolsDialog.open) mobileToolsDialog.close();
+      });
       mobileToolsClose.addEventListener("click", () => mobileToolsDialog.close());
       mobileToolsDialog.addEventListener("click", (event) => {
         const rect = mobileToolsDialog.getBoundingClientRect();
@@ -7863,6 +8099,233 @@ SOFTWARE.</pre>
           renderGrid();
         });
       }
+      const reorderWarning = $("#fileReorderWarning");
+      let fileDrag = null;
+      let suppressFileClickUntil = 0;
+      const sourceItems = () => [...sourceView.querySelectorAll(".source-item")];
+      const buttonFor = id => sourceItems().find(row => row.dataset.fileId === id)?.querySelector(".source-row");
+      const canReorderFiles = () => view === "files" && !state.isBusy && !document.querySelector("dialog[open]");
+
+      function applyFileOrder(next, focusId) {
+        if (!canReorderFiles()) return;
+        const groups = new Map();
+        let mixed = false;
+        let previousId;
+        for (const page of state.pages) {
+          if (page.docId !== previousId && groups.has(page.docId)) mixed = true;
+          if (!groups.has(page.docId)) groups.set(page.docId, []);
+          groups.get(page.docId).push(page);
+          previousId = page.docId;
+        }
+        const order = [...groups.keys()];
+        if (next.length !== order.length || new Set(next).size !== order.length || next.some(id => !groups.has(id))) return;
+        if (next.every((docId, index) => docId === order[index])) return;
+        // Preserve each file's existing internal page order and keep the selection.
+        performEdit(() => { state.pages = next.flatMap(docId => groups.get(docId)); });
+        buttonFor(focusId)?.focus({preventScroll:true});
+        if (mixed) reorderWarning.showModal();
+      }
+
+      function fileRowsToMove(anchor, rows) {
+        if (anchor.querySelector(".source-row").getAttribute("aria-pressed") !== "true") return [anchor];
+        return rows.filter(row => row.querySelector(".source-row").getAttribute("aria-pressed") === "true");
+      }
+
+      $("#fileReorderClose").addEventListener("click", () => reorderWarning.close());
+      $("#fileReorderUndo").addEventListener("click", () => {
+        reorderWarning.close();
+        undo();
+      });
+
+      function cancelFileDrag() {
+        if (!fileDrag) return;
+        const drag = fileDrag;
+        fileDrag = null;
+        clearTimeout(drag.timer);
+        cancelAnimationFrame(drag.frame);
+        drag.preview?.remove();
+        sourceView.classList.remove("is-file-sorting");
+        for (const row of drag.rows || []) {
+          row.classList.remove("is-dragging");
+          row.style.removeProperty("--file-drag-shift");
+        }
+        if (drag.claimed) suppressFileClickUntil = Date.now() + 320;
+        if (!drag.touch && drag.button.hasPointerCapture(drag.pointerId)) drag.button.releasePointerCapture(drag.pointerId);
+      }
+
+      function previewFileDrop(drag) {
+        drag.preview.style.transform = `translate3d(${Math.round(drag.x-drag.offsetX)}px, ${Math.round(drag.y-drag.offsetY)}px, 0) rotate(.45deg) scale(1.012)`;
+        const hit = document.elementFromPoint(drag.x, drag.y);
+        const inside = hit && sourceView.contains(hit);
+        const moved = Math.hypot(drag.x-drag.startX, drag.y-drag.startY) >= 11;
+        const cursorY = drag.y + scrollY;
+        // Use the original slot midpoints rather than the animated rows, so
+        // moving a row across the cursor never causes it to jump back.
+        const slot = inside && moved
+          ? drag.remaining.filter(row => cursorY >= drag.boxes.get(row).middle).length
+          : -1;
+        if (slot === drag.slot) return;
+        drag.slot = slot;
+        if (slot < 0 || slot === drag.originSlot) {
+          drag.next = null;
+          for (const row of drag.remaining) row.style.removeProperty("--file-drag-shift");
+          return;
+        }
+        const next = [...drag.remaining.slice(0,slot), ...drag.moving, ...drag.remaining.slice(slot)];
+        drag.next = next.map(row => row.dataset.fileId);
+        let y = drag.originTop;
+        for (const row of next) {
+          const box = drag.boxes.get(row);
+          if (!drag.movingSet.has(row)) row.style.setProperty("--file-drag-shift", `${y-box.top}px`);
+          y += box.height + drag.gap;
+        }
+      }
+
+      function scrollFileDrag() {
+        const drag = fileDrag;
+        if (!drag?.active) return;
+        const dock = $(mobile.matches ? ".mobile-edit-dock" : ".toolbar");
+        const top = Math.max(0, dock.getBoundingClientRect().bottom);
+        const bottom = innerHeight - 64;
+        const bounds = sourceView.getBoundingClientRect();
+        if (drag.x >= bounds.left && drag.x <= bounds.right && drag.y >= top && drag.y <= innerHeight) {
+          const delta = drag.y < top + 32 ? -12 : drag.y > bottom - 28 ? 12 : 0;
+          if (delta) {
+            window.scrollBy({top:delta, behavior:"instant"});
+            previewFileDrop(drag);
+          }
+        }
+        drag.frame = requestAnimationFrame(scrollFileDrag);
+      }
+      function prepareFileDrag(button, x, y, pointerId, touch) {
+        if (!button || button.disabled || !button.hasAttribute("aria-keyshortcuts") || !canReorderFiles() || fileDrag) return;
+        const row = button.closest(".source-item");
+        const bounds = row.getBoundingClientRect();
+        suppressFileClickUntil = 0;
+        fileDrag = { button, row, x, y, startX:x, startY:y, offsetX:x-bounds.left, offsetY:y-bounds.top, pointerId, touch };
+        if (touch) {
+          const drag = fileDrag;
+          drag.timer = setTimeout(() => {
+            if (fileDrag !== drag || !canReorderFiles()) return;
+            startFileDrag(drag);
+            if (drag.active && navigator.vibrate) navigator.vibrate(8);
+          }, TOUCH_DRAG_HOLD_MS);
+        } else button.setPointerCapture(pointerId);
+      }
+      function startFileDrag(drag) {
+        // A drag or hold still consumes the click when every file is
+        // selected and there is nowhere for the group to move.
+        drag.claimed = true;
+        const rows = sourceItems();
+        const moving = fileRowsToMove(drag.row, rows);
+        const movingSet = new Set(moving);
+        const remaining = rows.filter(row => !movingSet.has(row));
+        if (!remaining.length) return;
+        const boxes = new Map(rows.map(row => {
+          const r = row.getBoundingClientRect(), top = r.top + scrollY;
+          return [row, {top,height:r.height,middle:top+r.height/2}];
+        }));
+        Object.assign(drag, {rows, moving, movingSet, remaining, boxes, slot:-1,
+          originTop:boxes.get(rows[0]).top,
+          originSlot:remaining.filter(row => drag.startY + scrollY >= boxes.get(row).middle).length, gap:parseFloat(getComputedStyle(sourceView).rowGap)||0, active:true});
+        drag.preview = createPointerDragPreview(drag.row, moving.length);
+        drag.preview.inert = true;
+        sourceView.classList.add("is-file-sorting");
+        for (const row of moving) row.classList.add("is-dragging");
+        previewFileDrop(drag);
+        drag.frame = requestAnimationFrame(scrollFileDrag);
+      }
+      function finishFileDrag(x, y) {
+        const drag = fileDrag;
+        if (!drag) return;
+        if (drag.active) {
+          drag.x = x; drag.y = y;
+          previewFileDrop(drag);
+        }
+        const next = drag.next;
+        cancelFileDrag();
+        if (next) applyFileOrder(next, drag.row.dataset.fileId);
+      }
+      sourceView.addEventListener("pointerdown", event => {
+        if (event.pointerType === "touch" || event.button !== 0 || !event.isPrimary) return;
+        prepareFileDrag(event.target.closest(".source-row"), event.clientX, event.clientY, event.pointerId, false);
+      });
+      sourceView.addEventListener("pointermove", event => {
+        const drag = fileDrag;
+        if (!drag || drag.touch || event.pointerId !== drag.pointerId) return;
+        drag.x = event.clientX; drag.y = event.clientY;
+        if (!drag.claimed) {
+          if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 4) return;
+          startFileDrag(drag);
+        }
+        if (drag.active) previewFileDrop(drag);
+      });
+      sourceView.addEventListener("pointerup", event => {
+        if (!fileDrag?.touch && event.pointerId === fileDrag?.pointerId) finishFileDrag(event.clientX,event.clientY);
+      });
+      for (const type of ["pointercancel","lostpointercapture"]) sourceView.addEventListener(type, event => {
+        if (!fileDrag?.touch && event.pointerId === fileDrag?.pointerId) cancelFileDrag();
+      });
+      sourceView.addEventListener("touchstart", event => {
+        if (event.touches.length !== 1) return;
+        const touch = event.changedTouches[0];
+        if (touch) prepareFileDrag(event.target.closest(".source-row"), touch.clientX, touch.clientY, touch.identifier, true);
+      }, {passive:true});
+      sourceView.addEventListener("touchmove", event => {
+        const drag = fileDrag;
+        if (!drag?.touch) return;
+        const touch = Array.from(event.changedTouches).find(item => item.identifier === drag.pointerId);
+        if (!touch) return;
+        if (event.touches.length !== 1 || !event.cancelable) {
+          cancelFileDrag();
+          return;
+        }
+        drag.x = touch.clientX; drag.y = touch.clientY;
+        if (!drag.claimed) {
+          if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) >= TOUCH_SCROLL_CANCEL_DISTANCE) cancelFileDrag();
+          return; // A quick swipe scrolls normally, as it does over page cards.
+        }
+        event.preventDefault();
+        if (drag.active) previewFileDrop(drag);
+      }, {passive:false});
+      window.addEventListener("touchstart", event => {
+        if (fileDrag?.touch && event.touches.length > 1) cancelFileDrag();
+      }, {capture:true,passive:true});
+      window.addEventListener("touchend", event => {
+        if (!fileDrag?.touch) return;
+        const touch = Array.from(event.changedTouches).find(item => item.identifier === fileDrag.pointerId);
+        if (!touch) return;
+        if (fileDrag.claimed && event.cancelable) event.preventDefault();
+        finishFileDrag(touch.clientX,touch.clientY);
+      }, {capture:true,passive:false});
+      window.addEventListener("touchcancel", event => {
+        if (fileDrag?.touch && Array.from(event.changedTouches).some(item => item.identifier === fileDrag.pointerId)) cancelFileDrag();
+      }, {capture:true,passive:true});
+      window.addEventListener("blur", cancelFileDrag);
+      document.addEventListener("contextmenu", event => {
+        if (fileDrag?.touch || (event.target.closest(".source-row") && event.sourceCapabilities?.firesTouchEvents)) event.preventDefault();
+      }, true);
+      sourceView.addEventListener("dragstart", event => {
+        if (event.target.closest(".source-row")) event.preventDefault();
+      });
+      sourceView.addEventListener("keydown", event => {
+        const button = event.target.closest(".source-row");
+        if (event.key === "Escape" && fileDrag) {
+          event.preventDefault(); event.stopPropagation(); cancelFileDrag();
+        } else if (button?.hasAttribute("aria-keyshortcuts") && !button.disabled && ["ArrowUp","ArrowDown"].includes(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          event.preventDefault();
+          const row = button.closest(".source-item");
+          const rows = sourceItems();
+          const moving = new Set(fileRowsToMove(row, rows));
+          const remaining = rows.filter(item => !moving.has(item));
+          const anchor = rows.indexOf(row);
+          const index = rows.slice(0,anchor).filter(item => !moving.has(item)).length;
+          const up = event.key === "ArrowUp";
+          if ((up && index === 0) || (!up && index === remaining.length)) return;
+          remaining.splice(index + (up ? -1 : 1), 0, ...moving);
+          applyFileOrder(remaining.map(item => item.dataset.fileId), row.dataset.fileId);
+        }
+      });
       function ranges(positions) {
         const result=[]; let start=positions[0],end=start;
         for(const p of positions.slice(1)){
@@ -7873,6 +8336,7 @@ SOFTWARE.</pre>
         return result.slice(0,6).join(", ")+(result.length>6?", …":"");
       }
       function updateSources(){
+        cancelFileDrag();
         const focused=document.activeElement?.dataset?.sourceId;
         const groups=new Map();
         state.pages.forEach((page,index)=>{
@@ -7888,18 +8352,26 @@ SOFTWARE.</pre>
           b.querySelector(".source-row-name").textContent=doc?.name||"PDF";
           b.querySelector(".source-row-detail").textContent=label(group.ids.length+"ページ · 現在の順番 "+ranges(group.positions),group.ids.length+" pages · Positions "+ranges(group.positions));
           b.querySelector(".source-row-state").textContent=all?label("選択済み","Selected"):count?count+"/"+group.ids.length:label("選択","Select");
-          b.addEventListener("click",()=>{
-            if(state.isBusy)return;cancelPointerDrag();
+          b.addEventListener("click",event=>{
+            if(state.isBusy || (event.detail && Date.now() < suppressFileClickUntil)) return;
+            cancelPointerDrag();
             for(const id of group.ids){if(all)state.selected.delete(id);else state.selected.add(id);}
             state.lastSelectedId=all?null:group.ids.at(-1);refreshSelectionUi();
           });
-          fragment.append(b);
+          const row = document.createElement("div");
+          row.className = "source-item";
+          row.dataset.fileId = docId;
+          row.append(b);
+          if (groups.size > 1) {
+            b.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown");
+          }
+          fragment.append(row);
         }
         const add=createAddPdfCard();
         add.classList.add("source-add");add.disabled=state.isBusy;
         fragment.append(add);
         sourceView.replaceChildren(fragment);
-        if(focused)Array.from(sourceView.querySelectorAll(".source-row")).find(row=>row.dataset.sourceId===focused)?.focus({preventScroll:true});
+        if(focused)buttonFor(focused)?.focus({preventScroll:true});
       }
       function syncWorkspace(){
         const hasPages=state.pages.length>0;if(!hasPages){view="pages";state.workspaceView="pages";}
@@ -7907,11 +8379,14 @@ SOFTWARE.</pre>
         elements.pagesGrid.hidden = !hasPages || view !== "pages";
         // Both modes share the same existing guide row, keeping the toolbar stationary.
         elements.workspaceGuide.hidden = !hasPages;
-        const fileGuide = label("ファイルをタップしてまとめて選択", "Select all pages from a file");
+        const hasMultipleFiles = new Set(state.pages.map(page => page.docId)).size > 1;
+        const fileGuide = label("ファイルを選ぶと全ページを選択", "Select the file to select all of its pages.");
+        const fileGuideDesktop = hasMultipleFiles ? label("クリックで選択 · ドラッグで並べ替え", "Click to select. Drag to reorder.") : fileGuide;
+        const fileGuideMobile = hasMultipleFiles ? label("タップで選択 · 長押しして並べ替え", "Tap to select. Touch and hold to reorder.") : fileGuide;
         elements.workspaceGuide.querySelector(".workspace-guide-desktop").textContent =
-          view === "files" ? label("ファイルをクリックしてまとめて選択", "Select all pages from a file") : t("workspaceGuideBody");
+          view === "files" ? fileGuideDesktop : t("workspaceGuideBody");
         elements.workspaceGuide.querySelector(".workspace-guide-mobile").textContent =
-          view === "files" ? fileGuide : t("workspaceGuideBodyMobile");
+          view === "files" ? fileGuideMobile : t("workspaceGuideBodyMobile");
         zoomControl.hidden = view !== "pages";
         elements.zoomSlider.disabled = state.isBusy;
         const files = view === "files";
@@ -7926,7 +8401,7 @@ SOFTWARE.</pre>
           button.innerHTML = files ? pageViewIcon : fileViewIcon;
           button.append(caption);
         }
-        if (!sourceView.hidden) updateSources(); else sourceView.replaceChildren();
+        if (!sourceView.hidden) updateSources(); else { cancelFileDrag(); sourceView.replaceChildren(); }
         const total=state.pages.length,selected=state.selected.size;
         summary.textContent=label("全 "+total+"ページ"+(selected?" · 選択 "+selected+"ページ":""),total+" pages"+(selected?" · "+selected+" selected":""));
         const flags=[[elements.watermarkButton,!!state.watermark],[elements.pageNumbersButton,state.pageNumbers],[elements.imageCompressionButton,state.compressImages],[elements.saveOptionsPasswordButton,outputProtection.enabled&&!!outputProtection.password]];

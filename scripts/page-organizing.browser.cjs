@@ -12,8 +12,13 @@ async function count(page, total, selected) {
     document.querySelectorAll('.page-card.selected').length === selected &&
     document.querySelector('#busyOverlay').hidden, {total,selected});
 }
+async function desktopMore(page, name) {
+  await page.locator('#compactMoreButton').click();
+  await page.locator('#extraEditActions').getByRole('button', {name}).click();
+}
+
 async function select(page, selector) {
-  await page.locator('#selectPageRangesButton').click();
+  await desktopMore(page,/ページ番号で選択|Select by page number/i);
   await page.locator(selector).click();
 }
 async function save(page, selector) {
@@ -70,7 +75,7 @@ async function run(browser) {
     assert.equal(await page.locator('.source-row').count(),2);
     await page.locator('.source-row').filter({hasText:'source-1.pdf'}).click();
     assert.equal(await page.locator('.source-row').filter({hasText:'source-1.pdf'}).getAttribute('aria-pressed'),'true');
-    await page.locator('#moveStartButton').click();
+    await desktopMore(page,/選択ページを先頭へ|Move selection to start/i);
     assert.deepEqual(await save(page,'#saveAllButton'),[[300,500,0],[400,600,0],[700,400,0]]);
     await page.locator('#undoButton').click();
     await page.locator('#workspaceViewToggle').click();
@@ -84,17 +89,17 @@ async function run(browser) {
     await count(page,3,1);
     await select(page,'#selectEvenButton');
     await count(page,3,1);
-    await page.locator('#selectPageRangesButton').click();
+    await desktopMore(page,/ページ番号で選択|Select by page number/i);
     await page.locator('#selectSourceInput').selectOption({index:0});
     await page.locator('#selectSourceButton').click();
     await count(page,3,2);
-    await page.locator('#pageInsertButton').click();
+    await desktopMore(page,/^ページを追加$|^Add pages$/i);
     await page.locator('#duplicatePagesButton').click();
     await count(page,5,2);
     await page.locator('#rotateRightButton').click();
     const rotated = await save(page,'#saveAllButton');
     assert.deepEqual(rotated,[[400,600,0],[400,600,90],[700,400,0],[700,400,90],[300,500,0]]);
-    await page.locator('#pageInsertButton').click();
+    await desktopMore(page,/^ページを追加$|^Add pages$/i);
     await page.locator('#blankPaperInput').selectOption('letterl');
     await page.locator('#insertBlankButton').click();
     await count(page,6,1);
@@ -121,7 +126,7 @@ async function run(browser) {
     for (const [w,h,r] of standardized) {
       assert.ok(Math.abs(w-595.28)<.01 && Math.abs(h-841.89)<.01 && r===0);
     }
-    await page.locator('#selectPageRangesButton').click();
+    await desktopMore(page,/ページ番号で選択|Select by page number/i);
     await page.locator('#selectOddButton').click();
     const selected = await save(page,'#saveSelectedButton');
     assert.equal(selected.length,3);
@@ -138,7 +143,7 @@ async function run(browser) {
     assert.equal(await mobileToggle.evaluate(el=>getComputedStyle(el).borderTopColor),'rgba(0, 0, 0, 0)');
     await mobileToggle.click();
     assert.ok(await page.locator('#sourceView').isVisible());
-    assert.match(await guide.innerText(), /ファイルをタップしてまとめて選択/);
+    assert.match(await guide.innerText(), /タップで選択.*長押しして並べ替え/);
     assert.deepEqual(await guide.boundingBox(), guideBefore, 'Switching views keeps the guide in the same row');
     assert.deepEqual(await page.locator('.mobile-edit-dock').boundingBox(), dockBefore, 'Switching views does not move the dock');
     assert.deepEqual(await mobileToggle.boundingBox(),toggleBefore,'Toggle stays in place');
@@ -146,7 +151,7 @@ async function run(browser) {
     const list = await page.locator('#sourceView').boundingBox();
     assert.ok(Math.abs(list.y-gridBefore.y)<1,'File list starts at the page grid position');
     const add = page.locator('#sourceView .add-pdf-card');
-    const fileRow = await page.locator('.source-row').first().boundingBox();
+    const fileRow = await page.locator('.source-item').first().boundingBox();
     const addBox = await add.boundingBox();
     assert.ok(Math.abs(addBox.x-fileRow.x)<1 && Math.abs(addBox.width-fileRow.width)<1,'Add card matches source row width');
     assert.equal(addBox.height,38,'Mobile add card remains compact');
@@ -250,7 +255,242 @@ async function run(browser) {
     console.log('Page organizing browser regression passed.');
   } finally { await context.close(); }
 }
+async function runPageSearch(browser) {
+  for (const [locale, width] of [['ja-JP', 320], ['en-US', 1360]]) {
+    const context = await browser.newContext({locale, viewport:{width,height:780},offline:true});
+    try {
+      const page = await context.newPage();
+      const remote = [], errors = [];
+      page.on('request', request => { if (/^https?:/.test(request.url())) remote.push({url:request.url(), method:request.method(), body:request.postData()}); });
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(app);
+      await page.locator('#initialDropIcon svg').waitFor();
+      const fixtures = await page.evaluate(async () => {
+        const a = await PDFLib.PDFDocument.create();
+        a.addPage([300,500]).drawText('Quarterly report');
+        a.addPage([410,510]).drawText('Appendix');
+        a.addPage([420,520]); // A page without a text layer.
+        const b = await PDFLib.PDFDocument.create();
+        b.addPage([330,530]).drawText('QUARTERLY REPORT');
+        return [await a.saveAsBase64(), await b.saveAsBase64()];
+      });
+      await page.locator('#fileInput').setInputFiles(fixtures.map((data,i) => ({
+        name:'search-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')
+      })));
+      await count(page,4,0);
+      const open = async () => {
+        if (width < 761) {
+          const dock = page.locator('.mobile-edit-dock');
+          assert.equal(await dock.locator('button[aria-controls="pageSearchDialog"]').count(), 0, 'Search remains in More on mobile');
+          await dock.locator('button[aria-controls="extraEditActions"]').click();
+          await page.locator('#extraEditActions').getByRole('button',{name:'ページ内の文字列検索',exact:true}).click();
+        } else await page.locator('#pageSearchButton').click();
+        await page.locator('#pageSearchInput').waitFor();
+      };
+      const search = async (query, click = false) => {
+        await page.locator('#pageSearchInput').fill(query);
+        if (click) await page.locator('#pageSearchSubmit').click();
+        else await page.locator('#pageSearchInput').press('Enter');
+        await page.waitForFunction(() => {
+          const s = document.querySelector('#pageSearchStatus');
+          return s.textContent && document.querySelector('#pageSearchProgress').hidden;
+        });
+      };
+      await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
+      await count(page,4,1);
+      await open();
+      assert.equal(await page.locator('#pageSearchInput').evaluate(input => document.activeElement === input),true);
+      const submitSearch = page.locator('#pageSearchSubmit');
+      assert.equal(await submitSearch.locator('svg circle').count(), 1, 'The form submit uses a magnifying glass');
+      assert.equal((await submitSearch.textContent()).trim(), '', 'No visible submit label beside the icon');
+      assert.equal(await submitSearch.getAttribute('aria-label'), locale === 'ja-JP' ? '検索' : 'Search');
+      const buttonBox = await submitSearch.boundingBox();
+      const inputBox = await page.locator('#pageSearchInput').boundingBox();
+      assert.ok(buttonBox.width >= 44 && Math.abs(buttonBox.height - inputBox.height) <= 1,
+        'The icon button is easy to tap and aligns with the input');
+
+      await search('no such phrase', true);
+      assert.ok(await page.locator('#pageSearchExtract').isDisabled());
+      await search('ｑｕａｒｔｅｒｌｙ REPORT');
+      assert.deepEqual(await page.locator('#pageSearchList strong').allTextContents(), locale==='ja-JP'
+        ? ['一覧の1ページ目','一覧の4ページ目'] : ['Page 1 in the list','Page 4 in the list']);
+      assert.ok(await page.locator('#pageSearchDialog').evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1;
+      }));
+      assert.deepEqual(await save(page,'#pageSearchExtract'),[[300,500,0],[330,530,0]]);
+      await count(page,4,1); // Direct extraction does not replace existing selection.
+      await open();
+      await search('quarterly');
+      await page.locator('#pageSearchInput').fill('changed');
+      assert.ok(await page.locator('#pageSearchSelect').isDisabled());
+      await search('report');
+      await page.locator('#pageSearchSelect').click();
+      await count(page,4,2);
+      assert.deepEqual(await save(page,'#saveSelectedButton'),[[300,500,0],[330,530,0]]);
+      const more = page.locator('#extraEditActions');
+      if (width < 761) {
+        const dock = page.locator('.mobile-edit-dock');
+        await dock.locator('button[aria-controls="extraEditActions"]').click();
+        assert.equal(await more.getByRole('button',{name:'選択解除',exact:true}).count(), 0, 'Mobile More does not duplicate Clear selection');
+        await page.keyboard.press('Escape');
+        await dock.getByRole('button',{name:'選択解除',exact:true}).click();
+      } else {
+        await page.setViewportSize({width:900,height:780});
+        await page.locator('#clearSelectionButton').click();
+        await page.setViewportSize({width,height:780});
+      }
+      await count(page,4,0);
+      await open();
+      await page.keyboard.press('Escape');
+      assert.ok(await page.locator('#pageSearchDialog').isHidden());
+      assert.deepEqual(errors,[]);
+      // PDF.js also uses virtual GETs for fonts embedded in the standalone HTML.
+      const assetKeys = await page.evaluate(() => Object.keys(JSON.parse(document.getElementById('vendorPdfAssetEntriesJson').textContent)));
+      for (const req of remote) {
+        const url = new URL(req.url);
+        assert.equal(url.origin, 'https://pdf-organizer.invalid');
+        assert.equal(req.method, 'GET');
+        assert.equal(req.body, null);
+        assert.ok(assetKeys.includes(decodeURIComponent(url.pathname.slice(1))));
+      }
+      console.log('Offline page-text search, selection, and extraction passed:',locale,width);
+    } finally { await context.close(); }
+  }
+}
+async function runFileReorder(browser) {
+  for (const mobile of [false, true]) {
+    const context = await browser.newContext({locale: mobile ? 'ja-JP' : 'en-US', viewport:{width:mobile ? 390 : 1100,height:820}, isMobile:mobile, hasTouch:mobile, offline:true});
+    try {
+      const page = await context.newPage();
+      await page.goto(app);
+      await page.locator('#initialDropIcon svg').waitFor();
+      const data = await page.evaluate(async () => {
+        const out = [];
+        for (const sizes of [[401,402],[501],[601]]) {
+          const pdf = await PDFLib.PDFDocument.create();
+          for (const size of sizes) pdf.addPage([size,700]);
+          out.push(await pdf.saveAsBase64());
+        }
+        return out;
+      });
+      await page.locator('#fileInput').setInputFiles(data.map((x,i)=>({name:'ABC'[i]+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(x,'base64')})));
+      await count(page,4,0);
+      await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
+      if (mobile) {
+        await page.locator('.mobile-dock-actions button[aria-controls="extraEditActions"]').click();
+        await page.locator('#extraEditActions').getByRole('button',{name:/選択ページを末尾へ/}).click();
+      } else await desktopMore(page,/Move selection to end/);
+      await count(page,4,1);
+      const toggle = page.locator(mobile?'#mobileWorkspaceViewToggle':'#workspaceViewToggle');
+      const warning = page.locator('#fileReorderWarning');
+      const expected=(values)=>values.map(x=>[x,700,0]);
+      await toggle.click();
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([401,501,601,402]),'View switching does not group interleaved pages');
+      assert.ok(await warning.isHidden());
+      const row = (name) => page.locator('.source-item').filter({hasText:name+'.pdf'});
+      const cd = mobile ? await context.newCDPSession(page) : null;
+      const cRow = row('C').locator('.source-row');
+      if (mobile) await cRow.tap(); else await cRow.click();
+      assert.equal(await cRow.getAttribute('aria-pressed'),'true','A tap or click still selects the file');
+      if (mobile) await cRow.tap(); else await cRow.click();
+      assert.equal(await cRow.getAttribute('aria-pressed'),'false');
+      if (cd) {
+        const from = await row('B').boundingBox(), to = await row('A').boundingBox();
+        const x=from.x+from.width/2, y=from.y+from.height/2;
+        await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+        await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:to.y+9}]});
+        await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        assert.ok(await warning.isHidden(),'Swiping without a hold does not reorder files');
+        assert.deepEqual(await save(page,'#saveAllButton'),expected([401,501,601,402]));
+      }
+
+      async function drag(from,to,{after=false,group=1,cancel=false}={}) {
+        assert.equal(await page.locator('.source-reorder-handle').count(),0,'File rows do not have a separate drag grip');
+        const card=row(from).locator('.source-row');
+        const target=row(to);
+        await page.evaluate(async () => {
+          scrollTo({top:0,behavior:'instant'});
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        });
+        await page.waitForFunction(()=>!document.querySelector('#toastRegion .toast'));
+        const f=await card.boundingBox(), t=await target.boundingBox();
+        assert.ok(f&&t,'Source card and drop target are visible');
+        const x=f.x+f.width/2, y=f.y+f.height/2, end=after?t.y+t.height-9:t.y+9;
+        assert.ok(await card.evaluate((el,point)=>el.contains(document.elementFromPoint(point.x,point.y)),{x,y}),'The drag starts inside the unobstructed file row');
+        if (cd) {
+          await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+          await page.locator('.pointer-drag-preview').waitFor({state:'visible'});
+          for (const n of [0.25,0.5,0.75,1]) await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+(end-y)*n}]});
+        } else {
+          await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x,end,{steps:10});
+        }
+        const badge = page.locator('.pointer-drag-preview .pointer-drag-count');
+        if(group>1) assert.equal(await badge.textContent({timeout:2000}),String(group),'Selected files travel as a stack');
+        await page.waitForFunction(({name,top})=>{const row=[...document.querySelectorAll('.source-item')].find(el=>el.querySelector('.source-row-name')?.textContent===name);return row&&Math.abs(row.getBoundingClientRect().top-top)>1;},{name:to+'.pdf',top:t.y},{timeout:1200}).catch(()=>{throw Error('A neighbouring file should move before the drop');});
+        if(cd) await cd.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});
+        else {
+          if(cancel) await page.keyboard.press('Escape');
+          await page.mouse.up();
+        }
+      }
+      await drag('B','A');
+      await warning.waitFor();
+      await warning.getByRole('button',{name:mobile?'元に戻す':'Undo'}).click();
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([401,501,601,402]),'Undo restores the original interleaving');
+      await drag('B','A');
+      await warning.getByRole('button',{name:mobile?'閉じる':'Close',exact:true}).click();
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,401,402,601]),'A real reorder groups pages without changing intra-file order');
+      assert.deepEqual(await save(page,'#saveSelectedButton'),expected([402]),'Reordering preserves the selected page');
+      await drag('C','B');
+      assert.ok(await warning.isHidden(),'Already grouped files need no warning');
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([601,501,401,402]));
+      await row('B').locator('.source-row').press('ArrowUp');
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'The file row supports keyboard reordering');
+      await toggle.click();
+      await count(page,4,1);
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]));
+      await toggle.click();
+      for (const name of ['B','A']) {
+        const file=row(name).locator('.source-row');
+        if (mobile) await file.tap(); else await file.click();
+        assert.equal(await file.getAttribute('aria-pressed'),'true');
+      }
+      await drag('B','C',{after:true,group:2,cancel:true});
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'Cancelling restores the positions without changing the PDF');
+      await drag('B','C',{after:true,group:2});
+      assert.ok(await warning.isHidden());
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([601,501,401,402]),'Nonadjacent selected files move as one group in their original order');
+      assert.deepEqual(await save(page,'#saveSelectedButton'),expected([501,401,402]),'The grouped selection remains intact');
+      await page.locator(mobile ? '.mobile-dock-history button[aria-label="元に戻す"]' : '#undoButton').click();
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'One undo restores the whole move');
+      await page.locator(mobile ? '.mobile-dock-actions [data-label-key="selectAll"]' : '#selectAllButton').click();
+      const selectedStates = () => page.locator('.source-row').evaluateAll(rows=>rows.map(row=>row.getAttribute('aria-pressed')));
+      assert.deepEqual(await selectedStates(),['true','true','true']);
+      await page.waitForFunction(()=>!document.querySelector('#toastRegion .toast'));
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      const firstFile = row('B').locator('.source-row');
+      const f = await firstFile.boundingBox(), x=f.x+f.width/2, y=f.y+14;
+      assert.ok(await firstFile.evaluate((el,pt)=>el.contains(document.elementFromPoint(pt.x,pt.y)),{x,y}));
+      if (cd) {
+        await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+        // A hold can last longer than the post-drag click suppression window.
+        await new Promise(resolve=>setTimeout(resolve,650));
+        await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      } else {
+        await page.mouse.move(x,y); await page.mouse.down();
+        await page.mouse.move(x,y+16,{steps:4}); await page.mouse.up();
+      }
+      assert.deepEqual(await selectedStates(),['true','true','true'],'A reorder gesture with all files selected must not deselect a file');
+      assert.ok(await warning.isHidden());
+      assert.deepEqual(await save(page,'#saveSelectedButton'),expected([501,601,401,402]),'The selection still exports every page');
+      if (mobile) await firstFile.tap(); else await firstFile.click();
+      assert.deepEqual(await selectedStates(),['false','true','true'],'An intentional tap or click still toggles selection');
+      console.log('File drag, interleaving warning and undo passed:', mobile ? 'touch' : 'mouse');
+    } finally { await context.close(); }
+  }
+}
 (async () => {
-  const browser = await chromium.launch({headless:true});
-  try { await run(browser); } finally { await browser.close(); }
+  const browser = await chromium.launch({headless:true, executablePath: process.env.PDF_ORGANIZER_CHROMIUM || undefined});
+  try { await runFileReorder(browser); await runPageSearch(browser); await run(browser); } finally { await browser.close(); }
 })().catch(error => {console.error(error);process.exitCode=1;});

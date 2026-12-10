@@ -57,6 +57,15 @@ async function exercise(browser, buffer, width, height, mobile) {
         (!isMobile || header.getBoundingClientRect().bottom < 0);
     }, mobile, { timeout: 15000 });
     const editingBar = page.locator(mobile ? '.mobile-edit-dock' : '.toolbar');
+    assert.ok(await page.locator('#pagesGrid > :is(.page-card,.add-pdf-card)').evaluateAll(elements => {
+      const heights = elements.map(card => card.getBoundingClientRect().height);
+      return Math.max(...heights) - Math.min(...heights) <= 1;
+    }), 'The add-file card has the same height even on a row of its own');
+    const [cardChooser] = await Promise.all([
+      page.waitForEvent('filechooser'), page.locator('#pagesGrid > .add-pdf-card').click()
+    ]);
+    assert.ok(cardChooser.isMultiple());
+
     assert.deepEqual(await editingBar.evaluate(bar => {
       const inner = bar.querySelector('.mobile-dock-actions, #undoButton');
       return [
@@ -82,10 +91,33 @@ async function exercise(browser, buffer, width, height, mobile) {
     }
     if (!mobile) {
       const originalViewport = page.viewportSize();
-      for (const width of [761, 820, 1000, 1100, 1101, 1220, 1221, 1280, 1381, 1451, 1600]) {
-        await page.setViewportSize({ width, height: 680 });
-        assert.ok(await editingBar.evaluate(bar => bar.scrollWidth <= bar.clientWidth + 1),
-          'Editing actions fit at ' + width + 'px');
+      for (const language of ['ja', 'en']) {
+        if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
+        for (const width of [761, 820, 899, 900, 980, 1020, 1021, 1100, 1101, 1220, 1221, 1280, 1381, 1451, 1600]) {
+          await page.setViewportSize({ width, height: 680 });
+          assert.equal(await editingBar.locator('.toolbar-rotate-caption').count(), 0, 'Rotation icons do not need a separate heading');
+          const [used, available] = await editingBar.evaluate(async bar => {
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            return [bar.scrollWidth, bar.clientWidth];
+          });
+          assert.ok(used <= available + 1, `Editing actions fit at ${width}px (${language}): ${used}/${available}`);
+          for (const id of ['selectAllButton','clearSelectionButton','rotateLeftButton','rotateRightButton','pageSearchButton','compactMoreButton']) {
+            assert.ok(await page.locator('#'+id).isVisible(), id+' stays in the desktop toolbar at '+width+'px');
+          }
+          for (const [id, ja, en] of [
+            ['selectAllButton', 'すべて選択', 'Select all'],
+            ['clearSelectionButton', '選択解除', 'Clear selection']
+          ]) {
+            const button = page.locator('#'+id);
+            const label = button.locator('.button-label');
+            assert.equal(await label.isVisible(), width >= 900, `${id} matches the other selection label at ${width}px (${language})`);
+            assert.equal(await label.textContent(), language === 'ja' ? ja : en);
+            assert.ok(await button.locator('svg').isVisible(), `${id} keeps its icon at ${width}px (${language})`);
+          }
+          for (const id of ['selectPageRangesButton','pageInsertButton','moveStartButton','moveEndButton','moveTargetButton','clearAllButton']) {
+            assert.ok(await page.locator('#'+id).isHidden(), id+' belongs in desktop More at '+width+'px');
+          }
+        }
       }
       await page.setViewportSize(originalViewport);
       const selectAll = page.locator('#selectAllButton');
@@ -108,8 +140,8 @@ async function exercise(browser, buffer, width, height, mobile) {
       await compactMore.click();
       const compactMenu = page.locator('#extraEditActions[open]');
       assert.ok(await compactMenu.getByRole('button', {name:/Remove every page|全ページを一覧から削除/}).isVisible());
-      assert.ok(await compactMenu.getByRole('button', {name:/左回転|Rotate left/i}).isVisible(), 'Rotation remains accessible on narrow desktop');
-      assert.ok(await compactMenu.getByRole('button', {name:/右回転|Rotate right/i}).isVisible());
+      assert.equal(await compactMenu.getByRole('button', {name:/左回転|右回転|Rotate left|Rotate right|^選択解除$|^Clear selection$/i}).count(), 0, 'Toolbar actions are not duplicated');
+      assert.ok(await compactMenu.getByRole('button', {name:/^ページを追加$|^Add pages$/i}).isVisible());
       assert.ok(await page.locator('#workspaceViewToggle').isVisible(), 'File view toggle remains accessible');
       assert.ok(await page.locator('#zoomSlider').isVisible(), 'The original size slider remains accessible');
       await compactMenu.getByRole('button', {name:/Select by page number|ページ番号で選択/}).click();
@@ -220,10 +252,11 @@ async function exercise(browser, buffer, width, height, mobile) {
       await page.locator(selector).waitFor({ state: 'hidden', timeout: 3000 });
     };
     const openMoveTarget = async () => {
-      if (mobile) {
-        await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
-        await page.locator('.mobile-tools-dialog').getByRole('button', { name: /移動先を指定|Move to page/i }).click();
-      } else await page.locator('#moveTargetButton').click();
+      const more = mobile
+        ? page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i })
+        : page.locator('#compactMoreButton');
+      await more.click();
+      await page.locator('.mobile-tools-dialog').getByRole('button', { name: /移動先を指定|Move to page/i }).click();
       await page.locator('#moveTargetDialog[open]').waitFor();
     };
     await openMoveTarget();
@@ -315,12 +348,11 @@ async function exercise(browser, buffer, width, height, mobile) {
     await page.locator('#busyOverlay').waitFor({ state: 'hidden' });
     assert.deepEqual(await page.locator('.page-card .source-name').allTextContents(), orderBefore, 'Split does not change the workspace');
     const openRanges = async () => {
-      if (mobile) {
-        await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
-        await page.locator('.mobile-tools-dialog').getByRole('button', { name: /ページ番号で選択|Select by page number/i }).click();
-      } else {
-        await page.locator('#selectPageRangesButton').click();
-      }
+      const more = mobile
+        ? page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i })
+        : page.locator('#compactMoreButton');
+      await more.click();
+      await page.locator('.mobile-tools-dialog').getByRole('button', { name: /ページ番号で選択|Select by page number/i }).click();
       await page.locator('#pageRangesDialog[open]').waitFor();
     };
     const selectedNumbers = () => page.locator('.page-card.selected .page-order').allTextContents();
@@ -354,7 +386,9 @@ async function exercise(browser, buffer, width, height, mobile) {
     if (mobile) {
       // Mobile taps toggle individual pages without discarding an existing selection.
       await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
-      await page.locator('.mobile-tools-dialog').getByRole('button', { name: /選択解除|Clear selection/i }).click();
+      assert.equal(await page.locator('.mobile-tools-dialog').getByRole('button', { name: /^(選択解除|Clear selection)$/i }).count(), 0, 'Clear is not duplicated in mobile More');
+      await page.locator('.mobile-tools-close').click();
+      await page.locator('.mobile-edit-dock .mobile-clear-selection').click();
       assert.deepEqual(await selectedNumbers(), [], 'Clear removes the previous multi-selection');
     }
     await page.locator('.page-card').first().locator('.thumb-frame').click();
@@ -490,6 +524,17 @@ async function screenshotAndSplitSettings(browser) {
         {name:'photo.jpg',mimeType:'image/jpeg',buffer:Buffer.from(input.jpg,'base64')}
       ]);
       await page.waitForFunction(() => document.querySelectorAll('.page-card').length===4 && document.querySelector('#busyOverlay').hidden);
+      for (const width of mobile ? [320, 393] : [900, 1360]) {
+        await page.setViewportSize({width, height:852});
+        const cards = page.locator('.page-card');
+        const heights = await page.locator('#pagesGrid > :is(.page-card,.add-pdf-card)').evaluateAll(elements => elements.map(card => card.getBoundingClientRect().height));
+        assert.ok(Math.max(...heights) - Math.min(...heights) <= 1,
+          `Mixed image, PDF and add-file cards have the same height at ${width}px (${lang}): ${heights}`);
+        const layout = cards.last().locator('.image-layout-select');
+        await layout.selectOption('fill');
+        assert.equal(await layout.inputValue(), 'fill');
+        await layout.selectOption('fit');
+      }
       const settings=page.locator('#saveOptionsButton');
       await settings.click();
       await page.locator('#pageNumbersButton').click();

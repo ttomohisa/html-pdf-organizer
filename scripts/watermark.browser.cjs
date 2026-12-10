@@ -269,7 +269,8 @@ async function exercise(browser, mobile) {
       await page.locator('#watermarkEnabled').check();
       await page.locator('#watermarkText').fill('Private recipient');
       await page.locator('#watermarkApply').click();
-      await page.locator('#clearAllButton').click();
+      await page.locator('#compactMoreButton').click();
+      await page.locator('#extraEditActions').getByRole('button',{name:/全ページを一覧から削除|Remove every page/i}).click();
       await page.locator('#deleteConfirmApplyButton').click();
       await importPages(page, { name: 'new-workspace.pdf', mimeType: 'application/pdf', buffer: Buffer.from(fixture) }, 2);
       assert.equal(await filename.inputValue(), 'new-workspace_organized.pdf');

@@ -50,18 +50,20 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 
 1. Add one or more PDF, JPG, PNG, WebP, or PowerPoint (PPTX) files. You can drag and drop them together in one batch.
 2. PDF pages, images, and PowerPoint slides appear in the same card list. Drag cards to change the order.
-3. Select multiple pages and drag one selected card to move the group together. Use `To start` / `To end` in the toolbar, or `Move selection to start` / `Move selection to end` under mobile `More`, to move the group directly to an edge while keeping its current page order.
-4. On mobile, tap cards to add or remove them from the selection. The toolbar keeps selection, rotation, delete, undo and redo in their usual positions; additional editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
+3. Select multiple pages and drag one selected card to move the group together. Use **Move selection to start** or **Move selection to end** under **More** to move the group directly to an edge while keeping its current page order.
+4. On mobile, tap cards to add or remove them from the selection. Use **Clear** next to the selection count to clear all selected pages. The toolbar keeps selection, rotation, delete, undo and redo in their usual positions; additional editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
 5. Rotate, preview, or delete pages from the toolbar or card controls. Image cards also let you choose `Fit`, `Fill`, or `Original Size`.
 6. Save all pages or only the selection. With one source file, the default filename adds `_organized.pdf` to the original name without its extension. With multiple source files, it defaults to `organized.pdf`. On mobile, selecting pages reveals **Save selected** in the save bar.
 
-Use **Move to page** to move selected pages before or after an unselected page number (under **More** on mobile). The destination thumbnail helps identify the page. Undo restores the previous order. When multiple source files are present, mobile cards show their original filenames. In the preview, check or uncheck **Select page** while browsing; selection stays in sync with the list.
+Use **More → Move to page** to place selected pages before or after an unselected page. The destination thumbnail helps identify the page. Undo restores the previous order. When multiple source files are present, mobile cards show their original filenames. In the preview, check or uncheck **Select page** while browsing; selection stays in sync with the list.
 
 To split the entire current page list (regardless of selection), open **Save settings → Split and save**, mark the first page of each new PDF, and name the parts. Save them together in a ZIP; repeated names receive a numeric suffix. Current PDF export settings apply to each part, and page numbers restart at 1 when enabled. If password protection is enabled, each PDF is encrypted with AES-256; the ZIP itself is not encrypted. With image compression enabled, the notification reports the combined PDF sizes before and after compression, before encryption if applicable.
 
-Use **Add pages** (under **More** on mobile) to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
+Use **More → Add pages** to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
 
 Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, including duplicates; tap or click it again to deselect them. Partially selected files show the selected count. Use the existing move, rotation, delete, or save actions. Blank pages appear as their own source entries. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
+
+Drag a file row to change its order. On a phone, touch and hold the row before moving it. Drag a selected file to move all fully selected files as a group. The other rows shift to show the drop position. If pages are interleaved, they regroup by file and a notice appears with an Undo option. The order within each file is preserved. With the file row focused, use Up or Down to move a file.
 
 ### Export options
 
@@ -80,15 +82,23 @@ Set a **Password** to protect the saved PDF with AES-256. The password is kept o
 
 ### Selecting pages
 
-In a narrow desktop window, open **More** in the toolbar to find rotation controls, **Select by page number**, and **Move to page**.
+Clear selection and both rotation buttons stay in the desktop toolbar. Open **More** to select by page number, add or duplicate pages, move pages to another position, or remove all pages.
 
 - On desktop, click a card to select it; on mobile, tap a card to toggle its selection.
 - Use the checkbox to add or remove that page without clearing the current selection.
 - Hold `Ctrl` / `⌘` while clicking to toggle pages.
 - Hold `Shift` while clicking to select a range.
-- Open **Select by page number** (under **More** on a phone) and enter numbers or ranges such as `2-5, 9, 12` to replace the current selection. Use the numbers shown on the cards. Overlapping entries count once. The same dialog also supports odd/even pages, inverting the selection, and selecting pages from a source file.
+- Open **More → Select by page number** and enter numbers or ranges such as `2-5, 9, 12` to replace the current selection. Use the numbers shown on the cards. Overlapping entries count once. The same dialog also supports odd/even pages, inverting the selection, and selecting pages from a source file.
 
 A selection move keeps rotations, image placement, and selection intact and can be undone in one step. The move controls are disabled when there is no change to make or while loading/exporting. Editing or deleting pages during a drag cancels that drag, so releasing the pointer cannot restore an older page list.
+
+### Search page text
+
+Open the magnifying glass in the toolbar, or choose **More → Search page text** on a phone. Use the magnifying glass next to the input to run the search. Search covers the PDF pages still in the workspace.
+
+- **Select matches** replaces the current selection with every matching page.
+- **Extract to PDF** saves every match in workspace order without changing the selection. It uses the filename and settings in the save bar.
+- Search needs text in the PDF. Run OCR first for image-only scans. Imported image files and PowerPoint slides are not searched.
 
 ### Keyboard shortcuts
 
@@ -182,7 +192,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 | pdf-lib | 1.17.1 | MIT | Page copying, rotation, and export |
 | @pdfsmaller/pdf-encrypt | 1.2.0 | MIT | AES-256 password protection for exported PDFs |
 
-Drag and drop is implemented directly with Pointer Events and has no drag-library dependency. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
+Drag and drop uses Pointer Events and Touch Events directly, without a drag library. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 
 ## Contributing
 
