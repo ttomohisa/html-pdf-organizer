@@ -1367,7 +1367,8 @@
     }
     .toolbar-rotate-caption { display: none; }
     @media (width >= 900px) {
-      .toolbar #clearSelectionButton .button-label { display: inline; }
+      .toolbar :is(#selectAllButton, #clearSelectionButton) .button-label { display: inline; }
+      .toolbar :is(#selectAllIcon, #clearSelectionIcon) { display: none; }
       .toolbar-rotate-caption { display: inline; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
     }
     @media (761px <= width <= 1020px) { .toolbar #addButton .button-label { display: none; } }
