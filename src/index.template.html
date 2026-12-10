@@ -1331,6 +1331,10 @@
     .split-boundaries input { flex: none; accent-color: #16624F; }
     .split-boundaries span { min-width: 0; overflow-wrap: anywhere; }
     .split-parts { display: grid; gap: 8px; }
+    .split-shortcuts { display:flex; align-items:center; gap:8px; margin:0 0 10px; }
+    .split-shortcuts .button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+    .pdf-metadata-fields { display:grid; gap:9px; margin:12px 0; }
+    .pdf-metadata-fields[hidden] { display:none; }
     .split-parts label { display: grid; gap: 4px; }
     .preview-selection { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; color: var(--text); font-size: 13px; }
     .preview-selection input { width: 18px; height: 18px; accent-color: #16624F; }
@@ -1339,6 +1343,12 @@
     .preview-selection-text > span { grid-area: 1 / 1; }
     .preview-selection input:checked + .preview-selection-text > :first-child,
     .preview-selection input:not(:checked) + .preview-selection-text > :last-child { visibility: hidden; }
+    #interleavePagesDialog .dialog-body { display: grid; align-content: start; gap: 12px; }
+    #interleavePagesDialog .dialog-body p { margin: 0; }
+    #interleavePagesDialog select { min-width: 0; max-width: 100%; }
+    .interleave-reverse { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+    .interleave-reverse input { margin: 0; accent-color: var(--accent); }
+    #interleavePagesStatus:empty { display: none; }
     #moveTargetDialog .dialog-body { display: grid; align-content: start; gap: 12px; }
     #moveTargetDialog .dialog-body p { margin: 0; overflow-wrap: anywhere; }
     #moveTargetDialog .password-field { gap: 6px; }
@@ -2124,6 +2134,7 @@ body.is-sorting .page-card.drag-source {
         <button class="button ghost save-option" id="pageNumbersButton" type="button" aria-pressed="false"><span id="pageNumbersIcon" aria-hidden="true"></span><span data-i18n="pageNumbers">ページ番号</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
         <p class="save-option-note" id="pageNumbersExportNote" data-i18n="pageNumbersExportNote" hidden>選択ページだけ保存すると、1から番号を振り直します。</p>
         <button class="button ghost save-option" id="imageCompressionButton" type="button" aria-pressed="false" data-i18n-title="imageCompressionHint" title="PDF内のJPEG画像の画質を下げて、ファイルを小さくします。"><span id="imageCompressionIcon" aria-hidden="true"></span><span data-i18n="imageCompression">画像圧縮</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
+        <button class="button ghost save-option" id="pdfMetadataButton" type="button" aria-haspopup="dialog" aria-controls="pdfMetadataDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/></svg><span data-i18n="pdfMetadata">PDF情報</span><span class="save-option-state" id="pdfMetadataStatus"></span></button>
         <button class="button ghost save-option" id="saveOptionsPasswordButton" type="button" aria-haspopup="dialog" aria-controls="outputPasswordDialog"><span id="saveOptionsPasswordIcon" aria-hidden="true"></span><span data-i18n="saveOptionsPassword">パスワード</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
       </div>
     </div>
@@ -2149,6 +2160,7 @@ body.is-sorting .page-card.drag-source {
     <div class="dialog-header"><h2 id="splitTitle" data-i18n="splitSave">分割して保存</h2><button class="dialog-close" id="splitClose" type="button" data-i18n-aria-label="close"></button></div>
     <div class="dialog-body">
       <p data-i18n="splitHint">次のPDFが始まるページにチェックを付けてください。</p>
+      <div class="split-shortcuts"><button class="button" id="splitOnePageButton" type="button" aria-pressed="false" data-i18n="splitOnePage">1ページずつ</button></div>
       <div id="splitBoundaries" class="split-boundaries"></div>
       <p data-i18n="splitNames">保存するPDFの名前</p>
       <div id="splitParts" class="split-parts"></div>
@@ -2170,6 +2182,33 @@ body.is-sorting .page-card.drag-source {
         <p id="moveTargetInfo" role="status"></p>
       </div>
       <div class="dialog-actions"><button class="button ghost" type="button" id="moveTargetCancel" data-i18n="cancel">キャンセル</button><button class="button primary" id="moveTargetApply" type="submit" data-i18n="moveApply">移動</button></div>
+    </form>
+  </dialog>
+
+  <div hidden>
+    <button id="reversePagesAction" type="button"></button>
+    <button id="interleavePagesAction" type="button"></button>
+  </div>
+  <dialog class="password-dialog" id="interleavePagesDialog" aria-labelledby="interleavePagesTitle" aria-describedby="interleavePagesHint">
+    <form id="interleavePagesForm">
+      <div class="dialog-header"><h2 id="interleavePagesTitle" data-i18n="interleavePages">2ファイルを交互に並べる</h2></div>
+      <div class="dialog-body">
+        <p id="interleavePagesHint" data-i18n="interleavePagesHint">2ファイルから1ページずつ交互に並べ、残ったページは後ろに続けます。ほかのファイルのページは動きません。</p>
+        <div class="password-field">
+          <label for="interleavePagesFirst" data-i18n="interleavePagesFirst">1番目のファイル</label>
+          <select class="password-input" id="interleavePagesFirst" required autofocus></select>
+        </div>
+        <div class="password-field">
+          <label for="interleavePagesSecond" data-i18n="interleavePagesSecond">2番目のファイル</label>
+          <select class="password-input" id="interleavePagesSecond" required></select>
+        </div>
+        <label class="interleave-reverse"><input id="interleavePagesReverseSecond" type="checkbox"><span data-i18n="interleavePagesReverseSecond">2番目のファイルを逆順にする</span></label>
+        <p id="interleavePagesStatus" role="status"></p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button ghost" type="button" id="interleavePagesCancel" data-i18n="cancel">キャンセル</button>
+        <button class="button primary" type="submit" id="interleavePagesApply" data-i18n="interleavePagesApply">並べ替える</button>
+      </div>
     </form>
   </dialog>
 
@@ -2278,6 +2317,34 @@ body.is-sorting .page-card.drag-source {
       <div class="dialog-actions">
         <button class="button ghost" id="passwordCancelButton" type="button" data-i18n="cancel">キャンセル</button>
         <button class="button primary" type="submit" data-i18n="passwordOpen">開く</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="password-dialog" id="pdfMetadataDialog" aria-labelledby="pdfMetadataHeading">
+    <form id="pdfMetadataForm">
+      <div class="dialog-header"><h2 id="pdfMetadataHeading" data-i18n="pdfMetadata">PDF情報</h2></div>
+      <div class="dialog-body">
+        <div class="password-field">
+          <label for="pdfMetadataMode" data-i18n="pdfMetadataMode">保存するPDF情報</label>
+          <select class="password-input" id="pdfMetadataMode" aria-describedby="pdfMetadataHint">
+            <option value="default" data-i18n="pdfMetadataDefault">標準</option>
+            <option value="custom" data-i18n="pdfMetadataCustom">編集する</option>
+            <option value="strip" data-i18n="pdfMetadataStrip">削除する</option>
+          </select>
+        </div>
+        <div class="pdf-metadata-fields" id="pdfMetadataFields" hidden>
+          <div class="password-field"><label for="pdfMetadataTitleInput" data-i18n="pdfMetadataTitle">タイトル</label><input class="password-input" id="pdfMetadataTitleInput" maxlength="300" autocomplete="off"></div>
+          <div class="password-field"><label for="pdfMetadataAuthorInput" data-i18n="pdfMetadataAuthor">作成者</label><input class="password-input" id="pdfMetadataAuthorInput" maxlength="300" autocomplete="off"></div>
+          <div class="password-field"><label for="pdfMetadataSubjectInput" data-i18n="pdfMetadataSubject">件名</label><input class="password-input" id="pdfMetadataSubjectInput" maxlength="300" autocomplete="off"></div>
+          <div class="password-field"><label for="pdfMetadataKeywordsInput" data-i18n="pdfMetadataKeywords">キーワード（カンマ区切り）</label><input class="password-input" id="pdfMetadataKeywordsInput" maxlength="300" autocomplete="off"></div>
+          <p data-i18n="pdfMetadataEmpty">空欄の項目は保存しません。</p>
+        </div>
+        <p class="password-note" id="pdfMetadataHint" data-i18n="pdfMetadataHint">保存するPDFにだけ反映します。ページ内の文字や画像に含まれる情報は削除されません。</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button ghost" id="pdfMetadataCancel" type="button" data-i18n="cancel">キャンセル</button>
+        <button class="button primary" type="submit" data-i18n="outputPasswordApply">設定を反映</button>
       </div>
     </form>
   </dialog>
@@ -2452,7 +2519,7 @@ body.is-sorting .page-card.drag-source {
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
           <p data-i18n="helpMobileSelect">カードをタップすると選択を追加・解除できます。「ファイル」に切り替えると、元ファイルごとにまとめて選べます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
           <p data-i18n="helpPageSearch">「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。</p>
-          <p data-i18n="helpMobileTools">離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。</p>
+          <p data-i18n="helpMobileTools">離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。逆順・交互結合も「その他」にあります。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。</p>
           <p data-i18n="helpMobilePreview">右下のボタンでプレビューを開き、指2本で拡大・縮小します。別のページに飛ぶときは上の番号をタップして入力し、確定します。下のチェックでページを選べます。</p>
         </details>
       </section>
@@ -2467,15 +2534,16 @@ body.is-sorting .page-card.drag-source {
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
           <p data-i18n="helpDesktopSelect">右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
           <p data-i18n="helpPageSearch">「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。</p>
-          <p data-i18n="helpDesktopTools">「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。選択解除や回転はツールバーからすぐに行えます。</p>
+          <p data-i18n="helpDesktopTools">「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。逆順や2ファイルの交互結合も「その他」にあります。選択解除や回転はツールバーから行えます。</p>
           <p data-i18n="helpDesktopPreview">カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。</p>
         </details>
       </section>
       <details class="help-disclosure">
         <summary data-i18n="helpOutputTools">保存設定と分割</summary>
         <p data-i18n="helpSaveSettings">「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。</p>
-        <p data-i18n="helpPaper">「用紙サイズ」を変えなければ、元のサイズで保存します。「用紙サイズ」でA4やLetterに揃えると、リンク・フォーム・注釈は残りません。</p>
-        <p data-i18n="helpSplit">「分割して保存」を開き、2つ目以降のPDFが始まるページにチェックを付けます。選択したページだけでなく、一覧全体が分割の対象です。PDFはZIPでまとめて保存します。</p>
+        <p data-i18n="helpPaper">用紙サイズは変更しなければ元のままです。A4やLetterに揃える場合、対応するリンクは残りますが、フォームやリンク以外の注釈は残りません。</p>
+        <p data-i18n="helpPdfInformation">「PDF情報」でタイトル・作成者などを変更したり、文書の情報欄を削除したりできます。</p>
+        <p data-i18n="helpSplit">「分割して保存」で区切りを選ぶか、「1ページずつ」を選びます。一覧全体を分割し、ZIPで保存します。</p>
       </details>
       <details class="help-disclosure">
         <summary data-i18n="imageLayoutHeading">画像の配置</summary>
@@ -2832,6 +2900,8 @@ SOFTWARE.</pre>
       selectAll: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="m8.8 12 2 2 4.5-4.5"/></svg>`,
       clearSelection: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="m9 9 6 6M15 9l-6 6"/></svg>`,
       pageRanges: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10 4-4 16M18 4l-4 16M4 9h16M4 15h16"/></svg>`,
+      reversePages: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4m-4 4 4-4 4 4m4-4v16m-4-4 4 4 4-4"/></svg>`,
+      interleavePages: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8m0 5h8M4 15h8m0 5h8"/></svg>`,
       moveTarget: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h8m-3-3 3 3-3 3M15 5h6M15 12h6M15 19h6"/></svg>`,
       moveStart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V8m-5 5 5-5 5 5"/></svg>`,
       moveEnd: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14M12 4v12m-5-5 5 5 5-5"/></svg>`,
@@ -2880,6 +2950,8 @@ SOFTWARE.</pre>
       importStatus: $("#importStatus"),
       selectAllButton: $("#selectAllButton"),
       selectPageRangesButton: $("#selectPageRangesButton"),
+      reversePagesAction: $("#reversePagesAction"),
+      interleavePagesAction: $("#interleavePagesAction"),
       pageInsertButton: $("#pageInsertButton"),
       paperSizeButton: $("#paperSizeButton"),
       paperSizeState: $("#paperSizeState"),
@@ -2904,6 +2976,7 @@ SOFTWARE.</pre>
       saveOptionsButton: $("#saveOptionsButton"),
       saveOptionsPanel: $("#saveOptionsPanel"),
       saveOptionsPasswordButton: $("#saveOptionsPasswordButton"),
+      pdfMetadataButton: $("#pdfMetadataButton"),
       watermarkButton: $("#watermarkButton"),
       pageNumbersButton: $("#pageNumbersButton"),
       pageNumbersExportNote: $("#pageNumbersExportNote"),
@@ -2972,6 +3045,7 @@ SOFTWARE.</pre>
       compressImages: false,
       pageNumbers: false,
       paperSize: "original",
+      pdfMetadata: null,
       pages: [],
       selected: new Set(),
       lastSelectedId: null,
@@ -3084,6 +3158,12 @@ SOFTWARE.</pre>
         pageRangesHint: "カード左上の番号（1〜{total}）を使います。複数の番号はカンマで区切り、連続するページはハイフンでつなげます。",
         pageRangesError: "1〜{total} の範囲で入力してください。範囲は小さい番号から指定します。",
         pageRangesApply: "選択",
+        reversePages: "すべてのページを逆順にする", reverseSelectedPages: "選択ページを逆順にする",
+        interleavePages: "2ファイルを交互に並べる",
+        interleavePagesHint: "2ファイルから1ページずつ交互に並べ、残ったページは後ろに続けます。ほかのファイルのページは動きません。",
+        interleavePagesFirst: "1番目のファイル", interleavePagesSecond: "2番目のファイル",
+        interleavePagesReverseSecond: "2番目のファイルを逆順にする", interleavePagesApply: "並べ替える",
+        interleavePagesSource: "{number}. {name}（{count}ページ）",
         moveTarget: "移動先を指定",
         moveTargetHint: "選択したページを、指定したページの前または後に移動します。",
         moveTargetSide: "移動先の位置",
@@ -3096,6 +3176,13 @@ SOFTWARE.</pre>
         previewSelected: "選択済み",
         splitSave: "分割して保存",
         splitHint: "次のPDFが始まるページにチェックを付けてください。",
+        splitOnePage: "1ページずつ",
+        pdfMetadata: "PDF情報", pdfMetadataMode: "保存するPDF情報",
+        pdfMetadataDefault: "標準", pdfMetadataCustom: "編集する", pdfMetadataStrip: "削除する",
+        pdfMetadataEdited: "編集済み", pdfMetadataRemoved: "削除",
+        pdfMetadataTitle: "タイトル", pdfMetadataAuthor: "作成者", pdfMetadataSubject: "件名",
+        pdfMetadataKeywords: "キーワード（カンマ区切り）", pdfMetadataEmpty: "空欄の項目は保存しません。",
+        pdfMetadataHint: "保存するPDFにだけ反映します。ページ内の文字や画像に含まれる情報は削除されません。",
         splitNames: "保存するPDFの名前",
         splitSettings: "透かし、ページ番号、画像圧縮、パスワードは現在の保存設定を使用します。ページ番号はPDFごとに振り直します。",
         splitZip: "ZIPで保存",
@@ -3214,15 +3301,16 @@ SOFTWARE.</pre>
         helpMobileSave: "「すべて保存」か「選択を保存」をタップします。ファイル名を変えるときは「保存設定」を開きます。",
         helpPageTools: "選択・移動・プレビュー",
         helpDesktopSelect: "右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
-        helpDesktopTools: "「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。選択解除や回転はツールバーからすぐに行えます。",
+        helpDesktopTools: "「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。逆順や2ファイルの交互結合も「その他」にあります。選択解除や回転はツールバーから行えます。",
         helpDesktopPreview: "カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。",
         helpMobileSelect: "カードをタップすると選択を追加・解除できます。「ファイル」に切り替えると、元ファイルごとにまとめて選べます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
-        helpMobileTools: "離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。",
+        helpMobileTools: "離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。逆順・交互結合も「その他」にあります。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。",
         helpMobilePreview: "右下のボタンでプレビューを開き、指2本で拡大・縮小します。別のページに飛ぶときは上の番号をタップして入力し、確定します。下のチェックでページを選べます。",
         helpOutputTools: "保存設定と分割",
         helpSaveSettings: "「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。",
-        helpPaper: "「用紙サイズ」を変えなければ、元のサイズで保存します。「用紙サイズ」でA4やLetterに揃えると、リンク・フォーム・注釈は残りません。",
-        helpSplit: "「分割して保存」を開き、2つ目以降のPDFが始まるページにチェックを付けます。選択したページだけでなく、一覧全体が分割の対象です。PDFはZIPでまとめて保存します。",
+        helpPaper: "用紙サイズは変更しなければ元のままです。A4やLetterに揃える場合、対応するリンクは残りますが、フォームやリンク以外の注釈は残りません。",
+        helpPdfInformation: "「PDF情報」でタイトル・作成者などを変更したり、文書の情報欄を削除したりできます。",
+        helpSplit: "「分割して保存」で区切りを選ぶか、「1ページずつ」を選びます。一覧全体を分割し、ZIPで保存します。",
         helpImageLayout: "Fitなら画像全体がA4に収まります。FillはA4いっぱいに広げ、はみ出す部分を切り取ります。画像に合わせて用紙サイズを変えるならOriginal Sizeを選びます。",
         helpPrivacy: "読み込みから保存までブラウザ内で処理します。ファイルは外部に送信しません。",
         keyboardShortcuts: "PCのキーボード操作",
@@ -3370,6 +3458,12 @@ SOFTWARE.</pre>
         pageRangesHint: "Use the numbers on the cards (1–{total}). Separate entries with commas and use a dash for a range.",
         pageRangesError: "Enter page numbers from 1 to {total}. For a range, enter the lower number first.",
         pageRangesApply: "Select",
+        reversePages: "Reverse all pages", reverseSelectedPages: "Reverse selected pages",
+        interleavePages: "Interleave two files",
+        interleavePagesHint: "Alternate pages from the two files, then append any remaining pages. Pages from other files stay in place.",
+        interleavePagesFirst: "First file", interleavePagesSecond: "Second file",
+        interleavePagesReverseSecond: "Reverse the second file", interleavePagesApply: "Reorder",
+        interleavePagesSource: "{number}. {name} ({count} pages)",
         moveTarget: "Move to page",
         moveTargetHint: "Move selected pages before or after the specified page.",
         moveTargetSide: "Destination position",
@@ -3382,6 +3476,13 @@ SOFTWARE.</pre>
         previewSelected: "Selected",
         splitSave: "Split and save",
         splitHint: "Mark the first page of each new PDF.",
+        splitOnePage: "One PDF per page",
+        pdfMetadata: "PDF information", pdfMetadataMode: "Information to save",
+        pdfMetadataDefault: "Standard", pdfMetadataCustom: "Edit information", pdfMetadataStrip: "Remove information",
+        pdfMetadataEdited: "Edited", pdfMetadataRemoved: "Removed",
+        pdfMetadataTitle: "Title", pdfMetadataAuthor: "Author", pdfMetadataSubject: "Subject",
+        pdfMetadataKeywords: "Keywords (comma-separated)", pdfMetadataEmpty: "Blank fields are not saved.",
+        pdfMetadataHint: "Only saved PDFs are affected. This does not remove information contained in page text or images.",
         splitNames: "PDF filenames",
         splitSettings: "Current watermark, page numbers, image compression and password settings apply. Page numbering restarts in each PDF.",
         splitZip: "Save ZIP",
@@ -3500,15 +3601,16 @@ SOFTWARE.</pre>
         helpMobileSave: "Tap Save all or Save selected. Change the filename in Save settings.",
         helpPageTools: "Select, move, and preview pages",
         helpDesktopSelect: "Use the checkboxes to select several pages, or Shift-click for a range. Switch to Files to select pages by source file. In Select by page number, enter numbers like 2-5, 9. You can also choose odd or even pages, select by source file, or invert the selection.",
-        helpDesktopTools: "Open More to select by page number, duplicate or insert blank pages, or move pages to a specific position. Clear selection and rotation stay in the toolbar.",
+        helpDesktopTools: "Open More to select by page number, duplicate or insert blank pages, or move pages to a specific position. More also includes reverse order and interleaving. Clear selection and rotation stay in the toolbar.",
         helpDesktopPreview: "Double-click a card to preview it. Use the arrow keys to go back or forward. To jump to a page, edit the number at the top and press Enter.",
         helpMobileSelect: "Tap cards to add or remove pages from the selection. Switch to Files to select pages by source file. To select by number, open More → Select by page number and enter something like 2-5, 9. The same menu also lets you select odd or even pages, select by source file, or invert the selection.",
-        helpMobileTools: "To move pages across the list, tap More → Move to page. For duplicates or blank pages, tap Add pages in the same menu.",
+        helpMobileTools: "To move pages across the list, tap More → Move to page. To reverse or interleave pages, use More. For duplicates or blank pages, tap Add pages in the same menu.",
         helpMobilePreview: "Tap the button at the lower right of a card to preview it, then pinch to zoom. To jump to another page, tap the number at the top, enter a page number, and tap Go. To select the page, tap the checkbox below it.",
         helpOutputTools: "Save settings and splitting",
         helpSaveSettings: "Use Save settings to check the page counts and current settings, add a watermark or page numbers, compress images, or set a password.",
-        helpPaper: "Pages keep their original sizes unless you change Paper size. Fitting to A4 or Letter removes links, forms, and annotations.",
-        helpSplit: "In Split and save, mark where each new PDF starts. The app splits the whole list, regardless of your selection, and saves the PDFs in a ZIP.",
+        helpPaper: "Pages keep their original sizes unless you change Paper size. Fitting to A4 or Letter keeps supported links, but not forms or other annotations.",
+        helpPdfInformation: "Use PDF information to edit the title and author or remove document information from the saved PDF.",
+        helpSplit: "In Split and save, choose where each new PDF starts or select One PDF per page. The whole list is split and saved in a ZIP.",
         helpImageLayout: "Choose Fit to keep the entire image on an A4 page, or Fill to cover the page and crop the edges. Original Size makes the page fit the image.",
         helpPrivacy: "Files are opened, edited, and saved in your browser without being uploaded.",
         keyboardShortcuts: "Keyboard shortcuts (desktop)",
@@ -3947,6 +4049,7 @@ SOFTWARE.</pre>
         state.compressImages = false;
         state.pageNumbers = false;
         state.paperSize = "original";
+        state.pdfMetadata = null;
       }
       const validIds = new Set(state.pages.map((page) => page.id));
       for (const id of state.selected) {
@@ -4017,6 +4120,7 @@ SOFTWARE.</pre>
       if (lockSaveOptions) closeSaveOptions();
       elements.saveOptionsButton.disabled = lockSaveOptions;
       elements.saveOptionsPasswordButton.disabled = lockSaveOptions;
+      if (elements.pdfMetadataButton) elements.pdfMetadataButton.disabled = lockSaveOptions;
       elements.pageNumbersButton.disabled = lockSaveOptions;
       elements.pageNumbersButton.setAttribute("aria-pressed", String(state.pageNumbers));
       elements.pageNumbersExportNote.hidden = !state.pageNumbers;
@@ -4038,6 +4142,8 @@ SOFTWARE.</pre>
       const locked = state.isBusy;
       elements.moveStartButton.disabled = !canMoveSelectionToEdge("start");
       elements.moveEndButton.disabled = !canMoveSelectionToEdge("end");
+      if (elements.reversePagesAction) elements.reversePagesAction.disabled = locked || (selectedCount ? selectedCount : pageCount) < 2;
+      if (elements.interleavePagesAction) elements.interleavePagesAction.disabled = locked || new Set(state.pages.filter(page => !state.documents.get(page.docId)?.blank).map(page => page.docId)).size < 2;
       elements.moveTargetButton.disabled = locked || !hasSelection || selectedCount === pageCount;
       elements.splitButton.disabled = locked || pageCount < 2;
       elements.clearSelectionButton.disabled = locked || (!hasSelection);
@@ -4586,6 +4692,38 @@ SOFTWARE.</pre>
       if (!canMoveSelectionToEdge(edge)) return;
       const nextPages = getSelectionEdgeOrder(edge);
       performEdit(() => { state.pages = nextPages; });
+    }
+
+    function getReversePageOrder(pages, selected) {
+      const reversed = selected.size ? pages.filter(page => selected.has(page.id)) : [...pages];
+      if (reversed.length < 2) return null;
+      return pages.map(page => !selected.size || selected.has(page.id) ? reversed.pop() : page);
+    }
+
+    function getInterleavedPageOrder(pages, firstId, secondId, reverseSecond) {
+      if (!firstId || !secondId || firstId === secondId) return null;
+      const first = pages.filter(page => page.docId === firstId);
+      const second = pages.filter(page => page.docId === secondId);
+      if (!first.length || !second.length) return null;
+      if (reverseSecond) second.reverse();
+      const merged = [];
+      for (let i = 0; i < Math.max(first.length, second.length); i++) {
+        if (i < first.length) merged.push(first[i]);
+        if (i < second.length) merged.push(second[i]);
+      }
+      let next = 0;
+      return pages.map(page => page.docId === firstId || page.docId === secondId ? merged[next++] : page);
+    }
+
+    function getInterleaveSources() {
+      const sources = new Map();
+      for (const page of state.pages) {
+        const doc = state.documents.get(page.docId);
+        if (!doc || doc.blank) continue;
+        if (!sources.has(page.docId)) sources.set(page.docId, {name: doc.name, count: 0});
+        sources.get(page.docId).count++;
+      }
+      return sources;
     }
 
     function getTargetOrder(pages, selected, targetId, side) {
@@ -6420,6 +6558,267 @@ SOFTWARE.</pre>
       return candidate.length < originalBytes.length ? candidate : originalBytes;
     }
 
+    function createPdfNavigation() {
+      const { PDFArray, PDFDict, PDFHexString, PDFName, PDFNull, PDFNumber, PDFRef, PDFString } = PDFLib;
+      const name = PDFName.of;
+      const lookup = (context, value) => context.lookup(value);
+      const read = (context, dict, key) => lookup(context, dict?.get(name(key)));
+      const text = value => value instanceof PDFString || value instanceof PDFHexString || value instanceof PDFName ? value.decodeText() : null;
+      const number = value => value instanceof PDFNumber && Number.isFinite(value.asNumber()) ? value.asNumber() : null;
+      // PDF objects can be shared between split parts by the existing source cache.
+      const cache = createPdfNavigation.readCache ||= new WeakMap();
+      const sourceIndex = source => {
+        let index = cache.get(source);
+        if (index) return index;
+        index = { pageRefs: new Map(source.getPages().map((page, i) => [page.ref.toString(), i])) };
+        cache.set(source, index);
+        return index;
+      };
+      const isLink = (context, annotation) =>
+        annotation instanceof PDFDict && read(context, annotation, "Subtype") === name("Link");
+
+      async function copyPages(output, source, indices) {
+        // Strip raw Link actions before copying, so an internal link cannot
+        // pull unexported source pages into the output's object graph.
+        const restored = [];
+        const key = name("Annots");
+        try {
+          for (const i of new Set(indices)) {
+            const node = source.getPage(i).node;
+            const entries = read(source.context, node, "Annots");
+            if (!(entries instanceof PDFArray)) continue;
+            const refs = entries.asArray();
+            const other = refs.filter(ref => !isLink(source.context, lookup(source.context, ref)));
+            if (other.length === refs.length) continue;
+            restored.push([node, node.get(key)]);
+            if (other.length) node.set(key, source.context.obj(other));
+            else node.delete(key);
+          }
+          return await output.copyPages(source, indices);
+        } finally {
+          for (const [node, original] of restored) node.set(key, original);
+        }
+      }
+
+      function namedDestinations(source) {
+        const index = sourceIndex(source);
+        if (index.destinations) return index.destinations;
+        const { context, catalog } = source;
+        const result = index.destinations = new Map();
+        const legacy = read(context, catalog, "Dests");
+        if (legacy instanceof PDFDict) for (const [key, value] of legacy.entries()) result.set(text(key), value);
+        const names = read(context, catalog, "Names");
+        const root = names instanceof PDFDict ? read(context, names, "Dests") : null;
+        const stack = [root], seen = new Set();
+        while (stack.length && seen.size < 4096) {
+          const node = stack.pop();
+          if (!(node instanceof PDFDict) || seen.has(node)) continue;
+          seen.add(node);
+          const entries = read(context, node, "Names");
+          if (entries instanceof PDFArray) {
+            for (let i = 0; i + 1 < entries.size(); i += 2) {
+              const key = text(lookup(context, entries.get(i)));
+              if (key !== null) result.set(key, entries.get(i + 1));
+            }
+          }
+          const kids = read(context, node, "Kids");
+          if (kids instanceof PDFArray) for (const ref of kids.asArray()) stack.push(lookup(context, ref));
+        }
+        return result;
+      }
+
+      function localTarget(source, raw, firstCopies, current, normalized) {
+        const { context } = source;
+        const index = sourceIndex(source);
+        let dest = lookup(context, raw);
+        for (let depth = 0; depth < 8 && dest && !(dest instanceof PDFArray); depth++) {
+          if (dest instanceof PDFDict) dest = read(context, dest, "D");
+          else {
+            const key = text(dest);
+            dest = key === null ? null : lookup(context, namedDestinations(source).get(key));
+          }
+        }
+        if (!(dest instanceof PDFArray) || !dest.size()) return null;
+        const original = dest.get(0);
+        const pageIndex = original instanceof PDFRef ? index.pageRefs.get(original.toString()) : number(original);
+        // A repeated page's self-link should stay on that copy. Other links
+        // and bookmarks resolve to the first surviving copy in export order.
+        const page = current?.item.pageIndex === pageIndex ? current.page : firstCopies.get(pageIndex);
+        if (!page) return null;
+        const fit = [page.ref, name("Fit")];
+        if (normalized) return fit; // Old coordinates no longer describe the fitted paper.
+        const mode = lookup(context, dest.get(1));
+        const modeText = mode instanceof PDFName ? text(mode) : "";
+        const arity = new Map([["XYZ",3],["Fit",0],["FitH",1],["FitV",1],["FitR",4],["FitB",0],["FitBH",1],["FitBV",1]]).get(modeText);
+        if (arity === undefined || dest.size() !== arity + 2) return fit;
+        const params = dest.asArray().slice(2).map(value => lookup(context, value));
+        if (params.some(value => number(value) === null && (value !== PDFNull || modeText === "FitR"))) return fit;
+        return [page.ref, name(modeText), ...params.map(value => value === PDFNull ? PDFNull : PDFNumber.of(number(value)))];
+      }
+
+      function navigationAction(source, dict, firstCopies, current, normalized) {
+        const { context } = source;
+        const direct = dict.get(name("Dest"));
+        if (direct) {
+          const dest = localTarget(source, direct, firstCopies, current, normalized);
+          return dest ? { Dest: dest } : null;
+        }
+        const action = read(context, dict, "A");
+        if (!(action instanceof PDFDict)) return null;
+        const kind = read(context, action, "S");
+        if (kind === name("GoTo")) {
+          const dest = localTarget(source, action.get(name("D")), firstCopies, current, normalized);
+          return dest ? { Dest: dest } : null;
+        }
+        if (kind !== name("URI")) return null;
+        const original = text(read(context, action, "URI"));
+        if (!original || !/^(?:https?:\/\/|mailto:)/i.test(original) || /[\u0000-\u001f\u007f]/u.test(original)) return null;
+        try {
+          const url = new URL(original);
+          if (!(["http:", "https:"].includes(url.protocol) && url.hostname) && !(url.protocol === "mailto:" && url.pathname)) return null;
+          const ascii = url.href.replace(/[^\x21-\x7e]/gu, char => encodeURIComponent(char));
+          // Hex avoids PDF literal-string escaping issues for parentheses and backslashes.
+          const uri = PDFHexString.of(Array.from(ascii, char => char.charCodeAt(0).toString(16).padStart(2, "0")).join(""));
+          return { A: { S: "URI", URI: uri } };
+        } catch { return null; }
+      }
+
+      function annotationRect(source, annotation, entry, normalized) {
+        const { context } = source;
+        const raw = read(context, annotation, "Rect");
+        if (!(raw instanceof PDFArray) || raw.size() !== 4) return null;
+        let [x1, y1, x2, y2] = raw.asArray().map(value => number(lookup(context, value)));
+        if ([x1, y1, x2, y2].includes(null)) return null;
+        if (normalized) {
+          const view = getPdfPageView(entry.before);
+          const { width, height } = entry.page.getSize();
+          const scale = Math.min(width / view.width, height / view.height);
+          if (!Number.isFinite(scale) || scale <= 0) return null;
+          const left = (width - view.width * scale) / 2, bottom = (height - view.height * scale) / 2;
+          const origin = view.toPdfPoint(0, 0), xAxis = view.toPdfPoint(1, 0), yAxis = view.toPdfPoint(0, 1);
+          const transform = (x, y) => {
+            const dx = x - origin.x, dy = y - origin.y;
+            const u = dx * (xAxis.x - origin.x) + dy * (xAxis.y - origin.y);
+            const v = dx * (yAxis.x - origin.x) + dy * (yAxis.y - origin.y);
+            return [left + Math.max(0, Math.min(view.width, u)) * scale, bottom + Math.max(0, Math.min(view.height, v)) * scale];
+          };
+          [x1, y1] = transform(x1, y1);
+          [x2, y2] = transform(x2, y2);
+        }
+        if (!(Math.abs(x2 - x1) > 0 && Math.abs(y2 - y1) > 0)) return null;
+        return [Math.min(x1,x2), Math.min(y1,y2), Math.max(x1,x2), Math.max(y1,y2)];
+      }
+
+      function addPageLinks(output, source, entries, firstCopies, normalized) {
+        const { context } = source;
+        for (const entry of entries) {
+          const original = source.getPage(entry.item.pageIndex).node;
+          const annotations = read(context, original, "Annots");
+          if (!(annotations instanceof PDFArray)) continue;
+          for (const ref of annotations.asArray()) {
+            try {
+              const annotation = lookup(context, ref);
+              if (!isLink(context, annotation)) continue;
+              const action = navigationAction(source, annotation, firstCopies, entry, normalized);
+              const rect = action && annotationRect(source, annotation, entry, normalized);
+              if (!rect) continue;
+              const originalBorder = read(context, annotation, "Border");
+              const borderStyle = read(context, annotation, "BS");
+              const width = borderStyle instanceof PDFDict ? number(read(context, borderStyle, "W")) : null;
+              const border = originalBorder instanceof PDFArray ? originalBorder.asArray().slice(0,3).map(value => number(lookup(context, value))) : [];
+              entry.page.node.addAnnot(output.context.register(output.context.obj({
+                Type: "Annot", Subtype: "Link", Rect: rect,
+                Border: width !== null ? [0,0,Math.max(0,width)] : border.length === 3 && border.every(value => value !== null && value >= 0) ? border : [0,0,0],
+                ...action
+              })));
+            } catch { /* A malformed link is optional; never block the PDF export. */ }
+          }
+        }
+      }
+
+      function collectOutlines(source, firstCopies, normalized) {
+        const { context, catalog } = source;
+        const outline = read(context, catalog, "Outlines");
+        if (!(outline instanceof PDFDict)) return [];
+        const seen = new Set();
+        function walk(first, depth) {
+          const entries = [];
+          let node = first;
+          while (node instanceof PDFDict && !seen.has(node) && depth < 64 && seen.size < 8192) {
+            seen.add(node);
+            try {
+              const children = walk(read(context, node, "First"), depth + 1);
+              const title = text(read(context, node, "Title"));
+              const action = navigationAction(source, node, firstCopies, null, normalized);
+              const color = read(context, node, "C");
+              const components = color instanceof PDFArray && color.size() === 3 ? color.asArray().map(x => number(lookup(context,x))) : null;
+              if (title && (action || children.length)) entries.push({
+                title, action, children,
+                expanded: (number(read(context,node,"Count")) ?? 0) >= 0,
+                flags: (number(read(context,node,"F")) ?? 0) & 3,
+                color: components?.every(n => n !== null && n >= 0 && n <= 1) ? components : null
+              });
+              else entries.push(...children);
+            } catch { /* Skip this malformed bookmark. */ }
+            node = read(context, node, "Next");
+          }
+          return entries;
+        }
+        return walk(read(context, outline, "First"), 0);
+      }
+
+      function writeOutlines(output, entries) {
+        if (!entries.length) return;
+        const { context, catalog } = output;
+        const root = context.obj({ Type: "Outlines" });
+        const rootRef = context.register(root);
+        function attachChildren(parent, parentRef, children) {
+          const refs = children.map(() => context.nextRef());
+          parent.set(name("First"), refs[0]);
+          parent.set(name("Last"), refs.at(-1));
+          let visible = 0;
+          children.forEach((item, i) => {
+            const node = context.obj({ Title: PDFHexString.fromText(item.title), Parent: parentRef, ...item.action });
+            context.assign(refs[i], node);
+            if (i) node.set(name("Prev"), refs[i - 1]);
+            if (i + 1 < refs.length) node.set(name("Next"), refs[i + 1]);
+            if (item.flags) node.set(name("F"), PDFNumber.of(item.flags));
+            if (item.color) node.set(name("C"), context.obj(item.color));
+            visible += 1;
+            if (item.children.length) {
+              const count = attachChildren(node, refs[i], item.children);
+              node.set(name("Count"), PDFNumber.of(item.expanded ? count : -count));
+              if (item.expanded) visible += count;
+            }
+          });
+          return visible;
+        }
+        root.set(name("Count"), PDFNumber.of(attachChildren(root, rootRef, entries)));
+        catalog.set(name("Outlines"), rootRef);
+      }
+
+      function apply(output, targetPages, pdfSources, originals, normalized) {
+        if (!pdfSources.size) return;
+        const groups = new Map(), finalPages = output.getPages();
+        for (let i = 0; i < targetPages.length; i++) {
+          const item = targetPages[i], source = pdfSources.get(item.docId);
+          if (!source || !finalPages[i]) continue;
+          if (!groups.has(source)) groups.set(source, { entries: [], firstCopies: new Map() });
+          const group = groups.get(source);
+          const entry = { item, page: finalPages[i], before: originals.get(item.id) };
+          group.entries.push(entry);
+          if (!group.firstCopies.has(item.pageIndex)) group.firstCopies.set(item.pageIndex, entry.page);
+        }
+        const outlines = [];
+        for (const [source, { entries, firstCopies }] of groups) {
+          try { addPageLinks(output, source, entries, firstCopies, normalized); } catch { /* Nonessential navigation. */ }
+          try { outlines.push(...collectOutlines(source, firstCopies, normalized)); } catch { /* Nonessential navigation. */ }
+        }
+        try { writeOutlines(output, outlines); } catch { /* Nonessential navigation. */ }
+      }
+      return {copyPages, apply};
+    }
+
     async function normalizeOutputPaper(output, size) {
       if (!size || size === "original") return;
       const originals = output.getPages().slice();
@@ -6443,10 +6842,12 @@ SOFTWARE.</pre>
       for (let i = 0; i < originals.length; i++) output.removePage(0);
     }
 
-    async function buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, sourceCache, paperSize }) {
+    async function buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, sourceCache, paperSize, pdfMetadata }) {
         const protectOutput = !!exportPassword;
         const output = await PDFDocument.create();
         const copiedByPageId = new Map();
+        const navigation = createPdfNavigation();
+        const pdfSources = new Map();
         const groupedPdfs = new Map();
         const embeddedImages = new Map();
 
@@ -6466,6 +6867,7 @@ SOFTWARE.</pre>
             sourceDoc = await PDFDocument.load(new Uint8Array(source.buffer.slice(0)));
             sourceCache?.set(docId, sourceDoc);
           }
+          pdfSources.set(docId, sourceDoc);
           // Give repeated source pages independent page dictionaries.
           const seen = new Set();
           const unique = items.filter(item => {
@@ -6473,11 +6875,11 @@ SOFTWARE.</pre>
             seen.add(item.pageIndex);
             return true;
           });
-          const firstCopies = await output.copyPages(sourceDoc, unique.map(item => item.pageIndex));
+          const firstCopies = await navigation.copyPages(output, sourceDoc, unique.map(item => item.pageIndex));
           const firstById = new Map(unique.map((item, index) => [item.id, firstCopies[index]]));
           const copiedPages = [];
           for (const item of items) {
-            copiedPages.push(firstById.get(item.id) || (await output.copyPages(sourceDoc, [item.pageIndex]))[0]);
+            copiedPages.push(firstById.get(item.id) || (await navigation.copyPages(output, sourceDoc, [item.pageIndex]))[0]);
           }
           copiedPages.forEach((copiedPage, index) => {
             const item = items[index];
@@ -6519,6 +6921,7 @@ SOFTWARE.</pre>
         }
 
         await normalizeOutputPaper(output, paperSize);
+        navigation.apply(output, targetPages, pdfSources, copiedByPageId, paperSize && paperSize !== "original");
         if (watermark) {
           const canvas = createWatermarkCanvas(watermark);
           const image = await output.embedPng(canvas.toDataURL("image/png"));
@@ -6529,9 +6932,26 @@ SOFTWARE.</pre>
           const pages = output.getPages();
           pages.forEach((page, index) => drawPdfPageNumber(page, font, index + 1, pages.length));
         }
-        output.setProducer("PDF Organizer / pdf-lib");
-        output.setCreator("PDF Organizer");
-        output.setModificationDate(new Date());
+        if (pdfMetadata?.mode === "strip") {
+          const info = output.context.trailerInfo.Info;
+          if (info instanceof PDFLib.PDFRef) output.context.delete(info);
+          delete output.context.trailerInfo.Info;
+          const key = PDFLib.PDFName.of("Metadata");
+          const xmp = output.catalog.get(key);
+          if (xmp instanceof PDFLib.PDFRef) output.context.delete(xmp);
+          output.catalog.delete(key);
+        } else {
+          output.setProducer("PDF Organizer / pdf-lib");
+          output.setCreator("PDF Organizer");
+          output.setModificationDate(new Date());
+          if (pdfMetadata?.mode === "custom") {
+            if (pdfMetadata.title) output.setTitle(pdfMetadata.title);
+            if (pdfMetadata.author) output.setAuthor(pdfMetadata.author);
+            if (pdfMetadata.subject) output.setSubject(pdfMetadata.subject);
+            const keywords = pdfMetadata.keywords.split(/[,、]/u).map(text => text.trim()).filter(Boolean);
+            if (keywords.length) output.setKeywords(keywords);
+          }
+        }
 
         let bytes = await output.save({ useObjectStreams: true });
         let compressionMessage = "";
@@ -6585,7 +7005,7 @@ SOFTWARE.</pre>
       const protectOutput = !!exportPassword;
       setBusy(true, t("generatingPdf"), t("pageCount", { count: targetPages.length }));
       try {
-        const { bytes, compressionMessage } = await buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, paperSize: state.paperSize });
+        const { bytes, compressionMessage } = await buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, paperSize: state.paperSize, pdfMetadata: state.pdfMetadata });
         const blob = new Blob([bytes], { type: "application/pdf" });
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
@@ -6663,6 +7083,7 @@ SOFTWARE.</pre>
     const splitNames = new Map();
     function renderSplitParts() {
       const ranges = getSplitRanges(state.pages.length, splitStarts);
+      $("#splitOnePageButton").setAttribute("aria-pressed", String(ranges.length > 1 && ranges.length === state.pages.length));
       $("#splitParts").replaceChildren(...ranges.map(({start,end}, index) => {
         const label = document.createElement("label");
         const title = document.createElement("span");
@@ -6699,7 +7120,7 @@ SOFTWARE.</pre>
       if (ranges.length < 2) return;
       const names = uniqueSplitNames([...$("#splitParts").querySelectorAll("input")].map(input => input.value));
       const pages = [...state.pages];
-      const settings = { watermark: state.watermark, compressImages: state.compressImages, pageNumbers: state.pageNumbers, paperSize: state.paperSize, exportPassword: outputProtection.enabled ? outputProtection.password : "" };
+      const settings = { watermark: state.watermark, compressImages: state.compressImages, pageNumbers: state.pageNumbers, paperSize: state.paperSize, pdfMetadata: state.pdfMetadata, exportPassword: outputProtection.enabled ? outputProtection.password : "" };
       const zipName = sanitizeFilename(elements.filenameInput.value, "-split", ".zip");
       $("#splitDialog").close();
       setBusy(true, t("generatingPdf"));
@@ -6747,7 +7168,18 @@ SOFTWARE.</pre>
     $("#splitClose").addEventListener("click", () => $("#splitDialog").close());
     $("#splitCancel").addEventListener("click", () => $("#splitDialog").close());
     $("#splitApply").addEventListener("click", exportSplit);
-    for (const dialog of [$("#moveTargetDialog"), $("#splitDialog"), $("#pageSearchDialog")]) {
+    $("#splitOnePageButton").addEventListener("click", () => {
+      if (state.isBusy || !$("#splitDialog").open) return;
+      const inputs = [...$("#splitBoundaries").querySelectorAll("input")];
+      const enable = !inputs.every(input => input.checked);
+      splitStarts.clear();
+      inputs.forEach((input,index) => {
+        input.checked = enable;
+        if (enable) splitStarts.add(index + 1);
+      });
+      renderSplitParts();
+    });
+    for (const dialog of [$("#moveTargetDialog"), $("#splitDialog"), $("#pageSearchDialog"), $("#pdfMetadataDialog")]) {
       const isOutside = event => {
         const { left, right, top, bottom } = dialog.getBoundingClientRect();
         return event.target === dialog && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom);
@@ -7295,6 +7727,39 @@ SOFTWARE.</pre>
       openOutputPasswordDialog();
     });
     {
+      const dialog = $("#pdfMetadataDialog");
+      const mode = $("#pdfMetadataMode");
+      const fields = $("#pdfMetadataFields");
+      const inputs = {
+        title: $("#pdfMetadataTitleInput"),
+        author: $("#pdfMetadataAuthorInput"),
+        subject: $("#pdfMetadataSubjectInput"),
+        keywords: $("#pdfMetadataKeywordsInput")
+      };
+      const syncFields = () => { fields.hidden = mode.value !== "custom"; };
+      elements.pdfMetadataButton.addEventListener("click", () => {
+        if (state.isBusy || !state.pages.length || dialog.open) return;
+        closeSaveOptions(true);
+        mode.value = state.pdfMetadata?.mode || "default";
+        for (const [key, input] of Object.entries(inputs)) input.value = state.pdfMetadata?.[key] || "";
+        syncFields();
+        dialog.showModal();
+      });
+      mode.addEventListener("change", syncFields);
+      $("#pdfMetadataCancel").addEventListener("click", () => dialog.close());
+      $("#pdfMetadataForm").addEventListener("submit", event => {
+        event.preventDefault();
+        if (state.isBusy || !dialog.open) return;
+        if (mode.value === "custom") {
+          state.pdfMetadata = {mode:"custom", ...Object.fromEntries(Object.entries(inputs).map(([key, input])=>[key,input.value.trim()]))};
+        } else {
+          state.pdfMetadata = mode.value === "strip" ? {mode:"strip"} : null;
+        }
+        dialog.close();
+        updateUiState();
+      });
+    }
+    {
       const dialog = $("#pageSearchDialog");
       const input = $("#pageSearchInput");
       const submit = $("#pageSearchSubmit");
@@ -7388,6 +7853,60 @@ SOFTWARE.</pre>
       });
     }
 
+    $("#reversePagesAction").addEventListener("click", () => {
+      if (state.isBusy) return;
+      const order = getReversePageOrder(state.pages, state.selected);
+      if (order) performEdit(() => { state.pages = order; });
+    });
+    {
+      const dialog = $("#interleavePagesDialog");
+      const first = $("#interleavePagesFirst"), second = $("#interleavePagesSecond");
+      const reverse = $("#interleavePagesReverseSecond"), apply = $("#interleavePagesApply");
+      const info = $("#interleavePagesStatus");
+      let prior = [];
+      function getOrder() {
+        const order = getInterleavedPageOrder(state.pages, first.value, second.value, reverse.checked);
+        return order?.some((page, index) => page.id !== state.pages[index].id) ? order : null;
+      }
+      function updateInterleave() {
+        prior = [first.value, second.value];
+        const order = getOrder();
+        apply.disabled = state.isBusy || !order;
+        info.textContent = order ? "" : t("moveNoChange");
+      }
+      $("#interleavePagesAction").addEventListener("click", () => {
+        if (state.isBusy || dialog.open) return;
+        const sources = [...getInterleaveSources()];
+        if (sources.length < 2) return;
+        for (const select of [first,second]) {
+          select.replaceChildren(...sources.map(([id, source], index) => new Option(
+            t("interleavePagesSource", {number: index + 1, name: source.name, count: source.count}), id
+          )));
+        }
+        first.selectedIndex = 0; second.selectedIndex = 1; reverse.checked = false;
+        updateInterleave();
+        dialog.showModal();
+      });
+      first.addEventListener("change", () => {
+        if (first.value === second.value) second.value = prior[0];
+        updateInterleave();
+      });
+      second.addEventListener("change", () => {
+        if (second.value === first.value) first.value = prior[1];
+        updateInterleave();
+      });
+      reverse.addEventListener("change", updateInterleave);
+      $("#interleavePagesCancel").addEventListener("click", () => dialog.close());
+      $("#interleavePagesForm").addEventListener("submit", event => {
+        event.preventDefault();
+        if (state.isBusy) return;
+        const order = getOrder();
+        if (!order) return;
+        dialog.close();
+        performEdit(() => { state.pages = order; });
+      });
+    }
+
     elements.selectPageRangesButton.addEventListener("click", openPageRangesDialog);
     $("#selectOddButton").addEventListener("click", () => selectMatchingPages((_, i) => i % 2 === 0));
     $("#selectEvenButton").addEventListener("click", () => selectMatchingPages((_, i) => i % 2 === 1));
@@ -7422,7 +7941,7 @@ SOFTWARE.</pre>
       updateUiState();
     });
     $("#paperSizeCancel").addEventListener("click", () => $("#paperSizeDialog").close());
-    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog")]) {
+    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog"), $("#interleavePagesDialog")]) {
       dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;
         const {left,right,top,bottom} = dialog.getBoundingClientRect();
@@ -7995,6 +8514,8 @@ SOFTWARE.</pre>
           createMobileTool(elements.moveStartButton, icons.moveStart, t("moveSelectionStart")),
           createMobileTool(elements.moveEndButton, icons.moveEnd, t("moveSelectionEnd")),
           createMobileTool($("#moveTargetButton"), icons.moveTarget, t("moveTarget")),
+          createMobileTool($("#reversePagesAction"), icons.reversePages, t(state.selected.size ? "reverseSelectedPages" : "reversePages")),
+          createMobileTool($("#interleavePagesAction"), icons.interleavePages, t("interleavePages")),
           createMobileTool(elements.clearAllButton, icons.trash, mobileText("全ページを一覧から削除", "Remove every page"), true)
         );
       }
@@ -8407,6 +8928,9 @@ SOFTWARE.</pre>
         const flags=[[elements.watermarkButton,!!state.watermark],[elements.pageNumbersButton,state.pageNumbers],[elements.imageCompressionButton,state.compressImages],[elements.saveOptionsPasswordButton,outputProtection.enabled&&!!outputProtection.password]];
         for(const [button,active] of flags){const indicator=button.querySelector(".save-option-state");indicator.removeAttribute("data-i18n");indicator.removeAttribute("aria-hidden");indicator.textContent=active?label("オン","On"):label("オフ","Off");}
         if(state.paperSize==="original")elements.paperSizeState.textContent=label("元のサイズ","Original");
+        const metadataMode = state.pdfMetadata?.mode;
+        $("#pdfMetadataStatus").textContent = metadataMode === "custom" ? t("pdfMetadataEdited") : metadataMode === "strip" ? t("pdfMetadataRemoved") : "";
+        elements.pdfMetadataButton.classList.toggle("is-active", Boolean(metadataMode));
       }
       const previousUpdate=updateUiState;updateUiState=function workspaceUpdate(){previousUpdate();syncWorkspace();};
       mobile.addEventListener("change",()=>{if(state.pages.length){cancelPointerDrag();renderGrid();}else syncWorkspace();});

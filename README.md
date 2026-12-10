@@ -57,11 +57,13 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 
 Use **More → Move to page** to place selected pages before or after an unselected page. The destination thumbnail helps identify the page. Undo restores the previous order. When multiple source files are present, mobile cards show their original filenames. In the preview, check or uncheck **Select page** while browsing; selection stays in sync with the list.
 
-To split the entire current page list (regardless of selection), open **Save settings → Split and save**, mark the first page of each new PDF, and name the parts. Save them together in a ZIP; repeated names receive a numeric suffix. Current PDF export settings apply to each part, and page numbers restart at 1 when enabled. If password protection is enabled, each PDF is encrypted with AES-256; the ZIP itself is not encrypted. With image compression enabled, the notification reports the combined PDF sizes before and after compression, before encryption if applicable.
+To split the entire current page list (regardless of selection), open **Save settings → Split and save**, mark the first page of each new PDF or select **One PDF per page**, and name the parts. Save them together in a ZIP; repeated names receive a numeric suffix. Current PDF export settings apply to each part, and page numbers restart at 1 when enabled. If password protection is enabled, each PDF is encrypted with AES-256; the ZIP itself is not encrypted. With image compression enabled, the notification reports the combined PDF sizes before and after compression, before encryption if applicable.
 
 Use **More → Add pages** to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
 
 Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, including duplicates; tap or click it again to deselect them. Partially selected files show the selected count. Use the existing move, rotation, delete, or save actions. Blank pages appear as their own source entries. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
+
+Open **More** to reverse the page order or interleave two files. Reverse affects all pages if none are selected, or only the selected positions when two or more are selected. When interleaving, you can reverse the second file for duplex scans. Leftover pages follow the alternating pages, and pages from other files stay where they are. Undo works for both actions.
 
 Drag a file row to change its order. On a phone, touch and hold the row before moving it. Drag a selected file to move all fully selected files as a group. The other rows shift to show the drop position. If pages are interleaved, they regroup by file and a notice appears with an Undo option. The order within each file is preserved. With the file row focused, use Up or Down to move a file.
 
@@ -69,7 +71,11 @@ Drag a file row to change its order. On a phone, touch and hold the row before m
 
 Open **Save settings** to see total and selected page counts, current paper size, and whether watermark, page numbers, image compression, and password protection are enabled. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.
 
-**Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and previews retain the original sizes. Links, forms and annotations are not preserved when standardizing sizes. This setting also applies to selected-page and split exports.
+**Bookmarks and links** are remapped to the saved page order. Links to omitted pages are dropped. If a destination is duplicated, links and bookmarks use the first saved copy, except that a self-link stays on its own copy. Supported external links use HTTP, HTTPS or mailto. When fitting paper sizes, internal links and bookmarks open the destination page at full-page fit.
+
+**PDF information** lets you set the exported title, author, subject and keywords. Blank fields are not saved. Choose **Remove information** to omit document-level metadata. This does not redact text or images on the pages.
+
+**Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and previews retain the original sizes. Supported links are preserved when standardizing sizes; forms and other annotations are not. This setting also applies to selected-page and split exports.
 
 Turn on **Page numbers** to add a number such as `1 / 24` at the bottom center. The page cards and preview show numbers for the full list. Saving selected pages numbers just those pages, starting at 1.
 
