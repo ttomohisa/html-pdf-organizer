@@ -41,6 +41,43 @@ async function run(browser) {
     });
     await page.locator('#fileInput').setInputFiles(fixtures.map((data,i) => ({name:'source-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')})));
     await count(page,3,0);
+    // Partial file selection is represented accurately and can be toggled from either language.
+    await page.locator('.page-card').first().locator('.thumb-frame').click();
+    await page.locator('#workspaceViewToggle').click();
+    const firstSource = page.locator('.source-row').filter({hasText:'source-0.pdf'});
+    assert.equal(await firstSource.getAttribute('aria-pressed'),'mixed');
+    assert.equal(await firstSource.locator('.source-row-state').innerText(),'1/2');
+    await page.locator('#languageButton').click();
+    assert.equal(await firstSource.getAttribute('aria-pressed'),'mixed');
+    assert.match(await firstSource.locator('.source-row-detail').innerText(),/2 pages.*Positions/);
+    await firstSource.click();
+    assert.equal(await firstSource.getAttribute('aria-pressed'),'true');
+    assert.deepEqual(await save(page,'#saveSelectedButton'),[[400,600,0],[700,400,0]]);
+    await firstSource.click();
+    assert.equal(await firstSource.getAttribute('aria-pressed'),'false');
+    await page.locator('#languageButton').click();
+    await page.locator('#workspaceViewToggle').click();
+    await count(page,3,0);
+    const slider = page.locator('#zoomSlider');
+    await slider.fill('120');
+    await slider.dispatchEvent('change');
+    assert.equal(await page.locator('html').evaluate(el => el.style.getPropertyValue('--thumb-width')), '120px');
+    await slider.fill('250');
+    await slider.dispatchEvent('change');
+    assert.equal(await page.locator('html').evaluate(el => el.style.getPropertyValue('--thumb-width')), '250px');
+    await page.locator('#workspaceViewToggle').click();
+    assert.ok(await page.locator('#pagesGrid').isHidden());
+    assert.equal(await page.locator('.source-row').count(),2);
+    await page.locator('.source-row').filter({hasText:'source-1.pdf'}).click();
+    assert.equal(await page.locator('.source-row').filter({hasText:'source-1.pdf'}).getAttribute('aria-pressed'),'true');
+    await page.locator('#moveStartButton').click();
+    assert.deepEqual(await save(page,'#saveAllButton'),[[300,500,0],[400,600,0],[700,400,0]]);
+    await page.locator('#undoButton').click();
+    await page.locator('#workspaceViewToggle').click();
+    await count(page,3,1);
+    assert.deepEqual(await save(page,'#saveAllButton'),[[400,600,0],[700,400,0],[300,500,0]]);
+    await page.locator('#clearSelectionButton').click();
+    await count(page,3,0);
     await select(page,'#selectOddButton');
     await count(page,3,2);
     await select(page,'#invertSelectionButton');
@@ -69,6 +106,12 @@ async function run(browser) {
     await count(page,6,1);
     assert.equal(await page.locator('.page-card').nth(4).evaluate(card => card.classList.contains('selected')), true, 'Redo selects the restored blank page');
     await page.locator('#saveOptionsButton').click();
+    assert.match(await page.locator('#saveOptionsSummary').innerText(), /6ページ/);
+    assert.equal(await page.locator('#imageCompressionButton .save-option-state').innerText(),'オフ');
+    assert.equal(await page.locator('#paperSizeState').innerText(),'元のサイズ');
+    await page.locator('#imageCompressionButton').click();
+    assert.equal(await page.locator('#imageCompressionButton .save-option-state').innerText(),'オン');
+    await page.locator('#imageCompressionButton').click();
     await page.locator('#paperSizeButton').click();
     await page.locator('#paperSizeInput').selectOption('a4p');
     await page.locator('#paperSizeForm button[type=submit]').click();
@@ -84,6 +127,66 @@ async function run(browser) {
     assert.equal(selected.length,3);
     assert.deepEqual(selected,standardized.slice(0,3));
     await page.setViewportSize({width:390,height:844});
+    await page.locator('.mobile-edit-dock[data-selection="true"]').waitFor({state:'visible'});
+    const mobileToggle = page.locator('#mobileWorkspaceViewToggle');
+    await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+    const guide = page.locator('#workspaceGuide');
+    const guideBefore = await guide.boundingBox();
+    const dockBefore = await page.locator('.mobile-edit-dock').boundingBox();
+    const toggleBefore = await mobileToggle.boundingBox();
+    const gridBefore = await page.locator('#pagesGrid').boundingBox();
+    assert.equal(await mobileToggle.evaluate(el=>getComputedStyle(el).borderTopColor),'rgba(0, 0, 0, 0)');
+    await mobileToggle.click();
+    assert.ok(await page.locator('#sourceView').isVisible());
+    assert.match(await guide.innerText(), /ファイルをタップしてまとめて選択/);
+    assert.deepEqual(await guide.boundingBox(), guideBefore, 'Switching views keeps the guide in the same row');
+    assert.deepEqual(await page.locator('.mobile-edit-dock').boundingBox(), dockBefore, 'Switching views does not move the dock');
+    assert.deepEqual(await mobileToggle.boundingBox(),toggleBefore,'Toggle stays in place');
+    assert.equal(await mobileToggle.evaluate(el=>getComputedStyle(el).borderTopColor),'rgba(0, 0, 0, 0)');
+    const list = await page.locator('#sourceView').boundingBox();
+    assert.ok(Math.abs(list.y-gridBefore.y)<1,'File list starts at the page grid position');
+    const add = page.locator('#sourceView .add-pdf-card');
+    const fileRow = await page.locator('.source-row').first().boundingBox();
+    const addBox = await add.boundingBox();
+    assert.ok(Math.abs(addBox.x-fileRow.x)<1 && Math.abs(addBox.width-fileRow.width)<1,'Add card matches source row width');
+    assert.equal(addBox.height,38,'Mobile add card remains compact');
+    assert.equal(await add.evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
+    assert.ok(await add.locator('.add-pdf-card-icon svg').isVisible());
+    await mobileToggle.click();
+    await count(page,6,3);
+    assert.deepEqual(await guide.boundingBox(),guideBefore);
+    assert.deepEqual(await page.locator('.mobile-edit-dock').boundingBox(),dockBefore);
+    const dock = page.locator('.mobile-edit-dock');
+    assert.ok(await dock.evaluate(el => el.getBoundingClientRect().height <= 100), 'Mobile editing toolbar fits in its existing two rows');
+    const mobileActions = dock.locator('.mobile-dock-actions button');
+    assert.equal(await mobileActions.count(),5);
+    const buttonGeometry = () => mobileActions.evaluateAll(buttons=>buttons.map(b=>({x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight})));
+    const originalGeometry = await buttonGeometry();
+    for (const b of await mobileActions.all()) assert.ok(await b.isVisible(), 'All five original actions stay visible');
+    for (const b of await dock.locator('.mobile-history-button').all()) assert.ok(await b.isVisible(), 'Undo and redo stay visible');
+    assert.equal(await page.locator('#mobileSelectionActions').count(),0);
+    await page.locator('.page-card').first().locator('.thumb-frame').click();
+    await count(page,6,2);
+    assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), ['3','5']);
+    await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
+    await count(page,6,3);
+    assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), ['2','3','5']);
+    assert.deepEqual(await buttonGeometry(),originalGeometry,'Action positions are stable across selection changes');
+    await dock.locator('.mobile-clear-selection').click();
+    await count(page,6,0);
+    assert.deepEqual(await buttonGeometry(),originalGeometry,'Clearing selection does not move actions');
+    await page.locator('.page-card').first().locator('.thumb-frame').click();
+    await count(page,6,1);
+    assert.deepEqual(await buttonGeometry(),originalGeometry);
+    if (process.env.PDF_ORGANIZER_SCREENSHOTS) {
+      const dir = path.join(path.dirname(process.env.PDF_ORGANIZER_SCREENSHOTS),'workspace');
+      await fs.mkdir(dir,{recursive:true});
+      await page.screenshot({path:path.join(dir,'mobile-pages-selected.png')});
+      await mobileToggle.click();
+      await page.screenshot({path:path.join(dir,'mobile-files-selected.png')});
+      await mobileToggle.click();
+      await count(page,6,1);
+    }
     const more = page.locator('.mobile-dock-button').filter({hasText:'その他'});
     await more.click();
     await page.locator('.mobile-tools-action').filter({hasText:'ページを追加'}).click();
@@ -93,6 +196,21 @@ async function run(browser) {
     await page.locator('.mobile-tools-action').filter({hasText:'ページ番号で選択'}).click();
     await page.locator('#selectEvenButton').click();
     await count(page,6,3);
+    // The keyboard activation of a focused page is equivalent to tapping it on mobile.
+    const firstCard = page.locator('.page-card').first();
+    await firstCard.focus();
+    await firstCard.press('Space');
+    await count(page,6,4);
+    await firstCard.press('Space');
+    await count(page,6,3);
+    for (const width of [320,360,390,430]) {
+      await page.setViewportSize({width,height:620});
+      assert.ok(await dock.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height <= 100), 'Dock fits at '+width+'px');
+      assert.ok(await mobileToggle.isVisible());
+      assert.ok(await dock.locator('.mobile-clear-selection').isVisible());
+      assert.ok(await dock.locator('.mobile-dock-top').evaluate(el => [...el.children].filter(x=>x.getClientRects().length).every(x=>x.getBoundingClientRect().right<=el.getBoundingClientRect().right+1)), 'Status row fits at '+width+'px');
+      assert.equal(await page.locator('#pagesGrid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3,'Three-column page grid is preserved');
+    }
     await page.setViewportSize({width:320,height:620});
     assert.ok(await page.locator('#exportPaperSummary').isVisible());
     assert.ok(await page.locator('#exportBar').evaluate(el => {
@@ -102,6 +220,33 @@ async function run(browser) {
         return b.left>=bounds.left && b.right<=bounds.right;
       });
     }), 'Paper summary does not push save buttons outside the 320px bar');
+    // Large documents release offscreen raster thumbnails and recreate them on return.
+    const large = await context.newPage();
+    await large.setViewportSize({width:1280,height:800});
+    await large.goto(app);
+    await large.locator('#initialDropIcon svg').waitFor();
+    const bigPdf = await large.evaluate(async () => {
+      const doc = await PDFLib.PDFDocument.create();
+      for (let i=0;i<140;i++) doc.addPage([400,600]).drawText(String(i+1));
+      return doc.saveAsBase64();
+    });
+    await large.locator('#fileInput').setInputFiles({name:'large.pdf',mimeType:'application/pdf',buffer:Buffer.from(bigPdf,'base64')});
+    await count(large,140,0);
+    const first = large.locator('.thumb-frame').first();
+    await first.locator('canvas').waitFor();
+    await large.evaluate(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+    await first.locator('canvas').waitFor({state:'detached'});
+    await large.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+    await first.locator('canvas').waitFor();
+    // Switch rapidly during rendering; cancelled jobs must not leave visible pages blank.
+    for (let i=0;i<3;i++) {
+      await large.locator('#workspaceViewToggle').click();
+      assert.ok(await large.locator('#sourceView').isVisible());
+      await large.locator('#workspaceViewToggle').click();
+    }
+    await first.locator('canvas').waitFor();
+    assert.equal(await large.locator('.thumbnail-error').count(),0);
+    await large.close();
     console.log('Page organizing browser regression passed.');
   } finally { await context.close(); }
 }

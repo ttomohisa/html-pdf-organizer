@@ -51,7 +51,7 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 1. Add one or more PDF, JPG, PNG, WebP, or PowerPoint (PPTX) files. You can drag and drop them together in one batch.
 2. PDF pages, images, and PowerPoint slides appear in the same card list. Drag cards to change the order.
 3. Select multiple pages and drag one selected card to move the group together. Use `To start` / `To end` in the toolbar, or `Move selection to start` / `Move selection to end` under mobile `More`, to move the group directly to an edge while keeping its current page order.
-4. On mobile, briefly hold a card before moving it. A normal vertical swipe scrolls the page.
+4. On mobile, tap cards to add or remove them from the selection. The toolbar keeps selection, rotation, delete, undo and redo in their usual positions; additional editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
 5. Rotate, preview, or delete pages from the toolbar or card controls. Image cards also let you choose `Fit`, `Fill`, or `Original Size`.
 6. Save all pages or only the selection. With one source file, the default filename adds `_organized.pdf` to the original name without its extension. With multiple source files, it defaults to `organized.pdf`. On mobile, selecting pages reveals **Save selected** in the save bar.
 
@@ -61,9 +61,11 @@ To split the entire current page list (regardless of selection), open **Save set
 
 Use **Add pages** (under **More** on mobile) to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
 
+Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, including duplicates; tap or click it again to deselect them. Partially selected files show the selected count. Use the existing move, rotation, delete, or save actions. Blank pages appear as their own source entries. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
+
 ### Export options
 
-Open **Save settings** for watermark, page numbers, image compression, and password options. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.
+Open **Save settings** to see total and selected page counts, current paper size, and whether watermark, page numbers, image compression, and password protection are enabled. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.
 
 **Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and previews retain the original sizes. Links, forms and annotations are not preserved when standardizing sizes. This setting also applies to selected-page and split exports.
 
@@ -78,9 +80,9 @@ Set a **Password** to protect the saved PDF with AES-256. The password is kept o
 
 ### Selecting pages
 
-In a narrow desktop window, open **More** in the toolbar to find **Select by page number** and **Move to page**.
+In a narrow desktop window, open **More** in the toolbar to find rotation controls, **Select by page number**, and **Move to page**.
 
-- Click a card to select it.
+- On desktop, click a card to select it; on mobile, tap a card to toggle its selection.
 - Use the checkbox to add or remove that page without clearing the current selection.
 - Hold `Ctrl` / `⌘` while clicking to toggle pages.
 - Hold `Shift` while clicking to select a range.
@@ -165,7 +167,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 - PDF has no standard native WebP image filter, so WebP is converted locally before embedding. Alpha/lossless WebP uses PNG; opaque lossy WebP uses high-quality JPEG.
 - Editing a digitally signed PDF invalidates its signature.
 - Bookmarks, attachments, forms, signatures, and other document-level data may not be preserved.
-- Large PDFs, high-resolution images, and PowerPoint decks with many slides or charts can consume substantial device memory.
+- When more than 120 pages are loaded, offscreen PDF/image thumbnails are discarded and regenerated as needed. Source data and undo history are still retained when needed; large PDFs, high-resolution images, and complex PowerPoint decks can consume substantial device memory.
 - Complex PowerPoint effects, charts, and unsupported content are rasterized for visual fidelity. Supported basic shapes are overlaid as vectors where possible, and a Unicode text layer is added for search/copy.
 - Word (DOCX) input is not supported yet.
 - The file size limit is 250 MiB per input file.

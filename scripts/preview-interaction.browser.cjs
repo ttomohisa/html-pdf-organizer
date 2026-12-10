@@ -65,7 +65,7 @@ async function exercise(browser, buffer, width, height, mobile) {
         getComputedStyle(inner).backgroundColor,
         getComputedStyle(inner).borderTopWidth === '0px' || getComputedStyle(inner).borderTopColor === 'rgba(0, 0, 0, 0)'
       ];
-    }), ['8px', '16px', 'rgba(0, 0, 0, 0)', true], 'The editing bar uses flat controls and 8px spacing');
+    }), [mobile ? '6px' : '8px', mobile ? '10px' : '16px', 'rgba(0, 0, 0, 0)', true], 'The editing bar uses flat, compact controls');
     assert.equal(await page.locator('#addButton').isVisible(), !mobile, 'Only the desktop editing toolbar has the top add button');
     if (mobile) {
       await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
@@ -76,7 +76,9 @@ async function exercise(browser, buffer, width, height, mobile) {
       assert.notEqual(moveIcon, rangeIcon, 'Moving and selecting have distinct icons');
       assert.equal(moveIcon, await page.locator('#moveTargetButton svg').innerHTML(), 'Move icon matches desktop');
       await page.locator('.mobile-tools-close').click();
+      assert.ok(await page.locator('.mobile-edit-dock').getByRole('button', { name: /^(元に戻す|Undo)$/i }).isVisible());
       assert.ok(await page.locator('.mobile-edit-dock').getByRole('button', { name: /^(やり直す|Redo)$/i }).isVisible());
+      assert.ok(await editingBar.evaluate(bar => bar.getBoundingClientRect().height <= 100 && bar.scrollWidth <= bar.clientWidth + 1), 'Mobile toolbar is no taller than the released layout');
     }
     if (!mobile) {
       const originalViewport = page.viewportSize();
@@ -106,6 +108,10 @@ async function exercise(browser, buffer, width, height, mobile) {
       await compactMore.click();
       const compactMenu = page.locator('#extraEditActions[open]');
       assert.ok(await compactMenu.getByRole('button', {name:/Remove every page|全ページを一覧から削除/}).isVisible());
+      assert.ok(await compactMenu.getByRole('button', {name:/左回転|Rotate left/i}).isVisible(), 'Rotation remains accessible on narrow desktop');
+      assert.ok(await compactMenu.getByRole('button', {name:/右回転|Rotate right/i}).isVisible());
+      assert.ok(await page.locator('#workspaceViewToggle').isVisible(), 'File view toggle remains accessible');
+      assert.ok(await page.locator('#zoomSlider').isVisible(), 'The original size slider remains accessible');
       await compactMenu.getByRole('button', {name:/Select by page number|ページ番号で選択/}).click();
       await page.locator('#pageRangesDialog[open]').waitFor();
       await page.keyboard.press('Escape');
@@ -345,7 +351,14 @@ async function exercise(browser, buffer, width, height, mobile) {
     const saved = [...await fs.readFile(await download.path())];
     assert.equal(await page.evaluate(async data => (await PDFLib.PDFDocument.load(Uint8Array.from(data))).getPageCount(), saved), 4);
     await page.locator('#busyOverlay').waitFor({ state: 'hidden' });
+    if (mobile) {
+      // Mobile taps toggle individual pages without discarding an existing selection.
+      await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
+      await page.locator('.mobile-tools-dialog').getByRole('button', { name: /選択解除|Clear selection/i }).click();
+      assert.deepEqual(await selectedNumbers(), [], 'Clear removes the previous multi-selection');
+    }
     await page.locator('.page-card').first().locator('.thumb-frame').click();
+    assert.deepEqual(await selectedNumbers(), ['1'], 'Only the intended page will move');
     await page.evaluate(() => document.querySelector('#moveEndButton').click());
     await openRanges();
     await rangeField.fill('1, 12');

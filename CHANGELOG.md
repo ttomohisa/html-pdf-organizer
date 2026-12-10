@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.7.0 - Unreleased
+## 1.8.0 - Unreleased
+
+- Switch between the page grid and a source-file list without changing the page or export order. Select all remaining pages from a file, including duplicates.
+- On mobile, tap cards to add or remove pages from the selection. Keep the labelled editing controls in fixed positions and integrate the view toggle into the existing toolbar.
+- Show current page counts, paper size, and enabled or disabled options in Save settings.
+- Avoid creating hidden page cards, cancel stale PDF thumbnail renders, and release offscreen raster thumbnails when more than 120 pages are loaded. Recreate them when needed.
+- Extend offline browser regressions for both views, selection, responsive layout, export, and large documents.
+
+## 1.7.0 - 2026-12-07
 
 - Enter a page number in the preview to jump directly to that page.
 - Duplicate selected pages immediately after their originals, and insert blank A4 or Letter pages after the selection or at the end.
