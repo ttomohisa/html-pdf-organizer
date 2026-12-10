@@ -778,6 +778,47 @@ async function verifyPdfInformationAndOnePageSplit(browser) {
   }finally{await context.close();}
 }
 
+async function verifyDesktopFooter(browser) {
+  const context = await browser.newContext({locale: 'ja', viewport: {width: 1360, height: 900}, offline: true});
+  try {
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href);
+    await page.locator('#initialDropIcon svg').waitFor();
+    const footer = page.locator('.app-footer .footer-inner');
+    const geometry = () => footer.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const bar = document.querySelector('#exportBar');
+      const rows = [...document.querySelectorAll('#pagesGrid .page-card')];
+      return {top: r.top, bottom: r.bottom, barTop: bar.hidden ? innerHeight : bar.getBoundingClientRect().top,
+        height: innerHeight, cardsBottom: Math.max(0, ...rows.map(card => card.getBoundingClientRect().bottom))};
+    });
+    const empty = await geometry();
+    assert.ok(empty.height - empty.bottom <= 48, 'The desktop footer sits at the bottom before importing');
+    const add = async (pages, name) => {
+      const base64 = await page.evaluate(async count => {
+        const doc = await PDFLib.PDFDocument.create();
+        for (let i = 0; i < count; i++) doc.addPage([420, 594]).drawText('Footer specimen');
+        return doc.saveAsBase64();
+      }, pages);
+      await page.locator('#fileInput').setInputFiles({name,mimeType:'application/pdf',buffer:Buffer.from(base64,'base64')});
+    };
+    await add(3,'short.pdf');
+    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 3 && document.querySelector('#busyOverlay').hidden);
+    const oneRow = await geometry();
+    assert.ok(oneRow.height - oneRow.bottom <= 132 && oneRow.bottom <= oneRow.barTop - 8,
+      'With one row, the footer is near the bottom without overlapping the export bar');
+    await add(21,'long.pdf');
+    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 24 && document.querySelector('#busyOverlay').hidden);
+    await page.evaluate(() => scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+    const manyRows = await geometry();
+    assert.ok(manyRows.top > manyRows.cardsBottom && manyRows.bottom <= manyRows.barTop - 8,
+      'With many rows, the footer follows the cards and stays above the export bar at the end');
+    await page.setViewportSize({width:390,height:820});
+    assert.ok(await footer.isHidden(), 'The footer remains hidden on phones');
+    console.log('PASS desktop footer with no cards, one row, and many rows');
+  } finally { await context.close(); }
+}
+
 async function verifyLongSplitDialog(browser) {
   for (const viewport of [{width: 320, height: 640}, {width: 667, height: 340}, {width: 1280, height: 440}]) {
     const mobile = viewport.width < 761;
@@ -845,6 +886,7 @@ async function verifyLongSplitDialog(browser) {
 (async () => {
   const browser = await chromium.launch();
   try {
+    await verifyDesktopFooter(browser);
     await verifyLongSplitDialog(browser);
     await verifyPdfInformationAndOnePageSplit(browser);
     await exerciseStartup(browser);

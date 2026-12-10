@@ -165,7 +165,9 @@
     }
     .main:has(.workspace:not([hidden])) { padding-top: 16px; }
     @media (min-width: 761px) {
+      body { display: flex; flex-direction: column; min-height: 100dvh; }
       .main { padding-bottom: 32px; }
+      .app-footer { margin-top: auto; }
       body:has(.export-bar:not([hidden])) .app-footer { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
     }
 
