@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Search text across imported PDFs, then select every match or extract matching pages in workspace order.
+
 ## 1.8.0 - Unreleased
 
 - Switch between the page grid and a source-file list without changing the page or export order. Select all remaining pages from a file, including duplicates.

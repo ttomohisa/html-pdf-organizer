@@ -1,0 +1,46 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+
+for (const file of ['src/index.template.html', 'pdf-organizer.html']) {
+  const source = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+  const extract = name => {
+    const start = source.search(new RegExp('^    (?:async )?function ' + name + '\\(', 'm'));
+    assert.ok(start >= 0, name);
+    return source.slice(start, source.indexOf('\n    }', start) + 6);
+  };
+  function harness() {
+    const scope = vm.createContext({});
+    vm.runInContext(['normalizePageSearchText', 'searchPdfPages'].map(extract).join('\n'), scope);
+    return scope;
+  }
+  test(file + ': searches literal PDF text across fragments, with mixed width and case', async () => {
+    const h = harness();
+    const items = [{str:'Ｗelcome to '},{str:'ＰＤＦ',hasEOL:true},{str:'お問い',hasEOL:true},{str:'合わせ [A+B]'}];
+    const pages = [{id:'a',docId:'pdf',pageIndex:0},{id:'b',docId:'pdf',pageIndex:1},{id:'dupe',docId:'pdf',pageIndex:0},{id:'image',docId:'image',pageIndex:0}];
+    const calls = [];
+    const documents = new Map([['pdf',{pdfjsDoc:{async getPage(n) { calls.push(n); return {async getTextContent(){return {items:n===1 ? items : [{str:'Nonmatching'}]};}};}}}]]);
+    for (const query of ['welcome to pdf', 'お問い合わせ', '[a+b]']) {
+      calls.length = 0;
+      const result = await h.searchPdfPages(pages, documents, h.normalizePageSearchText(query), () => true);
+      assert.deepEqual(Array.from(result.hits, x => x.id), ['a','dupe']);
+      assert.deepEqual(calls,[1,2], 'duplicate workspace pages share one text read');
+      assert.equal(result.failed,0);
+      assert.equal(result.withText,3);
+    }
+  });
+  test(file + ': distinguishes empty text and read failures, and ignores cancelled results', async () => {
+    const h = harness();
+    const pages = [0,1,2].map(n=>({id:String(n),docId:'pdf',pageIndex:n}));
+    const doc = {async getPage(n) { if (n===2) throw Error('fixture failure');return {async getTextContent(){return {items:n===1 ? [] : [{str:'Paid'}]};}}; }};
+    const documents = new Map([['pdf',{pdfjsDoc:doc}]]);
+    const result = await h.searchPdfPages(pages, documents, 'paid', () => true);
+    assert.equal(result.failed,1); assert.equal(result.withText,1);
+    assert.deepEqual(Array.from(result.hits, x=>x.id), ['2']);
+    let active = true;
+    const cancelled = await h.searchPdfPages(pages, documents, 'paid', () => active, () => { active = false; });
+    assert.equal(cancelled,null);
+  });
+}

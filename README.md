@@ -90,6 +90,14 @@ In a narrow desktop window, open **More** in the toolbar to find rotation contro
 
 A selection move keeps rotations, image placement, and selection intact and can be undone in one step. The move controls are disabled when there is no change to make or while loading/exporting. Editing or deleting pages during a drag cancels that drag, so releasing the pointer cannot restore an older page list.
 
+### Search page text
+
+Open the magnifying glass in the toolbar, or choose **More → Search page text** on a phone or in a narrow window. One search covers all loaded PDFs.
+
+- **Select matches** replaces the current selection with every matching page.
+- **Extract to PDF** saves every match in workspace order without changing the selection. It uses the filename and settings in the save bar.
+- Search needs text in the PDF. Run OCR first for image-only scans. Imported image files and PowerPoint slides are not searched.
+
 ### Keyboard shortcuts
 
 | Shortcut | Action |

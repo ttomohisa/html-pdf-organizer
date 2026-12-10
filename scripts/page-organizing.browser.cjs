@@ -250,7 +250,85 @@ async function run(browser) {
     console.log('Page organizing browser regression passed.');
   } finally { await context.close(); }
 }
+async function runPageSearch(browser) {
+  for (const [locale, width] of [['ja-JP', 320], ['en-US', 1360]]) {
+    const context = await browser.newContext({locale, viewport:{width,height:780},offline:true});
+    try {
+      const page = await context.newPage();
+      const remote = [], errors = [];
+      page.on('request', request => { if (/^https?:/.test(request.url())) remote.push({url:request.url(), method:request.method(), body:request.postData()}); });
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(app);
+      await page.locator('#initialDropIcon svg').waitFor();
+      const fixtures = await page.evaluate(async () => {
+        const a = await PDFLib.PDFDocument.create();
+        a.addPage([300,500]).drawText('Quarterly report');
+        a.addPage([410,510]).drawText('Appendix');
+        a.addPage([420,520]); // A page without a text layer.
+        const b = await PDFLib.PDFDocument.create();
+        b.addPage([330,530]).drawText('QUARTERLY REPORT');
+        return [await a.saveAsBase64(), await b.saveAsBase64()];
+      });
+      await page.locator('#fileInput').setInputFiles(fixtures.map((data,i) => ({
+        name:'search-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')
+      })));
+      await count(page,4,0);
+      const open = async () => {
+        if (width < 761) {
+          await page.locator('.mobile-dock-actions button[aria-controls="extraEditActions"]').click();
+          await page.locator('#extraEditActions button').filter({hasText:'ページ内の文字列検索'}).click();
+        } else await page.locator('#pageSearchButton').click();
+        await page.locator('#pageSearchInput').waitFor();
+      };
+      const search = async query => {
+        await page.locator('#pageSearchInput').fill(query);
+        await page.locator('#pageSearchInput').press('Enter');
+        await page.waitForFunction(() => {
+          const s = document.querySelector('#pageSearchStatus');
+          return s.textContent && document.querySelector('#pageSearchProgress').hidden;
+        });
+      };
+      await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
+      await count(page,4,1);
+      await open();
+      assert.equal(await page.locator('#pageSearchInput').evaluate(input => document.activeElement === input),true);
+      await search('no such phrase');
+      assert.ok(await page.locator('#pageSearchExtract').isDisabled());
+      await search('ｑｕａｒｔｅｒｌｙ REPORT');
+      assert.deepEqual(await page.locator('#pageSearchList strong').allTextContents(), locale==='ja-JP'
+        ? ['一覧の1ページ目','一覧の4ページ目'] : ['Page 1 in the list','Page 4 in the list']);
+      assert.ok(await page.locator('#pageSearchDialog').evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1;
+      }));
+      assert.deepEqual(await save(page,'#pageSearchExtract'),[[300,500,0],[330,530,0]]);
+      await count(page,4,1); // Direct extraction does not replace existing selection.
+      await open();
+      await search('quarterly');
+      await page.locator('#pageSearchInput').fill('changed');
+      assert.ok(await page.locator('#pageSearchSelect').isDisabled());
+      await search('report');
+      await page.locator('#pageSearchSelect').click();
+      await count(page,4,2);
+      assert.deepEqual(await save(page,'#saveSelectedButton'),[[300,500,0],[330,530,0]]);
+      await open();
+      await page.keyboard.press('Escape');
+      assert.ok(await page.locator('#pageSearchDialog').isHidden());
+      assert.deepEqual(errors,[]);
+      // PDF.js also uses virtual GETs for fonts embedded in the standalone HTML.
+      const assetKeys = await page.evaluate(() => Object.keys(JSON.parse(document.getElementById('vendorPdfAssetEntriesJson').textContent)));
+      for (const req of remote) {
+        const url = new URL(req.url);
+        assert.equal(url.origin, 'https://pdf-organizer.invalid');
+        assert.equal(req.method, 'GET');
+        assert.equal(req.body, null);
+        assert.ok(assetKeys.includes(decodeURIComponent(url.pathname.slice(1))));
+      }
+      console.log('Offline page-text search, selection, and extraction passed:',locale,width);
+    } finally { await context.close(); }
+  }
+}
 (async () => {
-  const browser = await chromium.launch({headless:true});
-  try { await run(browser); } finally { await browser.close(); }
+  const browser = await chromium.launch({headless:true, executablePath: process.env.PDF_ORGANIZER_CHROMIUM || undefined});
+  try { await runPageSearch(browser); await run(browser); } finally { await browser.close(); }
 })().catch(error => {console.error(error);process.exitCode=1;});
