@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep Clear selection and both rotation controls visible on desktop. Move page insertion, range selection, explicit moves, and Remove every page into More.
+
 - Remove the duplicate Clear selection item from the phone’s More menu. Clear stays next to the selection count.
 - Search text across imported PDFs, then select every match or extract matching pages in workspace order.
 

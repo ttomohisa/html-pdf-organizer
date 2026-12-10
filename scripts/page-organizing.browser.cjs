@@ -12,8 +12,13 @@ async function count(page, total, selected) {
     document.querySelectorAll('.page-card.selected').length === selected &&
     document.querySelector('#busyOverlay').hidden, {total,selected});
 }
+async function desktopMore(page, name) {
+  await page.locator('#compactMoreButton').click();
+  await page.locator('#extraEditActions').getByRole('button', {name}).click();
+}
+
 async function select(page, selector) {
-  await page.locator('#selectPageRangesButton').click();
+  await desktopMore(page,/ページ番号で選択|Select by page number/i);
   await page.locator(selector).click();
 }
 async function save(page, selector) {
@@ -70,7 +75,7 @@ async function run(browser) {
     assert.equal(await page.locator('.source-row').count(),2);
     await page.locator('.source-row').filter({hasText:'source-1.pdf'}).click();
     assert.equal(await page.locator('.source-row').filter({hasText:'source-1.pdf'}).getAttribute('aria-pressed'),'true');
-    await page.locator('#moveStartButton').click();
+    await desktopMore(page,/選択ページを先頭へ|Move selection to start/i);
     assert.deepEqual(await save(page,'#saveAllButton'),[[300,500,0],[400,600,0],[700,400,0]]);
     await page.locator('#undoButton').click();
     await page.locator('#workspaceViewToggle').click();
@@ -84,17 +89,17 @@ async function run(browser) {
     await count(page,3,1);
     await select(page,'#selectEvenButton');
     await count(page,3,1);
-    await page.locator('#selectPageRangesButton').click();
+    await desktopMore(page,/ページ番号で選択|Select by page number/i);
     await page.locator('#selectSourceInput').selectOption({index:0});
     await page.locator('#selectSourceButton').click();
     await count(page,3,2);
-    await page.locator('#pageInsertButton').click();
+    await desktopMore(page,/^ページを追加$|^Add pages$/i);
     await page.locator('#duplicatePagesButton').click();
     await count(page,5,2);
     await page.locator('#rotateRightButton').click();
     const rotated = await save(page,'#saveAllButton');
     assert.deepEqual(rotated,[[400,600,0],[400,600,90],[700,400,0],[700,400,90],[300,500,0]]);
-    await page.locator('#pageInsertButton').click();
+    await desktopMore(page,/^ページを追加$|^Add pages$/i);
     await page.locator('#blankPaperInput').selectOption('letterl');
     await page.locator('#insertBlankButton').click();
     await count(page,6,1);
@@ -121,7 +126,7 @@ async function run(browser) {
     for (const [w,h,r] of standardized) {
       assert.ok(Math.abs(w-595.28)<.01 && Math.abs(h-841.89)<.01 && r===0);
     }
-    await page.locator('#selectPageRangesButton').click();
+    await desktopMore(page,/ページ番号で選択|Select by page number/i);
     await page.locator('#selectOddButton').click();
     const selected = await save(page,'#saveSelectedButton');
     assert.equal(selected.length,3);
@@ -320,8 +325,7 @@ async function runPageSearch(browser) {
         await dock.getByRole('button',{name:'選択解除',exact:true}).click();
       } else {
         await page.setViewportSize({width:900,height:780});
-        await page.locator('#compactMoreButton').click();
-        await more.getByRole('button',{name:'Clear selection',exact:true}).click();
+        await page.locator('#clearSelectionButton').click();
         await page.setViewportSize({width,height:780});
       }
       await count(page,4,0);

@@ -1358,25 +1358,23 @@
       overflow: visible;
     }
 
-    /* Keep these actions compact even when the workspace reaches its desktop width cap. */
-    .toolbar :is(#moveStartButton, #moveEndButton, #rotateLeftButton, #rotateRightButton) .button-label { display: none; }
+    /* Secondary editing commands are available through More at every desktop width. */
+    .toolbar :is(#selectPageRangesButton, #moveStartButton, #moveEndButton, #pageInsertButton, #moveTargetButton, #clearAllButton) { display: none; }
     @media (min-width: 761px) {
       .toolbar .button-label.optional { display: none; }
       .toolbar-spacer { flex-basis: 0; }
-      .zoom-control input { width: 70px; }
+      .toolbar .zoom-control input { width: 70px; }
     }
-    /* Keep Search visible at the full-toolbar breakpoint without horizontal scrolling. */
-    @media (1100px < width <= 1220px) {
-      .toolbar, .toolbar-group { gap: 5px; }
+    .toolbar-rotate-caption { display: none; }
+    @media (width >= 900px) {
+      .toolbar #clearSelectionButton .button-label { display: inline; }
+      .toolbar-rotate-caption { display: inline; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
     }
-    #compactMoreButton { display: none; }
+    @media (761px <= width <= 1020px) { .toolbar #addButton .button-label { display: none; } }
     @media (761px <= width <= 1100px) {
       .toolbar, .toolbar-group { gap: 4px; }
-      .toolbar :is(#selectPageRangesButton, #pageSearchButton, #clearSelectionButton, #moveStartButton, #moveEndButton, #moveTargetButton, #clearAllButton) { display: none; }
-      .toolbar #compactMoreButton { display: inline-flex; }
-      .toolbar #addButton .button-label { display: none; }
+      .toolbar .zoom-control { padding-inline: 2px; gap: 3px; }
       .toolbar .zoom-control input { width: clamp(56px, 8vw, 96px); }
-      .toolbar .toolbar-spacer { flex-basis: 0; }
     }
     @media (max-width: 760px) {
       .privacy-promise { display: none !important; }
@@ -1759,7 +1757,6 @@ body.is-sorting .page-card.drag-source {
 
 }
 
-@media (max-width: 1100px) {
   .mobile-tools-dialog {
     width: 100%;
     max-width: none;
@@ -1833,9 +1830,8 @@ body.is-sorting .page-card.drag-source {
   .mobile-tools-action:disabled { opacity: .38; cursor: not-allowed; }
   .mobile-tools-action svg { width: 19px; height: 19px; flex: 0 0 auto; }
   .mobile-tools-action.danger { color: var(--danger); }
-}
 
-@media (761px <= width <= 1100px) {
+@media (min-width: 761px) {
   .mobile-tools-dialog {
     width: min(420px, calc(100% - 32px));
     margin: auto;
@@ -1882,11 +1878,6 @@ body.is-sorting .page-card.drag-source {
 .workspace-view-toggle:focus-visible,.source-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .source-view[hidden],.workspace-view-toggle[hidden],.toolbar .zoom-control[hidden]{display:none!important}
 @media (min-width: 761px){.toolbar .workspace-view-toggle{width:36px;min-width:36px;padding:0;justify-content:center}.toolbar .workspace-view-toggle span{display:none}}
-@media (761px <= width <= 1100px){
-  .toolbar :is(#rotateLeftButton,#rotateRightButton){display:none}
-  .toolbar .zoom-control{padding-inline:2px;gap:3px}
-  .toolbar .zoom-control input{width:clamp(56px,8vw,96px)}
-}
 @media (min-width: 761px){
   .toolbar .workspace-view-toggle{flex:0 0 36px}
   .toolbar .selection-status{padding-inline:4px;min-width:70px}
@@ -2034,7 +2025,6 @@ body.is-sorting .page-card.drag-source {
           <button class="button" id="selectAllButton" type="button" data-i18n-title="selectAll" data-i18n-aria-label="selectAll"><span id="selectAllIcon"></span><span class="button-label optional" data-i18n="selectAll">すべて選択</span></button>
           <button class="button" id="clearSelectionButton" type="button" data-i18n-title="clearSelection" data-i18n-aria-label="clearSelection"><span id="clearSelectionIcon"></span><span class="button-label optional" data-i18n="clearSelection">選択解除</span></button>
           <button class="button icon-only" id="selectPageRangesButton" type="button" aria-haspopup="dialog" aria-controls="pageRangesDialog" data-i18n-title="selectPageRanges" data-i18n-aria-label="selectPageRanges" title="ページ番号で選択" aria-label="ページ番号で選択"></button>
-          <button class="button icon-only" id="pageSearchButton" type="button" aria-haspopup="dialog" aria-controls="pageSearchDialog" data-i18n-title="pageSearch" data-i18n-aria-label="pageSearch" title="ページ内の文字列検索" aria-label="ページ内の文字列検索"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button>
         </div>
         <div class="toolbar-divider" aria-hidden="true"></div>
         <div class="toolbar-group">
@@ -2042,6 +2032,7 @@ body.is-sorting .page-card.drag-source {
           <button class="button" id="moveEndButton" type="button" data-i18n-title="moveSelectionEnd" data-i18n-aria-label="moveSelectionEnd" title="選択ページを末尾へ" aria-label="選択ページを末尾へ"><span id="moveEndIcon" aria-hidden="true"></span><span class="button-label optional" data-i18n="moveEnd">末尾へ</span></button>
           <button class="button icon-only" id="pageInsertButton" type="button" aria-haspopup="dialog" aria-controls="pageInsertDialog" data-i18n-title="pageInsert" data-i18n-aria-label="pageInsert"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M4 7v14h12m-2-14v8m-4-4h8"/></svg></button>
           <button class="button icon-only" id="moveTargetButton" type="button" aria-haspopup="dialog" aria-controls="moveTargetDialog" data-i18n-title="moveTarget" data-i18n-aria-label="moveTarget"></button>
+          <span class="toolbar-rotate-caption" aria-hidden="true" data-i18n="rotateToolbarLabel">回転</span>
           <button class="button" id="rotateLeftButton" type="button" data-i18n-title="rotateLeft" data-i18n-aria-label="rotateLeft"><span id="rotateLeftIcon"></span><span class="button-label optional" data-i18n="rotateLeft">左回転</span></button>
           <button class="button" id="rotateRightButton" type="button" data-i18n-title="rotateRight" data-i18n-aria-label="rotateRight"><span id="rotateRightIcon"></span><span class="button-label optional" data-i18n="rotateRight">右回転</span></button>
           <button class="button danger" id="deleteButton" type="button" data-i18n-title="delete" data-i18n-aria-label="delete"><span id="deleteIcon"></span><span class="button-label optional" data-i18n="delete">削除</span></button>
@@ -2052,6 +2043,7 @@ body.is-sorting .page-card.drag-source {
           <button class="button icon-only" id="redoButton" type="button" data-i18n-title="redoTitle" data-i18n-aria-label="redo" title="やり直す (Ctrl/⌘ + Shift + Z)" aria-label="やり直す"></button>
         </div>
         <button class="button" id="addButton" type="button" data-i18n-aria-label="addPdf" data-i18n-title="addPdf"><span id="addIcon" aria-hidden="true"></span><span class="button-label" data-i18n="addPdf">ファイルを追加</span></button>
+        <button class="button icon-only" id="pageSearchButton" type="button" aria-haspopup="dialog" aria-controls="pageSearchDialog" data-i18n-title="pageSearch" data-i18n-aria-label="pageSearch" title="ページ内の文字列検索" aria-label="ページ内の文字列検索"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button>
         <button class="button icon-only" id="compactMoreButton" type="button" aria-haspopup="dialog" aria-controls="extraEditActions"></button>
         <div class="toolbar-spacer"></div>
         <button class="button workspace-view-toggle" id="workspaceViewToggle" type="button" aria-pressed="false"></button>
@@ -2433,7 +2425,7 @@ body.is-sorting .page-card.drag-source {
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
           <p data-i18n="helpDesktopSelect">右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
           <p data-i18n="helpPageSearch">「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。</p>
-          <p data-i18n="helpDesktopTools">選んだページを別のページの前後へ移すには、「移動先を指定」を開きます。複製と白紙の挿入には「ページを追加」を使います。画面幅が狭いと、一部のボタンは「その他」に入ります。</p>
+          <p data-i18n="helpDesktopTools">「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。選択解除や回転はツールバーからすぐに行えます。</p>
           <p data-i18n="helpDesktopPreview">カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。</p>
         </details>
       </section>
@@ -3073,6 +3065,7 @@ SOFTWARE.</pre>
         moveEnd: "末尾へ",
         moveSelectionStart: "選択ページを先頭へ",
         moveSelectionEnd: "選択ページを末尾へ",
+        rotateToolbarLabel: "回転",
         rotateLeft: "左回転",
         rotateRight: "右回転",
         delete: "削除",
@@ -3178,7 +3171,7 @@ SOFTWARE.</pre>
         helpMobileSave: "「すべて保存」か「選択を保存」をタップします。ファイル名を変えるときは「保存設定」を開きます。",
         helpPageTools: "選択・移動・プレビュー",
         helpDesktopSelect: "右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
-        helpDesktopTools: "選んだページを別のページの前後へ移すには、「移動先を指定」を開きます。複製と白紙の挿入には「ページを追加」を使います。画面幅が狭いと、一部のボタンは「その他」に入ります。",
+        helpDesktopTools: "「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。選択解除や回転はツールバーからすぐに行えます。",
         helpDesktopPreview: "カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。",
         helpMobileSelect: "カードをタップすると選択を追加・解除できます。「ファイル」に切り替えると、元ファイルごとにまとめて選べます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
         helpMobileTools: "離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。",
@@ -3357,6 +3350,7 @@ SOFTWARE.</pre>
         moveEnd: "To end",
         moveSelectionStart: "Move selection to start",
         moveSelectionEnd: "Move selection to end",
+        rotateToolbarLabel: "Rotate",
         rotateLeft: "Rotate left",
         rotateRight: "Rotate right",
         delete: "Delete",
@@ -3462,7 +3456,7 @@ SOFTWARE.</pre>
         helpMobileSave: "Tap Save all or Save selected. Change the filename in Save settings.",
         helpPageTools: "Select, move, and preview pages",
         helpDesktopSelect: "Use the checkboxes to select several pages, or Shift-click for a range. Switch to Files to select pages by source file. In Select by page number, enter numbers like 2-5, 9. You can also choose odd or even pages, select by source file, or invert the selection.",
-        helpDesktopTools: "Use Move to page to place selected pages before or after another page. Add pages lets you duplicate pages or insert a blank sheet. In a narrow window, look under More for some actions.",
+        helpDesktopTools: "Open More to select by page number, duplicate or insert blank pages, or move pages to a specific position. Clear selection and rotation stay in the toolbar.",
         helpDesktopPreview: "Double-click a card to preview it. Use the arrow keys to go back or forward. To jump to a page, edit the number at the top and press Enter.",
         helpMobileSelect: "Tap cards to add or remove pages from the selection. Switch to Files to select pages by source file. To select by number, open More → Select by page number and enter something like 2-5, 9. The same menu also lets you select odd or even pages, select by source file, or invert the selection.",
         helpMobileTools: "To move pages across the list, tap More → Move to page. For duplicates or blank pages, tap Add pages in the same menu.",
@@ -7946,18 +7940,14 @@ SOFTWARE.</pre>
         return button;
       }
 
-      function renderMobileTools(compact) {
+      function renderMobileTools(desktop) {
         mobileToolsTitle.textContent = mobileText("その他の操作", "More actions");
         mobileToolsClose.setAttribute("aria-label", mobileText("閉じる", "Close"));
         mobileToolsList.replaceChildren(
-          ...(!compact ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : [
-            createMobileTool(elements.rotateLeftButton, icons.rotateLeft, t("rotateLeft")),
-            createMobileTool(elements.rotateRightButton, icons.rotateRight, t("rotateRight"))
-          ]),
+          ...(!desktop ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : []),
           createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
-          createMobileTool(elements.pageSearchButton, elements.pageSearchButton.innerHTML, t("pageSearch")),
-          ...(!compact ? [createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert"))] : []),
-          ...(compact ? [createMobileTool(elements.clearSelectionButton, icons.clearSelection, t("clearSelection"))] : []),
+          ...(!desktop ? [createMobileTool(elements.pageSearchButton, elements.pageSearchButton.innerHTML, t("pageSearch"))] : []),
+          createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert")),
           createMobileTool(elements.moveStartButton, icons.moveStart, t("moveSelectionStart")),
           createMobileTool(elements.moveEndButton, icons.moveEnd, t("moveSelectionEnd")),
           createMobileTool($("#moveTargetButton"), icons.moveTarget, t("moveTarget")),
@@ -7969,18 +7959,16 @@ SOFTWARE.</pre>
       compactMoreButton.innerHTML = mobileIcon.more;
       mobileMoreButton.setAttribute("aria-haspopup", "dialog");
       mobileMoreButton.setAttribute("aria-controls", mobileToolsDialog.id);
-      function openExtraActions(compact) {
+      function openExtraActions(desktop) {
         if (state.isBusy || mobileToolsDialog.open) return;
-        renderMobileTools(compact);
+        renderMobileTools(desktop);
         mobileToolsDialog.showModal();
       }
       mobileMoreButton.addEventListener("click", () => openExtraActions(false));
       compactMoreButton.addEventListener("click", () => openExtraActions(true));
-      for (const breakpoint of ["(max-width: 760px)", "(max-width: 1100px)"]) {
-        window.matchMedia(breakpoint).addEventListener("change", () => {
-          if (mobileToolsDialog.open) mobileToolsDialog.close();
-        });
-      }
+      window.matchMedia("(max-width: 760px)").addEventListener("change", () => {
+        if (mobileToolsDialog.open) mobileToolsDialog.close();
+      });
       mobileToolsClose.addEventListener("click", () => mobileToolsDialog.close());
       mobileToolsDialog.addEventListener("click", (event) => {
         const rect = mobileToolsDialog.getBoundingClientRect();
