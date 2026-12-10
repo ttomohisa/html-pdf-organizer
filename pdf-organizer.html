@@ -1837,22 +1837,44 @@ body.is-sorting .page-card.drag-source {
     overflow-y: auto;
     overscroll-behavior: contain;
     flex: 1 1 auto;
-    display: grid;
-    padding: 8px 8px calc(16px + env(safe-area-inset-bottom));
+    padding: 4px 12px calc(8px + env(safe-area-inset-bottom, 0px));
   }
+  .mobile-tools-group {
+    padding: 6px 0 4px;
+  }
+  .mobile-tools-group + .mobile-tools-group,
+  .mobile-tools-reset {
+    border-top: 1px solid var(--line);
+  }
+  .mobile-tools-group-title {
+    margin: 0;
+    padding: 2px 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .mobile-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4px;
+  }
+  .mobile-tools-grid > :only-child { grid-column: 1 / -1; }
+  .mobile-tools-reset { padding-top: 4px; }
   .mobile-tools-action {
-    min-height: 48px;
+    min-height: 44px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     width: 100%;
-    padding: 8px 16px;
+    min-width: 0;
+    padding: 5px 8px;
     border: 0;
     border-radius: 8px;
     background: transparent;
     color: var(--text);
     font-size: 13px;
-    font-weight: 720;
+    line-height: 1.3;
+    font-weight: 650;
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
@@ -8503,20 +8525,46 @@ SOFTWARE.</pre>
         return button;
       }
 
+      function createMobileToolGroup(label, ...buttons) {
+        const group = document.createElement("div");
+        group.className = "mobile-tools-group";
+        group.setAttribute("role", "group");
+        group.setAttribute("aria-label", label);
+        const heading = document.createElement("p");
+        heading.className = "mobile-tools-group-title";
+        heading.textContent = label;
+        heading.setAttribute("aria-hidden", "true");
+        const grid = document.createElement("div");
+        grid.className = "mobile-tools-grid";
+        grid.append(...buttons);
+        group.append(heading, grid);
+        return group;
+      }
+
       function renderMobileTools(desktop) {
         mobileToolsTitle.textContent = mobileText("その他の操作", "More actions");
         mobileToolsClose.setAttribute("aria-label", mobileText("閉じる", "Close"));
+        const reset = document.createElement("div");
+        reset.className = "mobile-tools-reset";
+        reset.append(createMobileTool(elements.clearAllButton, icons.trash, mobileText("全ページを一覧から削除", "Remove every page"), true));
         mobileToolsList.replaceChildren(
-          ...(!desktop ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : []),
-          createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
-          ...(!desktop ? [createMobileTool(elements.pageSearchButton, elements.pageSearchButton.innerHTML, t("pageSearch"))] : []),
-          createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert")),
-          createMobileTool(elements.moveStartButton, icons.moveStart, t("moveSelectionStart")),
-          createMobileTool(elements.moveEndButton, icons.moveEnd, t("moveSelectionEnd")),
-          createMobileTool($("#moveTargetButton"), icons.moveTarget, t("moveTarget")),
-          createMobileTool($("#reversePagesAction"), icons.reversePages, t(state.selected.size ? "reverseSelectedPages" : "reversePages")),
-          createMobileTool($("#interleavePagesAction"), icons.interleavePages, t("interleavePages")),
-          createMobileTool(elements.clearAllButton, icons.trash, mobileText("全ページを一覧から削除", "Remove every page"), true)
+          createMobileToolGroup(mobileText("追加", "Add"),
+            ...(!desktop ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : []),
+            createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert"))
+          ),
+          createMobileToolGroup(mobileText("検索・選択", "Find & select"),
+            ...(!desktop ? [createMobileTool(elements.pageSearchButton, elements.pageSearchButton.innerHTML, mobileText("ページ内検索", t("pageSearch")))] : []),
+            createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges"))
+          ),
+          createMobileToolGroup(mobileText("並べ替え", "Reorder"),
+            createMobileTool(elements.moveStartButton, icons.moveStart, mobileText("先頭へ移動", "Move to start")),
+            createMobileTool(elements.moveEndButton, icons.moveEnd, mobileText("末尾へ移動", "Move to end")),
+            createMobileTool($("#moveTargetButton"), icons.moveTarget, t("moveTarget")),
+            createMobileTool($("#reversePagesAction"), icons.reversePages,
+              mobileText(state.selected.size ? "選択ページを逆順" : "全ページを逆順", t(state.selected.size ? "reverseSelectedPages" : "reversePages"))),
+            createMobileTool($("#interleavePagesAction"), icons.interleavePages, mobileText("交互に並べる", t("interleavePages")))
+          ),
+          reset
         );
       }
 

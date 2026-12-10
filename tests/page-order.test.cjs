@@ -418,7 +418,7 @@ for (const filename of targets) {
     const source = fs.readFileSync(filename, 'utf8');
     for (const [id, key] of [['moveStartButton', 'moveSelectionStart'], ['moveEndButton', 'moveSelectionEnd']]) {
       assert.match(source, new RegExp('<button[^>]*id="' + id + '"[^>]*data-i18n-aria-label="' + key + '"'));
-      assert.match(source, new RegExp('createMobileTool\\(elements\\.' + id + ', icons\\.move(?:Start|End), t\\("' + key + '"\\)\\)'));
+      assert.match(source, new RegExp('createMobileTool\\(elements\\.' + id + ', icons\\.move(?:Start|End), mobileText\\("[^"]+", "Move to (?:start|end)"\\)\\)'));
     }
     assert.match(source, /moveSelectionStart: "Move selection to start"/);
     assert.match(source, /moveSelectionEnd: "Move selection to end"/);
