@@ -2,6 +2,7 @@
 
 ## 1.10.0 - 2026-12-10
 
+- Keep ZIP save visible when a long split list needs to scroll.
 - Group More actions by task in a compact grid and separate Remove every page.
 - Reverse all or selected pages, or interleave two files with an option to reverse the second file.
 - Split into one PDF per page and download the parts in a ZIP.

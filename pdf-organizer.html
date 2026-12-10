@@ -1325,6 +1325,8 @@
     }
     .preview-loading[hidden], .preview-error[hidden] { display: none; }
     .preview-loading .spinner { margin: 0; }
+    #splitDialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    #splitDialog .dialog-body { min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
     .split-boundaries { max-height: min(32dvh, 260px); overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
     .split-boundaries label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
     .split-boundaries label:last-child { border-bottom: 0; }

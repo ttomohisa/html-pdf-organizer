@@ -778,9 +778,74 @@ async function verifyPdfInformationAndOnePageSplit(browser) {
   }finally{await context.close();}
 }
 
+async function verifyLongSplitDialog(browser) {
+  for (const viewport of [{width: 320, height: 640}, {width: 667, height: 340}, {width: 1280, height: 440}]) {
+    const mobile = viewport.width < 761;
+    const context = await browser.newContext({
+      locale: mobile ? 'ja' : 'en', viewport, isMobile: mobile, hasTouch: mobile,
+      offline: true, acceptDownloads: true
+    });
+    try {
+      const page = await context.newPage();
+      const count = 48;
+      await page.goto(pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href);
+      await page.locator('#initialDropIcon svg').waitFor();
+      const bytes = await page.evaluate(async pageCount => {
+        const doc = await PDFLib.PDFDocument.create();
+        for (let i = 0; i < pageCount; i++) doc.addPage([420 + i, 594]).drawText('Split specimen');
+        return doc.saveAsBase64();
+      }, count);
+      await page.locator('#fileInput').setInputFiles({
+        name: 'split-' + 'long-filename-'.repeat(8) + '.pdf',
+        mimeType: 'application/pdf', buffer: Buffer.from(bytes, 'base64')
+      });
+      await page.waitForFunction(n => document.querySelectorAll('.page-card').length === n &&
+        document.querySelector('#busyOverlay').hidden, count);
+      await page.locator('#saveOptionsButton').click();
+      await page.locator('#splitButton').click();
+      const dialog = page.locator('#splitDialog');
+      const body = dialog.locator('.dialog-body');
+      const save = page.locator('#splitApply');
+      await page.locator('#splitOnePageButton').click();
+      assert.equal(await page.locator('#splitParts input').count(), count);
+      const assertReachable = async () => {
+        assert.ok(await save.evaluate(button => {
+          const r = button.getBoundingClientRect(), frame = button.closest('dialog').getBoundingClientRect();
+          return r.bottom <= Math.min(frame.bottom, innerHeight) + 1 &&
+            r.top >= Math.max(frame.top, 0) - 1 && r.left >= 0 && r.right <= innerWidth + 1 &&
+            button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        }), 'ZIP save must stay fully visible and clickable, even with many parts');
+      };
+      await assertReachable();
+      assert.ok(await body.evaluate(el => el.scrollHeight > el.clientHeight && el.scrollWidth <= el.clientWidth + 1));
+      const last = page.locator('#splitParts input').last();
+      await last.scrollIntoViewIfNeeded();
+      assert.ok(await last.evaluate(el => {
+        const r = el.getBoundingClientRect(), visible = el.closest('.dialog-body').getBoundingClientRect();
+        return r.top >= visible.top - 1 && r.bottom <= visible.bottom + 1;
+      }), 'The last part name can be reached by scrolling');
+      await last.fill('last-part');
+      await assertReachable();
+      if (viewport.width === 320) {
+        const [download] = await Promise.all([page.waitForEvent('download'), save.click()]);
+        const zip = await fs.readFile(await download.path());
+        const end = zip.length - 22; // The app emits an end record with no ZIP comment.
+        assert.equal(zip.readUInt32LE(end), 0x06054b50);
+        assert.equal(zip.readUInt16LE(end + 10), count);
+        assert.ok(zip.includes('last-part.pdf'));
+      } else {
+        await page.locator('#splitCancel').click();
+        assert.ok(await dialog.isHidden());
+      }
+      console.log('PASS scrolling split dialog and pinned ZIP save', viewport.width, viewport.height);
+    } finally { await context.close(); }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
+    await verifyLongSplitDialog(browser);
     await verifyPdfInformationAndOnePageSplit(browser);
     await exerciseStartup(browser);
     const buffer = fixture();
