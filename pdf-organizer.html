@@ -1919,10 +1919,9 @@ body.is-sorting .page-card.drag-source {
 .source-row[aria-keyshortcuts]{cursor:grab}
 @media(pointer:coarse){.source-row[aria-keyshortcuts]{cursor:pointer}}
 .pointer-drag-card.source-item .source-row{height:100%}
-.source-item.is-dragging .source-row{opacity:.6}
-.source-item[data-drop-side]::after{content:"";position:absolute;inset-inline:0;height:2px;border-radius:2px;background:var(--accent);pointer-events:none}
-.source-item[data-drop-side="before"]::after{top:-5px}
-.source-item[data-drop-side="after"]::after{bottom:-5px}
+.source-view.is-file-sorting .source-item{transform:translateY(var(--file-drag-shift,0px));transition:transform 150ms ease}
+.source-view .source-item.is-dragging{opacity:0}
+@media(prefers-reduced-motion:reduce){.source-view.is-file-sorting .source-item{transition:none}}
 .source-row-copy{min-width:0;flex:1;display:grid;gap:3px}
 .source-row-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .source-row-detail{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
@@ -8107,8 +8106,8 @@ SOFTWARE.</pre>
       const buttonFor = id => sourceItems().find(row => row.dataset.fileId === id)?.querySelector(".source-row");
       const canReorderFiles = () => view === "files" && !state.isBusy && !document.querySelector("dialog[open]");
 
-      function reorderFiles(id, targetId, side) {
-        if (!canReorderFiles() || id === targetId) return;
+      function applyFileOrder(next, focusId) {
+        if (!canReorderFiles()) return;
         const groups = new Map();
         let mixed = false;
         let previousId;
@@ -8118,15 +8117,18 @@ SOFTWARE.</pre>
           groups.get(page.docId).push(page);
           previousId = page.docId;
         }
-        if (!groups.has(id) || !groups.has(targetId)) return;
         const order = [...groups.keys()];
-        const next = order.filter(docId => docId !== id);
-        next.splice(next.indexOf(targetId) + (side === "after" ? 1 : 0), 0, id);
+        if (next.length !== order.length || new Set(next).size !== order.length || next.some(id => !groups.has(id))) return;
         if (next.every((docId, index) => docId === order[index])) return;
         // Preserve each file's existing internal page order and keep the selection.
         performEdit(() => { state.pages = next.flatMap(docId => groups.get(docId)); });
-        buttonFor(id)?.focus({preventScroll:true});
+        buttonFor(focusId)?.focus({preventScroll:true});
         if (mixed) reorderWarning.showModal();
+      }
+
+      function fileRowsToMove(anchor, rows) {
+        if (anchor.querySelector(".source-row").getAttribute("aria-pressed") !== "true") return [anchor];
+        return rows.filter(row => row.querySelector(".source-row").getAttribute("aria-pressed") === "true");
       }
 
       $("#fileReorderClose").addEventListener("click", () => reorderWarning.close());
@@ -8142,24 +8144,41 @@ SOFTWARE.</pre>
         clearTimeout(drag.timer);
         cancelAnimationFrame(drag.frame);
         drag.preview?.remove();
-        drag.target?.removeAttribute("data-drop-side");
-        drag.row.classList.remove("is-dragging");
+        sourceView.classList.remove("is-file-sorting");
+        for (const row of drag.rows || []) {
+          row.classList.remove("is-dragging");
+          row.style.removeProperty("--file-drag-shift");
+        }
         if (drag.active) suppressFileClickUntil = Date.now() + 320;
         if (!drag.touch && drag.button.hasPointerCapture(drag.pointerId)) drag.button.releasePointerCapture(drag.pointerId);
       }
 
-      function markFileTarget(drag) {
+      function previewFileDrop(drag) {
         drag.preview.style.transform = `translate3d(${Math.round(drag.x-drag.offsetX)}px, ${Math.round(drag.y-drag.offsetY)}px, 0) rotate(.45deg) scale(1.012)`;
         const hit = document.elementFromPoint(drag.x, drag.y);
-        const targetRow = hit?.closest(".source-item") ||
-          (hit === sourceView ? sourceItems().find(row => row.getBoundingClientRect().bottom >= drag.y) : null);
-        const target = targetRow && targetRow !== drag.row && sourceView.contains(targetRow) ? targetRow : null;
-        const bounds = target?.getBoundingClientRect();
-        const side = bounds && drag.y < bounds.top + bounds.height / 2 ? "before" : "after";
-        if (drag.target !== target) drag.target?.removeAttribute("data-drop-side");
-        drag.target = target;
-        drag.side = side;
-        if (target) target.dataset.dropSide = side;
+        const inside = hit && sourceView.contains(hit);
+        const moved = Math.hypot(drag.x-drag.startX, drag.y-drag.startY) >= 11;
+        const cursorY = drag.y + scrollY;
+        // Use the original slot midpoints rather than the animated rows, so
+        // moving a row across the cursor never causes it to jump back.
+        const slot = inside && moved
+          ? drag.remaining.filter(row => cursorY >= drag.boxes.get(row).middle).length
+          : -1;
+        if (slot === drag.slot) return;
+        drag.slot = slot;
+        if (slot < 0 || slot === drag.originSlot) {
+          drag.next = null;
+          for (const row of drag.remaining) row.style.removeProperty("--file-drag-shift");
+          return;
+        }
+        const next = [...drag.remaining.slice(0,slot), ...drag.moving, ...drag.remaining.slice(slot)];
+        drag.next = next.map(row => row.dataset.fileId);
+        let y = drag.originTop;
+        for (const row of next) {
+          const box = drag.boxes.get(row);
+          if (!drag.movingSet.has(row)) row.style.setProperty("--file-drag-shift", `${y-box.top}px`);
+          y += box.height + drag.gap;
+        }
       }
 
       function scrollFileDrag() {
@@ -8173,7 +8192,7 @@ SOFTWARE.</pre>
           const delta = drag.y < top + 32 ? -12 : drag.y > bottom - 28 ? 12 : 0;
           if (delta) {
             window.scrollBy({top:delta, behavior:"instant"});
-            markFileTarget(drag);
+            previewFileDrop(drag);
           }
         }
         drag.frame = requestAnimationFrame(scrollFileDrag);
@@ -8189,16 +8208,28 @@ SOFTWARE.</pre>
           drag.timer = setTimeout(() => {
             if (fileDrag !== drag || !canReorderFiles()) return;
             startFileDrag(drag);
-            if (navigator.vibrate) navigator.vibrate(8);
+            if (drag.active && navigator.vibrate) navigator.vibrate(8);
           }, TOUCH_DRAG_HOLD_MS);
         } else button.setPointerCapture(pointerId);
       }
       function startFileDrag(drag) {
-        drag.active = true;
-        drag.preview = createPointerDragPreview(drag.row, 1);
+        const rows = sourceItems();
+        const moving = fileRowsToMove(drag.row, rows);
+        const movingSet = new Set(moving);
+        const remaining = rows.filter(row => !movingSet.has(row));
+        if (!remaining.length) { cancelFileDrag(); return; }
+        const boxes = new Map(rows.map(row => {
+          const r = row.getBoundingClientRect(), top = r.top + scrollY;
+          return [row, {top,height:r.height,middle:top+r.height/2}];
+        }));
+        Object.assign(drag, {rows, moving, movingSet, remaining, boxes, slot:-1,
+          originTop:boxes.get(rows[0]).top,
+          originSlot:remaining.filter(row => drag.startY + scrollY >= boxes.get(row).middle).length, gap:parseFloat(getComputedStyle(sourceView).rowGap)||0, active:true});
+        drag.preview = createPointerDragPreview(drag.row, moving.length);
         drag.preview.inert = true;
-        drag.row.classList.add("is-dragging");
-        markFileTarget(drag);
+        sourceView.classList.add("is-file-sorting");
+        for (const row of moving) row.classList.add("is-dragging");
+        previewFileDrop(drag);
         drag.frame = requestAnimationFrame(scrollFileDrag);
       }
       function finishFileDrag(x, y) {
@@ -8206,11 +8237,11 @@ SOFTWARE.</pre>
         if (!drag) return;
         if (drag.active) {
           drag.x = x; drag.y = y;
-          markFileTarget(drag);
+          previewFileDrop(drag);
         }
-        const targetId = drag.target?.dataset.fileId;
+        const next = drag.next;
         cancelFileDrag();
-        if (targetId) reorderFiles(drag.row.dataset.fileId, targetId, drag.side);
+        if (next) applyFileOrder(next, drag.row.dataset.fileId);
       }
       sourceView.addEventListener("pointerdown", event => {
         if (event.pointerType === "touch" || event.button !== 0 || !event.isPrimary) return;
@@ -8224,7 +8255,7 @@ SOFTWARE.</pre>
           if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 4) return;
           startFileDrag(drag);
         }
-        markFileTarget(drag);
+        if (drag.active) previewFileDrop(drag);
       });
       sourceView.addEventListener("pointerup", event => {
         if (!fileDrag?.touch && event.pointerId === fileDrag?.pointerId) finishFileDrag(event.clientX,event.clientY);
@@ -8252,7 +8283,7 @@ SOFTWARE.</pre>
           return; // A quick swipe scrolls normally, as it does over page cards.
         }
         event.preventDefault();
-        markFileTarget(drag);
+        previewFileDrop(drag);
       }, {passive:false});
       window.addEventListener("touchstart", event => {
         if (fileDrag?.touch && event.touches.length > 1) cancelFileDrag();
@@ -8282,9 +8313,14 @@ SOFTWARE.</pre>
           event.preventDefault();
           const row = button.closest(".source-item");
           const rows = sourceItems();
+          const moving = new Set(fileRowsToMove(row, rows));
+          const remaining = rows.filter(item => !moving.has(item));
+          const anchor = rows.indexOf(row);
+          const index = rows.slice(0,anchor).filter(item => !moving.has(item)).length;
           const up = event.key === "ArrowUp";
-          const target = rows[rows.indexOf(row) + (up ? -1 : 1)];
-          if (target) reorderFiles(row.dataset.fileId, target.dataset.fileId, up ? "before" : "after");
+          if ((up && index === 0) || (!up && index === remaining.length)) return;
+          remaining.splice(index + (up ? -1 : 1), 0, ...moving);
+          applyFileOrder(remaining.map(item => item.dataset.fileId), row.dataset.fileId);
         }
       });
       function ranges(positions) {

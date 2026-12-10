@@ -63,7 +63,7 @@ Use **More → Add pages** to duplicate each selected page immediately after its
 
 Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, including duplicates; tap or click it again to deselect them. Partially selected files show the selected count. Use the existing move, rotation, delete, or save actions. Blank pages appear as their own source entries. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
 
-Drag a file row to change its order. On a phone, touch and hold the row before moving it. If pages are interleaved, they regroup by file and a notice appears with an Undo option. The order within each file is preserved. With the file row focused, use Up or Down to move a file.
+Drag a file row to change its order. On a phone, touch and hold the row before moving it. Drag a selected file to move all fully selected files as a group. The other rows shift to show the drop position. If pages are interleaved, they regroup by file and a notice appears with an Undo option. The order within each file is preserved. With the file row focused, use Up or Down to move a file.
 
 ### Export options
 

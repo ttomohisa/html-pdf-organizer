@@ -2,7 +2,7 @@
 
 ## 1.9.0 - 2026-12-10
 
-- Drag file rows to change their order, or touch and hold on a phone. Interleaved pages are regrouped by file, with a notice and an immediate Undo option. Switching views alone does not change the order.
+- Drag file rows to change their order, or touch and hold on a phone. Move selected files together, with the other rows shifting to show the drop position. Interleaved pages are regrouped by file, with a notice and an immediate Undo option. Switching views alone does not change the order.
 - Find Japanese text across line breaks next to long vowel marks (ー).
 - Keep image, PDF, and add-file cards the same height while retaining the image layout selector.
 - Keep Select all, Clear selection, and both rotation controls visible on desktop. Keep the selection icons and show both labels when there is room. Move page insertion, range selection, explicit moves, and Remove every page into More.

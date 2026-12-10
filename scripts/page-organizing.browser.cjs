@@ -405,7 +405,7 @@ async function runFileReorder(browser) {
         assert.deepEqual(await save(page,'#saveAllButton'),expected([401,501,601,402]));
       }
 
-      async function drag(from,to) {
+      async function drag(from,to,{after=false,group=1,cancel=false}={}) {
         assert.equal(await page.locator('.source-reorder-handle').count(),0,'File rows do not have a separate drag grip');
         const card=row(from).locator('.source-row');
         const target=row(to);
@@ -416,15 +416,22 @@ async function runFileReorder(browser) {
         await page.waitForFunction(()=>!document.querySelector('#toastRegion .toast'));
         const f=await card.boundingBox(), t=await target.boundingBox();
         assert.ok(f&&t,'Source card and drop target are visible');
-        const x=f.x+f.width/2, y=f.y+f.height/2, end=t.y+9;
+        const x=f.x+f.width/2, y=f.y+f.height/2, end=after?t.y+t.height-9:t.y+9;
         assert.ok(await card.evaluate((el,point)=>el.contains(document.elementFromPoint(point.x,point.y)),{x,y}),'The drag starts inside the unobstructed file row');
         if (cd) {
           await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
           await page.locator('.pointer-drag-preview').waitFor({state:'visible'});
           for (const n of [0.25,0.5,0.75,1]) await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+(end-y)*n}]});
-          await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         } else {
-          await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x,end,{steps:10}); await page.mouse.up();
+          await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x,end,{steps:10});
+        }
+        const badge = page.locator('.pointer-drag-preview .pointer-drag-count');
+        if(group>1) assert.equal(await badge.textContent({timeout:2000}),String(group),'Selected files travel as a stack');
+        await page.waitForFunction(({name,top})=>{const row=[...document.querySelectorAll('.source-item')].find(el=>el.querySelector('.source-row-name')?.textContent===name);return row&&Math.abs(row.getBoundingClientRect().top-top)>1;},{name:to+'.pdf',top:t.y},{timeout:1200}).catch(()=>{throw Error('A neighbouring file should move before the drop');});
+        if(cd) await cd.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});
+        else {
+          if(cancel) await page.keyboard.press('Escape');
+          await page.mouse.up();
         }
       }
       await drag('B','A');
@@ -443,6 +450,20 @@ async function runFileReorder(browser) {
       await toggle.click();
       await count(page,4,1);
       assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]));
+      await toggle.click();
+      for (const name of ['B','A']) {
+        const file=row(name).locator('.source-row');
+        if (mobile) await file.tap(); else await file.click();
+        assert.equal(await file.getAttribute('aria-pressed'),'true');
+      }
+      await drag('B','C',{after:true,group:2,cancel:true});
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'Cancelling restores the positions without changing the PDF');
+      await drag('B','C',{after:true,group:2});
+      assert.ok(await warning.isHidden());
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([601,501,401,402]),'Nonadjacent selected files move as one group in their original order');
+      assert.deepEqual(await save(page,'#saveSelectedButton'),expected([501,401,402]),'The grouped selection remains intact');
+      await page.locator(mobile ? '.mobile-dock-history button[aria-label="元に戻す"]' : '#undoButton').click();
+      assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'One undo restores the whole move');
       console.log('File drag, interleaving warning and undo passed:', mobile ? 'touch' : 'mouse');
     } finally { await context.close(); }
   }
