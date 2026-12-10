@@ -6,7 +6,7 @@
 - Keep Select all, Clear selection, and both rotation controls visible on desktop. Keep the selection icons and show both labels when there is room. Move page insertion, range selection, explicit moves, and Remove every page into More.
 
 - Remove the duplicate Clear selection item from the phone’s More menu. Clear stays next to the selection count.
-- Open text search from the magnifying glass on desktop or mobile. Search across imported PDFs, then select or extract the matching pages in workspace order.
+- Search text across imported PDFs, then select or extract matching pages in workspace order. The search dialog uses a magnifying-glass submit button.
 
 ## 1.8.0 - Unreleased
 

@@ -278,15 +278,19 @@ async function runPageSearch(browser) {
         name:'search-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')
       })));
       await count(page,4,0);
-      const searchButton = page.locator(width < 761 ? '.mobile-dock-top button[aria-controls="pageSearchDialog"]' : '#pageSearchButton');
-      assert.equal(await searchButton.locator('svg circle').count(), 1, 'The toolbar uses a magnifying glass on both layouts');
       const open = async () => {
-        await searchButton.click();
+        if (width < 761) {
+          const dock = page.locator('.mobile-edit-dock');
+          assert.equal(await dock.locator('button[aria-controls="pageSearchDialog"]').count(), 0, 'Search remains in More on mobile');
+          await dock.locator('button[aria-controls="extraEditActions"]').click();
+          await page.locator('#extraEditActions').getByRole('button',{name:'ページ内の文字列検索',exact:true}).click();
+        } else await page.locator('#pageSearchButton').click();
         await page.locator('#pageSearchInput').waitFor();
       };
-      const search = async query => {
+      const search = async (query, click = false) => {
         await page.locator('#pageSearchInput').fill(query);
-        await page.locator('#pageSearchInput').press('Enter');
+        if (click) await page.locator('#pageSearchSubmit').click();
+        else await page.locator('#pageSearchInput').press('Enter');
         await page.waitForFunction(() => {
           const s = document.querySelector('#pageSearchStatus');
           return s.textContent && document.querySelector('#pageSearchProgress').hidden;
@@ -294,13 +298,18 @@ async function runPageSearch(browser) {
       };
       await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
       await count(page,4,1);
-      if (width < 761) {
-        const dock = page.locator('.mobile-edit-dock');
-        assert.ok(await dock.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'The selected-page mobile toolbar fits with Search');
-      }
       await open();
       assert.equal(await page.locator('#pageSearchInput').evaluate(input => document.activeElement === input),true);
-      await search('no such phrase');
+      const submitSearch = page.locator('#pageSearchSubmit');
+      assert.equal(await submitSearch.locator('svg circle').count(), 1, 'The form submit uses a magnifying glass');
+      assert.equal((await submitSearch.textContent()).trim(), '', 'No visible submit label beside the icon');
+      assert.equal(await submitSearch.getAttribute('aria-label'), locale === 'ja-JP' ? '検索' : 'Search');
+      const buttonBox = await submitSearch.boundingBox();
+      const inputBox = await page.locator('#pageSearchInput').boundingBox();
+      assert.ok(buttonBox.width >= 44 && Math.abs(buttonBox.height - inputBox.height) <= 1,
+        'The icon button is easy to tap and aligns with the input');
+
+      await search('no such phrase', true);
       assert.ok(await page.locator('#pageSearchExtract').isDisabled());
       await search('ｑｕａｒｔｅｒｌｙ REPORT');
       assert.deepEqual(await page.locator('#pageSearchList strong').allTextContents(), locale==='ja-JP'
@@ -324,7 +333,6 @@ async function runPageSearch(browser) {
         const dock = page.locator('.mobile-edit-dock');
         await dock.locator('button[aria-controls="extraEditActions"]').click();
         assert.equal(await more.getByRole('button',{name:'選択解除',exact:true}).count(), 0, 'Mobile More does not duplicate Clear selection');
-        assert.equal(await more.getByRole('button',{name:'ページ内の文字列検索',exact:true}).count(), 0, 'Mobile More does not duplicate Search');
         await page.keyboard.press('Escape');
         await dock.getByRole('button',{name:'選択解除',exact:true}).click();
       } else {

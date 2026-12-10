@@ -1141,7 +1141,13 @@
     .page-search-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
     .page-search-form label { grid-column: 1 / -1; font-size: 13px; font-weight: 650; }
     .page-search-form input { min-width: 0; font-size: 16px; }
-    .page-search-form .button { min-height: 42px; }
+    .page-search-form .button {
+      inline-size: 44px;
+      min-block-size: 44px;
+      align-self: stretch;
+      padding: 0;
+    }
+    .page-search-form .button svg { width: 20px; height: 20px; }
     .page-search-status { margin: 14px 0 0; font-size: 13px; font-weight: 650; }
     .page-search-list { margin: 8px 0 0; padding: 0; list-style: none; }
     .page-search-list li { border-top: 1px solid var(--line); padding: 8px 0; overflow-wrap: anywhere; }
@@ -1931,7 +1937,6 @@ body.is-sorting .page-card.drag-source {
   .mobile-dock-status strong{font-size:12px}
   .mobile-dock-history{flex:none}
   .mobile-history-button{height:36px;min-width:32px}
-  .mobile-search-button{flex:none}
   .mobile-clear-selection{flex:none;min-height:36px;padding:0 5px;white-space:nowrap}
   .mobile-edit-dock .workspace-view-toggle{min-height:36px;flex:0 0 76px;width:76px;padding:0 4px;gap:4px;border-radius:8px;font-size:11px}
   .mobile-edit-dock .workspace-view-toggle svg{width:16px;height:16px}
@@ -2197,7 +2202,7 @@ body.is-sorting .page-card.drag-source {
       <form class="page-search-form" id="pageSearchForm" role="search">
         <label for="pageSearchInput" data-i18n="pageSearchLabel">探す文字列</label>
         <input class="password-input" id="pageSearchInput" type="search" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="pageSearchHint" autofocus required>
-        <button class="button primary" id="pageSearchSubmit" type="submit" data-i18n="pageSearchSubmit">検索</button>
+        <button class="button primary" id="pageSearchSubmit" type="submit" aria-label="検索" title="検索" data-i18n-aria-label="pageSearchSubmit" data-i18n-title="pageSearchSubmit"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button>
       </form>
       <p class="password-note" id="pageSearchHint" data-i18n="pageSearchHint">PDFの文字を検索します。画像だけのページやPowerPointは対象外です。</p>
       <p class="page-search-status" id="pageSearchStatus" role="status"></p>
@@ -2429,7 +2434,7 @@ body.is-sorting .page-card.drag-source {
         <details class="help-disclosure">
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
           <p data-i18n="helpMobileSelect">カードをタップすると選択を追加・解除できます。「ファイル」に切り替えると、元ファイルごとにまとめて選べます。番号でまとめて選ぶなら「その他」→「ページ番号で選択」に 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
-          <p data-i18n="helpPageSearch">虫眼鏡を押すと、PDF内の文字を検索できます。一致したページはまとめて選択・抽出できます。画像だけのページは検索できません。</p>
+          <p data-i18n="helpPageSearch">「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。</p>
           <p data-i18n="helpMobileTools">離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。</p>
           <p data-i18n="helpMobilePreview">右下のボタンでプレビューを開き、指2本で拡大・縮小します。別のページに飛ぶときは上の番号をタップして入力し、確定します。下のチェックでページを選べます。</p>
         </details>
@@ -2444,7 +2449,7 @@ body.is-sorting .page-card.drag-source {
         <details class="help-disclosure">
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
           <p data-i18n="helpDesktopSelect">右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。</p>
-          <p data-i18n="helpPageSearch">虫眼鏡を押すと、PDF内の文字を検索できます。一致したページはまとめて選択・抽出できます。画像だけのページは検索できません。</p>
+          <p data-i18n="helpPageSearch">「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。</p>
           <p data-i18n="helpDesktopTools">「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。選択解除や回転はツールバーからすぐに行えます。</p>
           <p data-i18n="helpDesktopPreview">カードをダブルクリックするとプレビューが開きます。矢印キーで前後に移動できます。指定のページに飛ぶには、上の番号を書き換えてEnterを押します。</p>
         </details>
@@ -3031,7 +3036,7 @@ SOFTWARE.</pre>
         pageSearchPosition: "一覧の{position}ページ目", pageSearchSource: "{file}（元の{page}ページ目）",
         pageSearchMore: "先頭{limit}件を表示中。選択・抽出には残り{count}件も含まれます。",
         pageSearchSelect: "一致ページを選択", pageSearchExtract: "PDFに抽出",
-        helpPageSearch: "虫眼鏡を押すと、PDF内の文字を検索できます。一致したページはまとめて選択・抽出できます。画像だけのページは検索できません。",
+        helpPageSearch: "「ページ内の文字列検索」で、PDF内の文字が一致したページをまとめて選択・抽出できます。画像だけのページは検索できません。",
         pageInsert: "ページを追加",
         duplicatePages: "選択ページを複製",
         duplicateHint: "選択した各ページの直後に複製します。",
@@ -3315,7 +3320,7 @@ SOFTWARE.</pre>
         pageSearchPosition: "Page {position} in the list", pageSearchSource: "{file} (original page {page})",
         pageSearchMore: "Showing the first {limit}. Select and extract also include the other {count} results.",
         pageSearchSelect: "Select matches", pageSearchExtract: "Extract to PDF",
-        helpPageSearch: "Use the magnifying glass to find text in your PDFs, then select or extract the matching pages. Image-only pages cannot be searched.",
+        helpPageSearch: "Use Search page text to select or extract matching PDF pages together. Image-only pages cannot be searched.",
         pageInsert: "Add pages",
         duplicatePages: "Duplicate selected pages",
         duplicateHint: "Place a copy immediately after each selected page.",
@@ -7898,11 +7903,7 @@ SOFTWARE.</pre>
       const mobileUndoButton = createHistoryProxy(elements.undoButton, icons.undo, t("undo"));
       const mobileRedoButton = createHistoryProxy(elements.redoButton, icons.redo, t("redo"));
       dockHistory.append(mobileUndoButton, mobileRedoButton);
-      const mobileSearchButton = createHistoryProxy(elements.pageSearchButton, elements.pageSearchButton.innerHTML, t("pageSearch"));
-      mobileSearchButton.classList.add("mobile-search-button");
-      mobileSearchButton.setAttribute("aria-haspopup", "dialog");
-      mobileSearchButton.setAttribute("aria-controls", "pageSearchDialog");
-      dockTop.append(dockStatus, mobileClearSelectionButton, mobileSearchButton, dockHistory);
+      dockTop.append(dockStatus, mobileClearSelectionButton, dockHistory);
 
       const dockActions = document.createElement("div");
       dockActions.className = "mobile-dock-actions";
@@ -7968,6 +7969,7 @@ SOFTWARE.</pre>
         mobileToolsList.replaceChildren(
           ...(!desktop ? [createMobileTool(elements.addButton, icons.addFile, t("addPdf"))] : []),
           createMobileTool(elements.selectPageRangesButton, icons.pageRanges, t("selectPageRanges")),
+          ...(!desktop ? [createMobileTool(elements.pageSearchButton, elements.pageSearchButton.innerHTML, t("pageSearch"))] : []),
           createMobileTool($("#pageInsertButton"), $("#pageInsertButton").innerHTML, t("pageInsert")),
           createMobileTool(elements.moveStartButton, icons.moveStart, t("moveSelectionStart")),
           createMobileTool(elements.moveEndButton, icons.moveEnd, t("moveSelectionEnd")),
@@ -8004,8 +8006,6 @@ SOFTWARE.</pre>
         mobileUndoButton.title = t("undo");
         mobileRedoButton.setAttribute("aria-label", t("redo"));
         mobileRedoButton.title = t("redo");
-        mobileSearchButton.setAttribute("aria-label", t("pageSearch"));
-        mobileSearchButton.title = t("pageSearch");
         dockProxyButtons.forEach((button) => {
           const label = t(button.dataset.labelKey);
           button.querySelector("span").textContent = label;
@@ -8030,7 +8030,7 @@ SOFTWARE.</pre>
         mobileClearSelectionButton.hidden = state.selected.size === 0;
         mobileDock.hidden = elements.workspace.hidden || state.pages.length === 0;
         compactMoreButton.disabled = state.isBusy || state.pages.length === 0;
-        [mobileUndoButton, mobileRedoButton, mobileSearchButton, ...dockProxyButtons].forEach((button) => {
+        [mobileUndoButton, mobileRedoButton, ...dockProxyButtons].forEach((button) => {
           button.disabled = Boolean(button._sourceButton?.disabled);
         });
       }
