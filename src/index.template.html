@@ -1365,6 +1365,10 @@
       .toolbar-spacer { flex-basis: 0; }
       .zoom-control input { width: 70px; }
     }
+    /* Keep Search visible at the full-toolbar breakpoint without horizontal scrolling. */
+    @media (1100px < width <= 1220px) {
+      .toolbar, .toolbar-group { gap: 5px; }
+    }
     #compactMoreButton { display: none; }
     @media (761px <= width <= 1100px) {
       .toolbar, .toolbar-group { gap: 4px; }
