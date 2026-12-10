@@ -92,7 +92,7 @@ A selection move keeps rotations, image placement, and selection intact and can 
 
 ### Search page text
 
-Open the magnifying glass in the toolbar, or choose **More → Search page text** on a phone. One search covers all loaded PDFs.
+Open the magnifying glass in the toolbar on desktop or mobile. One search covers all loaded PDFs.
 
 - **Select matches** replaces the current selection with every matching page.
 - **Extract to PDF** saves every match in workspace order without changing the selection. It uses the filename and settings in the save bar.

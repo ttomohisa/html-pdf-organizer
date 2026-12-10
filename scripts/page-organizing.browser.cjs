@@ -278,11 +278,10 @@ async function runPageSearch(browser) {
         name:'search-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(data,'base64')
       })));
       await count(page,4,0);
+      const searchButton = page.locator(width < 761 ? '.mobile-dock-top button[aria-controls="pageSearchDialog"]' : '#pageSearchButton');
+      assert.equal(await searchButton.locator('svg circle').count(), 1, 'The toolbar uses a magnifying glass on both layouts');
       const open = async () => {
-        if (width < 761) {
-          await page.locator('.mobile-dock-actions button[aria-controls="extraEditActions"]').click();
-          await page.locator('#extraEditActions button').filter({hasText:'ページ内の文字列検索'}).click();
-        } else await page.locator('#pageSearchButton').click();
+        await searchButton.click();
         await page.locator('#pageSearchInput').waitFor();
       };
       const search = async query => {
@@ -295,6 +294,10 @@ async function runPageSearch(browser) {
       };
       await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
       await count(page,4,1);
+      if (width < 761) {
+        const dock = page.locator('.mobile-edit-dock');
+        assert.ok(await dock.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'The selected-page mobile toolbar fits with Search');
+      }
       await open();
       assert.equal(await page.locator('#pageSearchInput').evaluate(input => document.activeElement === input),true);
       await search('no such phrase');
@@ -321,6 +324,7 @@ async function runPageSearch(browser) {
         const dock = page.locator('.mobile-edit-dock');
         await dock.locator('button[aria-controls="extraEditActions"]').click();
         assert.equal(await more.getByRole('button',{name:'選択解除',exact:true}).count(), 0, 'Mobile More does not duplicate Clear selection');
+        assert.equal(await more.getByRole('button',{name:'ページ内の文字列検索',exact:true}).count(), 0, 'Mobile More does not duplicate Search');
         await page.keyboard.press('Escape');
         await dock.getByRole('button',{name:'選択解除',exact:true}).click();
       } else {

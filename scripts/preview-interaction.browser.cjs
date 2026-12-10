@@ -57,6 +57,15 @@ async function exercise(browser, buffer, width, height, mobile) {
         (!isMobile || header.getBoundingClientRect().bottom < 0);
     }, mobile, { timeout: 15000 });
     const editingBar = page.locator(mobile ? '.mobile-edit-dock' : '.toolbar');
+    assert.ok(await page.locator('#pagesGrid > :is(.page-card,.add-pdf-card)').evaluateAll(elements => {
+      const heights = elements.map(card => card.getBoundingClientRect().height);
+      return Math.max(...heights) - Math.min(...heights) <= 1;
+    }), 'The add-file card has the same height even on a row of its own');
+    const [cardChooser] = await Promise.all([
+      page.waitForEvent('filechooser'), page.locator('#pagesGrid > .add-pdf-card').click()
+    ]);
+    assert.ok(cardChooser.isMultiple());
+
     assert.deepEqual(await editingBar.evaluate(bar => {
       const inner = bar.querySelector('.mobile-dock-actions, #undoButton');
       return [
@@ -518,9 +527,9 @@ async function screenshotAndSplitSettings(browser) {
       for (const width of mobile ? [320, 393] : [900, 1360]) {
         await page.setViewportSize({width, height:852});
         const cards = page.locator('.page-card');
-        const heights = await cards.evaluateAll(elements => elements.map(card => card.getBoundingClientRect().height));
+        const heights = await page.locator('#pagesGrid > :is(.page-card,.add-pdf-card)').evaluateAll(elements => elements.map(card => card.getBoundingClientRect().height));
         assert.ok(Math.max(...heights) - Math.min(...heights) <= 1,
-          `Mixed image and PDF cards have the same height at ${width}px (${lang}): ${heights}`);
+          `Mixed image, PDF and add-file cards have the same height at ${width}px (${lang}): ${heights}`);
         const layout = cards.last().locator('.image-layout-select');
         await layout.selectOption('fill');
         assert.equal(await layout.inputValue(), 'fill');
