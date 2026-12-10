@@ -354,7 +354,9 @@ async function exercise(browser, buffer, width, height, mobile) {
     if (mobile) {
       // Mobile taps toggle individual pages without discarding an existing selection.
       await page.locator('.mobile-edit-dock').getByRole('button', { name: /その他|More/i }).click();
-      await page.locator('.mobile-tools-dialog').getByRole('button', { name: /選択解除|Clear selection/i }).click();
+      assert.equal(await page.locator('.mobile-tools-dialog').getByRole('button', { name: /^(選択解除|Clear selection)$/i }).count(), 0, 'Clear is not duplicated in mobile More');
+      await page.locator('.mobile-tools-close').click();
+      await page.locator('.mobile-edit-dock .mobile-clear-selection').click();
       assert.deepEqual(await selectedNumbers(), [], 'Clear removes the previous multi-selection');
     }
     await page.locator('.page-card').first().locator('.thumb-frame').click();
