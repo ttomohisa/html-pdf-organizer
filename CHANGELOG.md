@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0 - 2026-12-14
+
+- Group save settings, use switches for page numbers and compression, and open settings in a bottom sheet on phones.
+- Preview split filenames and page ranges, switch scope directly and adjust automatic boundaries on demand.
+- Label desktop actions as space allows and show the active Pages or Files view.
+- Identify sources by color and letter across views and simplify four-column phone thumbnails.
+
 ## 1.12.0 - 2026-12-14
 
 - Split all pages or only selected pages. Keep split points and filenames in memory when closing the dialog, separately for each scope.
