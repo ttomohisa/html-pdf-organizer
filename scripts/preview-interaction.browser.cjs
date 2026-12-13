@@ -120,7 +120,10 @@ async function exercise(browser, buffer, width, height, mobile) {
         }
       }
       await page.setViewportSize(originalViewport);
-      const selectAll = page.locator('#selectAllButton');
+      for (const id of ['rotateLeftButton','rotateRightButton','deleteButton','undoButton','redoButton','pageSearchButton','compactMoreButton']) {
+      assert.ok(await page.locator('#'+id+' .button-label').isVisible(), id+' has a visible desktop caption');
+    }
+    const selectAll = page.locator('#selectAllButton');
       const beforeSelection = await selectAll.boundingBox();
       await selectAll.click();
       const afterSelection = await selectAll.boundingBox();

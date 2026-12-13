@@ -48,7 +48,11 @@ async function run(browser) {
     await count(page,3,0);
     // Partial file selection is represented accurately and can be toggled from either language.
     await page.locator('.page-card').first().locator('.thumb-frame').click();
+    assert.equal(await page.locator('.page-card .source-tag').count(), 0);
     await page.locator('#workspaceViewToggle').click();
+    assert.equal(await page.locator('#workspaceViewToggle').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#workspacePagesButton').getAttribute('aria-pressed'),'false');
+    assert.equal(await page.locator('.source-row > svg').count(), 2);
     const firstSource = page.locator('.source-row').filter({hasText:'source-0.pdf'});
     assert.equal(await firstSource.getAttribute('aria-pressed'),'mixed');
     assert.equal(await firstSource.locator('.source-row-state').innerText(),'1/2');
@@ -61,7 +65,7 @@ async function run(browser) {
     await firstSource.click();
     assert.equal(await firstSource.getAttribute('aria-pressed'),'false');
     await page.locator('#languageButton').click();
-    await page.locator('#workspaceViewToggle').click();
+    await page.locator('#workspacePagesButton').click();
     await count(page,3,0);
     const slider = page.locator('#zoomSlider');
     await slider.fill('120');
@@ -78,7 +82,7 @@ async function run(browser) {
     await desktopMore(page,/先頭へ移動|Move to start/i);
     assert.deepEqual(await save(page,'#saveAllButton'),[[300,500,0],[400,600,0],[700,400,0]]);
     await page.locator('#undoButton').click();
-    await page.locator('#workspaceViewToggle').click();
+    await page.locator('#workspacePagesButton').click();
     await count(page,3,1);
     assert.deepEqual(await save(page,'#saveAllButton'),[[400,600,0],[700,400,0],[300,500,0]]);
     await page.locator('#clearSelectionButton').click();
@@ -267,7 +271,10 @@ async function run(browser) {
       const card = rect('.page-card'), picker = rect('.image-layout-select');
       return grid.scrollWidth <= grid.clientWidth + 1 && picker.left >= card.left && picker.right <= card.right &&
         rect('.page-order').right <= rect('.select-indicator').left &&
-        rect('.image-rotation-label').right <= rect('.card-actions').left &&
+        rect('.source-name').width === 0 && rect('.source-page').width === 0 &&
+        !grid.querySelector('.source-tag') &&
+        rect('.thumb-frame').top >= rect('.select-indicator').bottom &&
+        rect('.thumb-frame').bottom <= rect('.card-actions').top &&
         rect('.card-actions').bottom <= picker.top;
     }), 'Four-column card controls fit a 320px screen');
     await restored.close();
@@ -293,7 +300,7 @@ async function run(browser) {
     for (let i=0;i<3;i++) {
       await large.locator('#workspaceViewToggle').click();
       assert.ok(await large.locator('#sourceView').isVisible());
-      await large.locator('#workspaceViewToggle').click();
+      await large.locator('#workspacePagesButton').click();
     }
     await first.locator('canvas').waitFor();
     assert.equal(await large.locator('.thumbnail-error').count(),0);
@@ -566,7 +573,7 @@ async function runFileReorder(browser) {
       assert.deepEqual(await save(page,'#saveAllButton'),expected([601,501,401,402]));
       await row('B').locator('.source-row').press('ArrowUp');
       assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]),'The file row supports keyboard reordering');
-      await toggle.click();
+      await (mobile ? toggle : page.locator('#workspacePagesButton')).click();
       await count(page,4,1);
       assert.deepEqual(await save(page,'#saveAllButton'),expected([501,601,401,402]));
       await toggle.click();

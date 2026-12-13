@@ -93,13 +93,13 @@ async function exerciseDesktop(browser) {
     await settings.waitFor({ timeout: 3000 });
     assert.equal(await compression.isVisible(), false, 'Save options stay tucked away until opened');
     assert.equal(await page.locator('#saveSelectedButton').isVisible(), false, 'Selection-specific save is hidden with no selection');
-    assert.equal(await compression.getAttribute('aria-pressed'), 'false');
+    assert.equal(await compression.getAttribute('aria-checked'), 'false');
     const normal = await downloadPdf(page, '#saveAllButton');
 
     await settings.click();
     assert.equal(await settings.getAttribute('aria-expanded'), 'true');
     await compression.click();
-    assert.equal(await compression.getAttribute('aria-pressed'), 'true');
+    assert.equal(await compression.getAttribute('aria-checked'), 'true');
     assert.match(await settings.getAttribute('aria-label'), /適用中/);
     await page.keyboard.press('Escape');
     assert.equal(await settings.getAttribute('aria-expanded'), 'false');
@@ -151,16 +151,16 @@ async function exerciseMobile(browser) {
     const saveSettings = page.locator('#saveOptionsButton');
     await saveSettings.click();
     await compression.click();
-    assert.equal(await compression.getAttribute('aria-pressed'), 'true');
+    assert.equal(await compression.getAttribute('aria-checked'), 'true');
     await page.keyboard.press('Escape');
     const saved = await inspectPdf(page, await downloadPdf(page, '#saveAllButton'));
     assert.equal(saved.pages.length, 1);
     assert.deepEqual(saved.images, []);
     await page.locator('.toast-message').filter({ hasText: /did not reduce/i }).waitFor();
     await saveSettings.click();
-    assert.equal(await compression.getAttribute('aria-pressed'), 'true');
+    assert.equal(await compression.getAttribute('aria-checked'), 'true');
     await compression.click();
-    assert.equal(await compression.getAttribute('aria-pressed'), 'false');
+    assert.equal(await compression.getAttribute('aria-checked'), 'false');
     console.log('PASS mobile compression toggle and text-only export');
   } finally {
     await context.close();

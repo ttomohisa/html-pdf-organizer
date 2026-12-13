@@ -67,7 +67,7 @@ Open **Save settings → Split and save** and choose **All pages** (default) or 
 - **Pages containing text** starts a new part at each matching PDF page. Image-only scans need OCR first.
 - **Bookmarks** starts a part at each distinct destination in scope, including nested bookmarks. Both text and bookmark splitting keep any pages before the first match in their own first part.
 
-Edit the proposed checkboxes to switch to manual selection. Under **Number files**, enter `Invoice_{n}` for names starting with `Invoice_001.pdf`. Individual edits take priority. Duplicate filenames receive a suffix.
+Review the output filenames and page positions before saving. Click a pencil to edit a name. Use the plus and minus buttons to change the page count. Expand **Adjust split points** and edit a checkbox to switch to manual selection. Under **Number files**, enter `Invoice_{n}` for names starting with `Invoice_001.pdf`. Individual edits take priority. Duplicate filenames receive a suffix.
 
 Closing the dialog preserves separate settings for all pages and selected pages in memory. Reopening a scope after changing its pages or order resets its settings. **Reset** clears the current scope. Reloading clears both.
 
@@ -77,15 +77,17 @@ Closing the dialog preserves separate settings for all pages and selected pages 
 
 Use **More → Add pages** to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
 
-Use the **Files / Pages** toggle in the editing toolbar to switch between the page grid and a source-file list. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, including duplicates; tap or click it again to deselect them. Partially selected files show the selected count. Use the existing move, rotation, delete, or save actions. Blank pages appear as their own source entries. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
+Choose **Pages** or **Files** on the desktop toolbar. The file list shows each source's remaining pages and their current positions. Select a file to select all its remaining pages, including duplicates; tap or click it again to deselect them. Partially selected files show the selected count. Use the existing move, rotation, delete, or save actions. Blank pages appear as their own source entries. Switching views never changes the export order. Use the existing thumbnail size slider in desktop page view.
 
 Open **More → Reorder** to reverse the page order or interleave two files. Reverse affects all pages if none are selected, or only the selected positions when two or more are selected. When interleaving, you can reverse the second file for duplex scans. Leftover pages follow the alternating pages, and pages from other files stay where they are. Undo works for both actions.
 
 Drag a file row to change its order. On a phone, touch and hold the row before moving it. Drag a selected file to move all fully selected files as a group. The other rows shift to show the drop position. If pages are interleaved, they regroup by file and a notice appears with an Undo option. The order within each file is preserved. With the file row focused, use Up or Down to move a file.
 
-On phones, tap **3 cols** in the page toolbar to choose 2, 3 or 4 columns. The default is 3. The browser remembers this preference. Changing it preserves page order and selection.
+On phones, tap **3 cols** in the page toolbar to choose 2, 3 or 4 columns. The default is 3. Four columns hide filenames and original page numbers. Open the page preview for details. The browser remembers this preference. Changing it preserves page order and selection.
 
 ### Export options
+
+**Save settings** groups save actions, page settings and file settings. Use the switches for page numbers and image compression. Rows with arrows open more options. On phones this panel opens from the bottom.
 
 Choose **Preview PDF** on the save bar, or **Save settings → Preview PDF** on a phone. Check the final paper size, margins, watermark, page numbers and image compression. If you have a selection, the preview starts with **Selected**. Switch to **All** to see the whole document. Switching generates a new PDF on your device and may take time for large files. **Save PDF** downloads the file you just previewed, including any password protection.
 

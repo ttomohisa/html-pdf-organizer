@@ -96,6 +96,9 @@ async function exercise(browser, mobile) {
     assert.equal(await filename.isVisible(), !mobile);
     await saveSettings.click();
     assert.equal(await filename.isVisible(), true);
+    assert.equal(await page.locator('#saveSheet').isVisible(), mobile);
+    assert.equal(await page.locator('#saveOptionsPanel .save-group').count(), 3);
+    assert.equal(await page.locator('#saveOptionsPanel').getByRole('switch').count(), 2);
     assert.equal(await filename.inputValue(), 'report_organized.pdf');
     if (mobile) {
       await filename.fill('revised.pdf');
@@ -192,7 +195,7 @@ async function exercise(browser, mobile) {
     await page.locator('#pageNumbersButton').click();
     assert.equal(await page.locator('#pageNumbersExportNote').isVisible(), true);
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#pageNumbersButton').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#pageNumbersButton').getAttribute('aria-checked'), 'true');
     const cardNumbers = page.locator('.thumb-frame .thumbnail-page-number-layer');
     await cardNumbers.first().waitFor({ timeout: 3000 });
     await page.waitForFunction(() => document.querySelectorAll('.thumbnail-page-number-layer').length === 2);
@@ -263,7 +266,7 @@ async function exercise(browser, mobile) {
     if (!mobile) {
       await page.locator('#saveOptionsButton').click();
       await page.locator('#pageNumbersButton').click();
-      assert.equal(await page.locator('#pageNumbersButton').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#pageNumbersButton').getAttribute('aria-checked'), 'true');
       await page.keyboard.press('Escape');
       await openSettings(page);
       await page.locator('#watermarkEnabled').check();
@@ -284,7 +287,7 @@ async function exercise(browser, mobile) {
       await openSettings(page);
       assert.equal(await page.locator('#watermarkEnabled').isChecked(), false);
       assert.notEqual(await page.locator('#watermarkText').inputValue(), 'Private recipient');
-      assert.equal(await page.locator('#pageNumbersButton').getAttribute('aria-pressed'), 'false');
+      assert.equal(await page.locator('#pageNumbersButton').getAttribute('aria-checked'), 'false');
     }
     assert.deepEqual(errors, []);
     console.log('PASS offline watermark preview and export (' + (mobile ? 'mobile' : 'desktop') + ')');
