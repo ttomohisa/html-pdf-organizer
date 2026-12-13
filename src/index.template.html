@@ -407,6 +407,8 @@
       background: var(--surface);
       box-shadow: var(--shadow-sm);
       cursor: grab;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
       user-select: none;
       touch-action: manipulation;
       transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease, background .15s ease, opacity .15s ease;
@@ -643,6 +645,9 @@
       box-shadow: 0 2px 11px rgba(0, 0, 0, .16);
     }
 
+    /* Touch events keep their original target. Keep it on the frame even
+       when a placeholder or rendered thumbnail is replaced mid-gesture. */
+    .thumb-frame > :is(canvas, .thumb-placeholder, .pptx-slide-shell) { pointer-events: none; }
     .thumb-frame > canvas, .thumb-frame > .pptx-slide-shell { grid-area: 1 / 1; }
     .thumb-frame > :is(.thumbnail-watermark-layer, .thumbnail-page-number-layer) {
       position: relative;
@@ -2420,7 +2425,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.13.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.13.1</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2947,7 +2952,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.13.0</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.13.1</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -8302,9 +8307,12 @@ SOFTWARE.</pre>
     });
 
     elements.pagesGrid.addEventListener("touchstart", (event) => {
-      if (event.touches.length !== 1 || Date.now() < state.suppressClickUntil) return;
+      if (event.touches.length !== 1 || pointerDrag) return;
       const touch = event.changedTouches[0];
       if (!touch) return;
+      // A new finger is a fresh gesture, even during the previous drop's
+      // compatibility-click suppression window.
+      state.suppressClickUntil = 0;
       preparePointerDrag({ target: event.target, button: 0, isPrimary: true,
         pointerId: touch.identifier, pointerType: "touch",
         clientX: touch.clientX, clientY: touch.clientY });
@@ -8349,9 +8357,15 @@ SOFTWARE.</pre>
 
     window.addEventListener("touchend", (event) => {
       if (!pointerDrag || pointerDrag.pointerType !== "touch") return;
-      if (!Array.from(event.changedTouches).some(touch => touch.identifier === pointerDrag.pointerId)) return;
-      finishPointerDrag({ pointerId: pointerDrag.pointerId }, false);
-    }, { capture: true, passive: true });
+      const touch = Array.from(event.changedTouches).find(item => item.identifier === pointerDrag.pointerId);
+      if (!touch) return;
+      if (pointerDrag.active) {
+        if (event.cancelable) event.preventDefault();
+        // A fast release can precede the frame queued by the last touchmove.
+        pointerDrag.dropIndex = getDropIndex(touch.clientX, touch.clientY, pointerDrag.movingIds);
+      }
+      finishPointerDrag(touch, false);
+    }, { capture: true, passive: false });
 
     window.addEventListener("touchcancel", (event) => {
       if (!pointerDrag || pointerDrag.pointerType !== "touch") return;
@@ -9102,6 +9116,8 @@ SOFTWARE.</pre>
         const cards = Array.from(elements.pagesGrid.querySelectorAll(".page-card"));
         dragLayoutSnapshot = {
           scrollY: window.scrollY,
+          sourceIndex: cards.indexOf(card),
+          cards: new Map(cards.map(item => [item.dataset.pageId, item])),
           ids: cards.map((item) => item.dataset.pageId),
           rects: new Map(cards.map((item) => {
             const rect = item.getBoundingClientRect();
@@ -9140,7 +9156,7 @@ SOFTWARE.</pre>
 
       function applyLiveSortTransforms(insertionIndex, movingIds) {
         if (!dragLayoutSnapshot) return;
-        const fullIds = dragLayoutSnapshot.ids.filter((id) => elements.pagesGrid.querySelector(`.page-card[data-page-id="${CSS.escape(id)}"]`));
+        const fullIds = dragLayoutSnapshot.ids;
         const movingInOrder = fullIds.filter((id) => movingIds.has(id));
         const remainingIds = fullIds.filter((id) => !movingIds.has(id));
         const targetIndex = Math.max(0, Math.min(insertionIndex, remainingIds.length));
@@ -9150,16 +9166,17 @@ SOFTWARE.</pre>
           ...remainingIds.slice(targetIndex)
         ];
 
+        const positions = new Map(previewOrder.map((id, index) => [id, index]));
         const slotRects = fullIds.map((id) => stableRect(id));
         fullIds.forEach((id, currentIndex) => {
-          const card = elements.pagesGrid.querySelector(`.page-card[data-page-id="${CSS.escape(id)}"]`);
+          const card = dragLayoutSnapshot.cards.get(id);
           if (!card) return;
           if (movingIds.has(id)) {
             card.classList.remove("sort-shifted");
             card.style.removeProperty("transform");
             return;
           }
-          const nextIndex = previewOrder.indexOf(id);
+          const nextIndex = positions.get(id);
           const from = slotRects[currentIndex];
           const to = slotRects[nextIndex];
           if (!from || !to || nextIndex < 0) return;
@@ -9180,7 +9197,7 @@ SOFTWARE.</pre>
           .map((id, index) => ({
             id,
             index,
-            card: elements.pagesGrid.querySelector(`.page-card[data-page-id="${CSS.escape(id)}"]`),
+            card: dragLayoutSnapshot.cards.get(id),
             rect: stableRect(id)
           }))
           .filter((item) => item.card && item.rect);
@@ -9222,7 +9239,13 @@ SOFTWARE.</pre>
 
           insertionIndex = selectedRow.items.at(-1).index + 1;
           for (const candidate of selectedRow.items) {
-            if (clientX < candidate.rect.left + candidate.rect.width / 2) {
+            // A finger covers the middle of the target. Landing near its
+            // center should swap adjacent pages in either direction.
+            let boundary = .5;
+            if (pointerDrag?.pointerType === "touch") {
+              boundary = dragLayoutSnapshot.ids.indexOf(candidate.id) > dragLayoutSnapshot.sourceIndex ? .35 : .65;
+            }
+            if (clientX < candidate.rect.left + candidate.rect.width * boundary) {
               candidate.card.classList.add("drop-before");
               insertionIndex = candidate.index;
               break;

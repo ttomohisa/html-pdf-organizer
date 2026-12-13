@@ -40,7 +40,8 @@ function harness(filename) {
     refreshSelectionUi() {}, renderGrid() { trace.push(['render']); },
     pushHistory: snapshot => history.push(snapshot),
     createPointerDragPreview() { previewCount++; return { style: {},remove(){previewCount=Math.max(0,previewCount-1)} }; },
-    requestPointerDragFrame() { vm.runInContext('if(pointerDrag?.active) pointerDrag.dropIndex = pointerDrag.latestPoint.clientX > 200 ? 4 : 0;', ctx); }
+    getDropIndex: x => x > 200 ? 4 : 0,
+    requestPointerDragFrame() { vm.runInContext('if(pointerDrag?.active) pointerDrag.dropIndex = getDropIndex(pointerDrag.latestPoint.clientX);', ctx); }
   });
   const names = ['cancelPointerDrag','cleanupDragVisuals','beginPointerDrag','finishPointerDrag'];
   if(source.includes('function preparePointerDrag(')) names.push('preparePointerDrag');
@@ -67,13 +68,22 @@ function harness(filename) {
     hold() { advance(210); },
     nextGesture() { advance(500); },
     move(x=300,y=40,extra={}) { emit('grid','pointermove',{clientX:x,clientY:y}); return emit('grid','touchmove',{ touches:[touch(41,x,y)], changedTouches:[touch(41,x,y)], ...extra }); },
-    end(id=41) { emit('window','touchend',{ touches:[], changedTouches:[touch(id)] }); },
+    end(id=41,x=ctx.getDrag()?.latestPoint.clientX) { return emit('window','touchend',{ touches:[], changedTouches:[touch(id,x)] }); },
     cancel(id=41) { emit('window','touchcancel',{ touches:[], changedTouches:[touch(id)] }); },
     drag:()=>ctx.getDrag(), layout:()=>ctx.getLayout(), ghosts:()=>previewCount, cancelEdit:()=>ctx.cancelDrag(), timers:()=>timers.size,
     order:()=>Array.from(state.pages,p=>p.id) };
 }
 for(const filename of targets) {
   const prefix=path.relative(root,filename)+': ';
+  test(prefix+'touch release uses the final point and allows another immediate gesture',()=>{
+    const h=harness(filename); h.fingerDown(); h.hold(); h.move(80);
+    assert.equal(h.end(41,300).prevented,true);
+    assert.deepEqual(h.order(),['A','D','E','F','B','C']);
+    h.fingerDown(); h.hold(); assert.ok(h.drag()?.active);
+    h.move(300); h.end(41,20);
+    assert.deepEqual(h.order(),['B','C','A','D','E','F']);
+    h.fingerDown(); assert.equal(h.end().prevented,false,'Short taps still select');
+  });
   test(prefix+'held touch survives pointer cancellation and finishes with its own touch identifier',()=>{
     const h=harness(filename); h.fingerDown(); h.hold(); assert.ok(h.drag()?.active);
     // A simulated browser pointer-stream handoff, not a captured Android trace.
