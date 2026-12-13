@@ -67,7 +67,11 @@ Open **More → Reorder** to reverse the page order or interleave two files. Rev
 
 Drag a file row to change its order. On a phone, touch and hold the row before moving it. Drag a selected file to move all fully selected files as a group. The other rows shift to show the drop position. If pages are interleaved, they regroup by file and a notice appears with an Undo option. The order within each file is preserved. With the file row focused, use Up or Down to move a file.
 
+On phones, tap **3 cols** in the page toolbar to choose 2, 3 or 4 columns. The default is 3. The browser remembers this preference. Changing it preserves page order and selection.
+
 ### Export options
+
+Choose **Preview PDF** on the save bar, or **Save settings → Preview PDF** on a phone. Check the final paper size, margins, watermark, page numbers and image compression. If you have a selection, the preview starts with **Selected**. Switch to **All** to see the whole document. Switching generates a new PDF on your device and may take time for large files. **Save PDF** downloads the file you just previewed, including any password protection.
 
 Open **Save settings** to see total and selected page counts, current paper size, and whether watermark, page numbers, image compression, and password protection are enabled. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.
 
@@ -75,7 +79,7 @@ Open **Save settings** to see total and selected page counts, current paper size
 
 **PDF information** lets you set the exported title, author, subject and keywords. Blank fields are not saved. By default, the source PDF’s title and author are not carried over. Choose **Remove information** to omit document-level metadata. This does not redact text or images on the pages.
 
-**Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and previews retain the original sizes. Supported links are preserved when standardizing sizes; forms and other annotations are not. This setting also applies to selected-page and split exports.
+**Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and individual page previews retain the original sizes. Fitting pages preserves supported links and removes forms and other annotations. This setting also applies to selected-page and split exports.
 
 Turn on **Page numbers** to add a number such as `1 / 24` at the bottom center. The page cards and preview show numbers for the full list. Saving selected pages numbers just those pages, starting at 1.
 
@@ -102,8 +106,9 @@ A selection move keeps rotations, image placement, and selection intact and can 
 
 Open the magnifying glass in the toolbar, or choose **More → Search page text** on a phone. Use the magnifying glass next to the input to run the search. Search covers the PDF pages still in the workspace.
 
-- **Select matches** replaces the current selection with every matching page.
-- **Extract to PDF** saves every match in workspace order without changing the selection. It uses the filename and settings in the save bar.
+- Each matching page shows the first match in context. Use the preview button on the right to inspect a page, then close the preview to return to your results. You can load 50 more results at a time.
+- All matches start checked, including those beyond the first 50. Uncheck any pages to exclude. **Select in list** replaces the workspace selection with the checked pages.
+- **Extract to PDF** saves only the checked pages in workspace order without changing the selection. It uses the filename and settings in the save bar.
 - Search needs text in the PDF. Run OCR first for image-only scans. Imported image files and PowerPoint slides are not searched.
 
 ### Keyboard shortcuts

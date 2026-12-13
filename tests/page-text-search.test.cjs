@@ -43,4 +43,21 @@ for (const file of ['src/index.template.html', 'pdf-organizer.html']) {
     const cancelled = await h.searchPdfPages(pages, documents, 'paid', () => active, () => { active = false; });
     assert.equal(cancelled,null);
   });
+  test(file + ': returns a short case-preserving excerpt around the first literal match', async () => {
+    const h = harness();
+    const search = async (items, query) => {
+      const doc = { async getPage() { return { async getTextContent() { return {items}; } }; } };
+      const result = await h.searchPdfPages([{id:'a',docId:'pdf',pageIndex:0}], new Map([['pdf',{pdfjsDoc:doc}]]), h.normalizePageSearchText(query), () => true);
+      return result.hits[0].snippet;
+    };
+    const snippet = await search([{str:'Paid <Bill> ＵＳＤ '},{str:'[A+B] and [A+B].'}], '[a+b]');
+    assert.equal(snippet.before,'Paid <Bill> USD ');
+    assert.equal(snippet.match,'[A+B]');
+    assert.equal(snippet.after,' and [A+B].');
+    const long = await search([{str:'😀'.repeat(500)+'ユー',hasEOL:true},{str:'ザー設定'+'確認'.repeat(500)}], 'ユーザー設定');
+    assert.equal(long.match,'ユーザー設定');
+    assert.match(long.before,/^…😀+$/u);
+    assert.ok(long.before.length <= 90);
+    assert.ok(long.after.endsWith('…') && long.after.length <= 90);
+  });
 }
