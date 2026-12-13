@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.0 - 2026-12-13
+
+- Preview the generated PDF for all pages or the current selection, then download the same file with the chosen paper size, numbering, watermark, compression and password settings.
+- Show excerpts for PDF text matches. Preview individual pages, choose the results to select or extract, and show more than 50 matches.
+- Choose two, three or four columns in the mobile page grid. Remember the column count on this device.
+
 ## 1.10.0 - 2026-12-10
 
 - Keep the desktop footer near the bottom when only a few cards are shown.

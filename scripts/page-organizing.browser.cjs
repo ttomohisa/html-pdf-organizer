@@ -134,6 +134,9 @@ async function run(browser) {
     await page.setViewportSize({width:390,height:844});
     await page.locator('.mobile-edit-dock[data-selection="true"]').waitFor({state:'visible'});
     const mobileToggle = page.locator('#mobileWorkspaceViewToggle');
+    const mobileColumns = page.locator('#mobilePageColumns');
+    assert.equal(await mobileColumns.getAttribute('aria-label'), 'ページ一覧の列数');
+    assert.equal(await mobileColumns.inputValue(), '3');
     await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
     const guide = page.locator('#workspaceGuide');
     const guideBefore = await guide.boundingBox();
@@ -143,6 +146,7 @@ async function run(browser) {
     assert.equal(await mobileToggle.evaluate(el=>getComputedStyle(el).borderTopColor),'rgba(0, 0, 0, 0)');
     await mobileToggle.click();
     assert.ok(await page.locator('#sourceView').isVisible());
+    assert.ok(await mobileColumns.isHidden(), 'Columns are only available in the page grid');
     assert.match(await guide.innerText(), /タップで選択.*長押しして並べ替え/);
     assert.deepEqual(await guide.boundingBox(), guideBefore, 'Switching views keeps the guide in the same row');
     assert.deepEqual(await page.locator('.mobile-edit-dock').boundingBox(), dockBefore, 'Switching views does not move the dock');
@@ -225,6 +229,48 @@ async function run(browser) {
         return b.left>=bounds.left && b.right<=bounds.right;
       });
     }), 'Paper summary does not push save buttons outside the 320px bar');
+    const columns = p => p.locator('#pagesGrid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    const selectedBeforeResize = await page.locator('.page-card.selected .page-order').allTextContents();
+    for (const size of [2,4]) {
+      await mobileColumns.selectOption(String(size));
+      assert.equal(await columns(page), size);
+      await page.locator('.thumb-frame canvas').first().waitFor();
+      assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), selectedBeforeResize);
+    }
+    await mobileToggle.click();
+    await mobileToggle.click();
+    assert.equal(await columns(page), 4);
+    await page.locator('#languageButton').click();
+    assert.equal(await mobileColumns.getAttribute('aria-label'), 'Page grid columns');
+    assert.equal(await mobileColumns.locator('option:checked').innerText(), '4 cols');
+    assert.ok(await dock.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.offsetHeight<=100), 'English dock fits at 320px');
+    await page.setViewportSize({width:1280,height:800});
+    assert.ok(await mobileColumns.isHidden());
+    assert.equal(await slider.inputValue(), '250', 'Mobile columns preserve desktop zoom');
+    await page.locator('#languageButton').click();
+    const restored = await context.newPage();
+    await restored.setViewportSize({width:320,height:620});
+    await restored.goto(app);
+    await restored.locator('#initialDropIcon svg').waitFor();
+    const image = await restored.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1]);
+    await restored.locator('#fileInput').setInputFiles([
+      {name:'photo.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')},
+      {name:'report.pdf',mimeType:'application/pdf',buffer:Buffer.from(fixtures[0],'base64')}
+    ]);
+    await count(restored,3,0);
+    assert.equal(await columns(restored), 4, 'Explicit column preference survives reopening');
+    await restored.locator('.page-card .thumb-frame').first().click({position:{x:15,y:36}});
+    await restored.locator('.mobile-dock-button[data-label-key="rotateRight"]').click();
+    await restored.locator('.image-layout-select').selectOption('fill');
+    assert.ok(await restored.locator('#pagesGrid').evaluate(grid => {
+      const rect = selector => grid.querySelector(selector).getBoundingClientRect();
+      const card = rect('.page-card'), picker = rect('.image-layout-select');
+      return grid.scrollWidth <= grid.clientWidth + 1 && picker.left >= card.left && picker.right <= card.right &&
+        rect('.page-order').right <= rect('.select-indicator').left &&
+        rect('.image-rotation-label').right <= rect('.card-actions').left &&
+        rect('.card-actions').bottom <= picker.top;
+    }), 'Four-column card controls fit a 320px screen');
+    await restored.close();
     // Large documents release offscreen raster thumbnails and recreate them on return.
     const large = await context.newPage();
     await large.setViewportSize({width:1280,height:800});
@@ -346,8 +392,35 @@ async function runPageSearch(browser) {
       await count(page,4,1); // Direct extraction does not replace existing selection.
       await open();
       await search('quarterly');
+      const checkboxes = page.locator('#pageSearchList input[type=checkbox]');
+      const checkAll = page.locator('#pageSearchAll');
+      assert.deepEqual(await page.locator('#pageSearchList mark').allTextContents(), ['Quarterly', 'QUARTERLY']);
+      assert.deepEqual(await page.locator('.page-search-snippet').allTextContents(), ['Quarterly report', 'QUARTERLY REPORT']);
+      await checkAll.uncheck();
+      assert.ok(await page.locator('#pageSearchSelect').isDisabled());
+      assert.ok(await page.locator('#pageSearchExtract').isDisabled());
+      await checkboxes.last().check();
+      assert.equal(await page.locator('#pageSearchChecked').textContent(), '1 / 2');
+      assert.ok(await checkAll.evaluate(el => el.indeterminate));
+      const previewHit = page.locator('#pageSearchList button').last();
+      await previewHit.click();
+      await page.locator('#previewCanvasHost canvas').first().waitFor();
+      assert.equal(await page.locator('#previewPageInput').inputValue(), '4');
+      assert.ok(await page.locator('#previewSelection').isHidden());
+      await page.keyboard.press('Escape');
+      await page.locator('#previewDialog').waitFor({state:'hidden'});
+      assert.ok(await page.locator('#pageSearchDialog').isVisible());
+      assert.ok(await previewHit.evaluate(el => el === document.activeElement));
+      assert.ok(await checkboxes.last().isChecked());
+      assert.equal(await checkboxes.first().isChecked(),false);
+      assert.deepEqual(await save(page,'#pageSearchExtract'),[[330,530,0]]);
+      await count(page,4,1);
+      assert.ok(await page.locator('.page-card').nth(1).evaluate(card => card.classList.contains('selected')));
+      await open();
+      await search('quarterly');
       await page.locator('#pageSearchInput').fill('changed');
       assert.ok(await page.locator('#pageSearchSelect').isDisabled());
+      assert.equal(await checkboxes.count(),0);
       await search('report');
       await page.locator('#pageSearchSelect').click();
       await count(page,4,2);
@@ -368,6 +441,28 @@ async function runPageSearch(browser) {
       await open();
       await page.keyboard.press('Escape');
       assert.ok(await page.locator('#pageSearchDialog').isHidden());
+      if (width > 760) {
+        const batch = await page.evaluate(async () => {
+          const pdf = await PDFLib.PDFDocument.create();
+          for (let i = 0; i < 51; i++) pdf.addPage([300+i,500]).drawText('Batch page');
+          return pdf.saveAsBase64();
+        });
+        await page.locator('#fileInput').setInputFiles({name:'batch.pdf',mimeType:'application/pdf',buffer:Buffer.from(batch,'base64')});
+        await count(page,55,0);
+        await open();
+        await search('Batch');
+        assert.equal(await checkboxes.count(),50);
+        assert.equal(await page.locator('#pageSearchChecked').textContent(),'51 / 51');
+        await checkAll.uncheck();
+        await page.locator('#pageSearchMore').click();
+        assert.equal(await checkboxes.count(),51);
+        assert.ok(await page.locator('#pageSearchMore').isHidden());
+        assert.equal(await checkboxes.last().isChecked(),false);
+        await checkboxes.last().check();
+        await page.locator('#pageSearchSelect').click();
+        await count(page,55,1);
+        assert.deepEqual(await save(page,'#saveSelectedButton'),[[350,500,0]]);
+      }
       assert.deepEqual(errors,[]);
       // PDF.js also uses virtual GETs for fonts embedded in the standalone HTML.
       const assetKeys = await page.evaluate(() => Object.keys(JSON.parse(document.getElementById('vendorPdfAssetEntriesJson').textContent)));

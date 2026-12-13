@@ -819,6 +819,105 @@ async function verifyDesktopFooter(browser) {
   } finally { await context.close(); }
 }
 
+async function verifyExportPreview(browser) {
+  for (const width of [320, 1360]) {
+    const mobile = width === 320;
+    const context = await browser.newContext({ locale: mobile ? 'ja' : 'en', offline: true,
+      viewport: { width, height: mobile ? 568 : 800 }, isMobile: mobile, hasTouch: mobile });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href);
+      await page.locator('#initialDropIcon svg').waitFor();
+      const data = await page.evaluate(async () => {
+        const pdf = await PDFLib.PDFDocument.create();
+        for (let i = 1; i <= 4; i++) {
+          const sheet = pdf.addPage([700,400]);
+          sheet.drawText('Page ' + i, {x: 32, y: 300, size: 36});
+        }
+        return pdf.saveAsBase64();
+      });
+      await page.locator('#fileInput').setInputFiles({ name: 'demo.pdf', mimeType: 'application/pdf', buffer: Buffer.from(data, 'base64') });
+      const click = selector => page.locator(selector).click();
+      const option = async selector => {
+        if (await page.locator('#saveOptionsPanel').isHidden()) await click('#saveOptionsButton');
+        await click(selector);
+      };
+      const frame = page.locator('#previewDialog.is-export[open] #previewCanvasHost canvas');
+      const open = async () => {
+        if (mobile) await option('#exportPreviewButton');
+        else await click('#exportPreviewButton');
+        await frame.waitFor();
+      };
+      const save = async () => {
+        const [download] = await Promise.all([page.waitForEvent('download'), click('#savePreviewPdf')]);
+        assert.equal(download.suggestedFilename(), 'demo_organized.pdf');
+        return fs.readFile(await download.path());
+      };
+      await page.locator('.page-card').last().waitFor();
+      await open();
+      assert.ok(await page.locator('#exportPreviewScope').isHidden());
+      assert.equal(await page.locator('#previewPageTotal').innerText(), '/ 4');
+      await page.keyboard.press('Escape');
+      for (const i of [1,3]) await page.locator('.page-card .select-indicator').nth(i).click();
+      await option('#paperSizeButton');
+      await page.locator('#paperSizeInput').selectOption('a4p');
+      await click('#paperSizeForm button[type=submit]');
+      await option('#pageNumbersButton');
+      await option('#watermarkButton');
+      await page.locator('#watermarkEnabled').check();
+      await page.locator('#watermarkText').fill('DRAFT');
+      await click('#watermarkApply');
+      await open();
+      assert.equal(await page.locator('#previewSelectedPages').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#previewPageTotal').innerText(), '/ 2');
+      assert.ok(await page.locator('#previewSelection').isHidden());
+      assert.equal(await page.locator('.preview-watermark-layer,.preview-page-number-layer').count(), 0, 'Already included in the output');
+      assert.ok(await frame.evaluate(canvas => Math.abs(canvas.width / canvas.height - 595.28 / 841.89) < .01));
+      assert.ok(await page.locator('#previewDialog').evaluate(dialog =>
+        ['.dialog-header','.preview-footer','.preview-stage'].every(selector => {
+          const el = dialog.querySelector(selector);
+          return el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+        })), 'The complete sheet and all controls fit the preview');
+      await click('#previewAllPages');
+      await page.locator('#previewAllPages[aria-pressed=true]').waitFor();
+      await frame.waitFor();
+      assert.equal(await page.locator('#previewPageTotal').innerText(), '/ 4');
+      await click('#previewSelectedPages');
+      await page.locator('#previewSelectedPages[aria-pressed=true]').waitFor();
+      await frame.waitFor();
+      await page.locator('#previewPageInput').fill('2');
+      await page.locator('#previewPageInput').press('Enter');
+      await frame.waitFor();
+      assert.ok(await page.locator('#previewNextButton').isDisabled());
+      assert.equal(await page.locator('#previewPageInput').inputValue(), '2');
+      const plain = await save();
+      const pages = await page.evaluate(async data => {
+        const pdf = await PDFLib.PDFDocument.load(data);
+        return pdf.getPages().map(sheet => [sheet.getWidth(), sheet.getHeight()]);
+      }, plain.toString('base64'));
+      assert.deepEqual(pages, [[595.28,841.89],[595.28,841.89]]);
+      assert.equal(await page.locator('.page-card.selected').count(), 2);
+      await page.locator('.page-card').first().locator('[data-action=preview]').click();
+      await page.locator('#previewCanvasHost .preview-page-number-layer').waitFor();
+      assert.ok(await page.locator('#previewSelection').isVisible(), 'A regular page preview is editable again');
+      await click('#closePreviewButton');
+      await option('#saveOptionsPasswordButton');
+      await page.locator('#outputPasswordEnabled').check();
+      await page.locator('#outputPasswordInput').fill('preview-fixture');
+      await page.locator('#outputPasswordConfirmInput').fill('preview-fixture');
+      await click('#outputPasswordForm button[type=submit]');
+      await open();
+      const encrypted = await save();
+      assert.equal(await page.evaluate(async data => (await PDFLib.PDFDocument.load(data, { ignoreEncryption:true })).isEncrypted,
+        encrypted.toString('base64')), true);
+      assert.deepEqual(errors, []);
+      console.log('PASS offline export preview, scope, final paper and protected download', width);
+    } finally { await context.close(); }
+  }
+}
+
 async function verifyLongSplitDialog(browser) {
   for (const viewport of [{width: 320, height: 640}, {width: 667, height: 340}, {width: 1280, height: 440}]) {
     const mobile = viewport.width < 761;
@@ -886,6 +985,7 @@ async function verifyLongSplitDialog(browser) {
 (async () => {
   const browser = await chromium.launch();
   try {
+    await verifyExportPreview(browser);
     await verifyDesktopFooter(browser);
     await verifyLongSplitDialog(browser);
     await verifyPdfInformationAndOnePageSplit(browser);
