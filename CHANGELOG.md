@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.1 - 2026-12-14
+
+- Keep mobile page drags active through thumbnail refreshes, accept consecutive gestures and use the finger's release position for adjacent drops.
+
 ## 1.13.0 - 2026-12-14
 
 - Group save settings, use switches for page numbers and compression, and open settings in a bottom sheet on phones.
