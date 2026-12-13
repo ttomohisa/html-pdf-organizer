@@ -292,13 +292,15 @@ async function exercise(browser, buffer, width, height, mobile) {
     assert.ok(splitIcon && splitIcon.width >= 17 && Math.abs(splitIcon.width - splitIcon.height) < 1, 'Split icon remains square');
     await page.locator('#splitButton').click();
     await page.locator('#splitBoundaries input').nth(2).check();
+    await page.locator('#splitParts input').last().fill('続き');
     assert.ok(await page.locator('#splitDialog').isVisible(), 'Checking a split boundary does not dismiss the dialog');
     await dismissBackdrop('#splitDialog');
     assert.deepEqual(await page.locator('.page-card .source-name').allTextContents(), orderBefore, 'Backdrop cancels splitting');
     await page.locator('#saveOptionsButton').click();
     await page.locator('#splitButton').click();
-    assert.equal(await page.locator('#splitBoundaries input:checked').count(), 0, 'Reopening split starts with no pending boundaries');
-    await page.locator('#splitBoundaries input').nth(2).check(); // page 4
+    assert.equal(await page.locator('#splitBoundaries input:checked').count(), 1);
+    assert.ok(await page.locator('#splitBoundaries input').nth(2).isChecked());
+    assert.equal(await page.locator('#splitParts input').last().inputValue(), '続き');
     await page.locator('#splitBoundaries input').nth(4).check(); // page 6
     const partNames = page.locator('#splitParts input');
     assert.equal(await partNames.count(), 3);

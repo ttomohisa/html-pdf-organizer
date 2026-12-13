@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.0 - 2026-12-14
+
+- Split all pages or only selected pages. Keep split points and filenames in memory when closing the dialog, separately for each scope.
+- Split by page count, source file, matching text or bookmarks. Check the resulting list positions and customize numbered PDF filenames before saving the ZIP.
+- Show a local processing notice on the mobile start screen.
+
 ## 1.11.0 - 2026-12-13
 
 - Preview the generated PDF for all pages or the current selection, then download the same file with the chosen paper size, numbering, watermark, compression and password settings.

@@ -57,7 +57,23 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 
 Use **More → Move to page** to place selected pages before or after an unselected page. The destination thumbnail helps identify the page. Undo restores the previous order. When multiple source files are present, mobile cards show their original filenames. In the preview, check or uncheck **Select page** while browsing; selection stays in sync with the list.
 
-To split the entire current page list (regardless of selection), open **Save settings → Split and save**, mark the first page of each new PDF or select **One PDF per page**, and name the parts. Save them together in a ZIP; repeated names receive a numeric suffix. Current PDF export settings apply to each part, and page numbers restart at 1 when enabled. If password protection is enabled, each PDF is encrypted with AES-256; the ZIP itself is not encrypted. With image compression enabled, the notification reports the combined PDF sizes before and after compression, before encryption if applicable.
+### Split PDFs
+
+Open **Save settings → Split and save** and choose **All pages** (default) or **Selected pages** (at least two). Numbers refer to positions in the workspace. For example, splitting selected pages 1, 3 and 5 into pairs gives one PDF with pages 1 and 3 and another with page 5.
+
+- **Manual selection** lets you mark the first page of each new PDF. **One PDF per page** marks every available boundary.
+- **Number of pages** keeps a shorter final group when needed.
+- **Source file** groups interleaved pages by file in their current relative order without changing the workspace.
+- **Pages containing text** starts a new part at each matching PDF page. Image-only scans need OCR first.
+- **Bookmarks** starts a part at each distinct destination in scope, including nested bookmarks. Both text and bookmark splitting keep any pages before the first match in their own first part.
+
+Edit the proposed checkboxes to switch to manual selection. Under **Number files**, enter `Invoice_{n}` for names starting with `Invoice_001.pdf`. Individual edits take priority. Duplicate filenames receive a suffix.
+
+Closing the dialog preserves separate settings for all pages and selected pages in memory. Reopening a scope after changing its pages or order resets its settings. **Reset** clears the current scope. Reloading clears both.
+
+**Save ZIP** applies the current settings to each PDF. Page numbers restart at 1 in each part. Password protection encrypts each PDF with AES-256. The ZIP itself is unencrypted. With compression enabled, the notification reports the combined sizes before and after compression, before encryption if applicable.
+
+### Add and reorder pages
 
 Use **More → Add pages** to duplicate each selected page immediately after its original, or insert a blank A4 or Letter page after the last selected page (at the end if none are selected). Both edits support undo.
 
