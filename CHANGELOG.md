@@ -5,7 +5,7 @@
 - Group save settings, use switches for page numbers and compression, and open settings in a bottom sheet on phones.
 - Preview split filenames and page ranges, switch scope directly and adjust automatic boundaries on demand.
 - Label desktop actions as space allows and show the active Pages or Files view.
-- Identify sources by color and letter across views and simplify four-column phone thumbnails.
+- Simplify four-column phone thumbnails.
 
 ## 1.12.0 - 2026-12-14
 

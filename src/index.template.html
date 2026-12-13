@@ -2255,25 +2255,11 @@ body.is-sorting .page-card.drag-source {
   .split-scopes span { font-size:12px; }
 }
 
-/* Stable file identity across both workspace views */
-.source-tag {
-  display:inline-grid; place-items:center; min-width:21px; padding-inline:3px; line-height:20px;
-  color:white; font-weight:700; font-size:11px; border-radius:5px; background:var(--source-color);
-}
-.source-row .source-tag { flex:none; }
-.source-row:has(.source-tag) > svg { display:none; }
-.page-card > .source-tag { position:absolute; bottom:16px; left:10px; pointer-events:none; }
-.page-card:has(.source-tag) .page-meta { padding-inline-start:30px; }
+/* Keep the end of long source filenames visible. */
 .has-multiple-sources .source-name.with-ending { display:flex; }
 .source-name.with-ending span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .source-name.with-ending span:last-child { flex:none; }
-.page-card:has(.source-tag) .thumb-frame::after {
-  content:""; position:absolute; inset:0 0 auto; height:3px; background:var(--source-color); pointer-events:none;
-}
 @media (max-width:760px) {
-  .page-card > .source-tag { left:5px; bottom:28px; font-size:10px; min-width:16px; line-height:16px; }
-  .page-card:has(.source-tag) .page-meta { padding-inline-start:1px; }
-  .has-multiple-sources .source-name { padding-inline-start:19px; }
   .pages-grid[data-mobile-columns="4"] {
     --page-card-thumb-ratio: .92;
     --page-card-meta-height: 32px;
@@ -2289,7 +2275,6 @@ body.is-sorting .page-card.drag-source {
     background:transparent; padding:0; color:var(--accent);
   }
   .pages-grid[data-mobile-columns="4"] .card-actions .icon-button { color:var(--accent); width:30px; height:30px; }
-  .pages-grid[data-mobile-columns="4"] .source-tag { bottom:calc(var(--page-card-meta-height) - 19px); left:6px; }
   .pages-grid[data-mobile-columns="4"] .image-rotation-label { display:none; }
   .pages-grid[data-mobile-columns="4"] .add-pdf-card-label { display:none; }
 }
@@ -2899,7 +2884,7 @@ body.is-sorting .page-card.drag-source {
         <h3 id="mobileHelpHeading" data-i18n="helpMobileHeading">スマホでの使い方</h3>
         <ol class="help-steps">
           <li><strong data-i18n="helpStepAdd">ファイルを追加</strong><span data-i18n="helpMobileAdd">「ファイルを選択」からPDF・画像・PowerPointを開きます。</span></li>
-          <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpMobileEdit">カードを長押しして移動します。ツールバーで2〜4列を選べます。4列ではファイル名を省略します。元ファイルは色と英字で見分けられます。</span></li>
+          <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpMobileEdit">カードを長押しして移動します。ツールバーで2〜4列を選べます。4列ではファイル名を省略します。</span></li>
           <li><strong data-i18n="helpStepSave">PDFを保存</strong><span data-i18n="helpMobileSave">「すべて保存」か「選択を保存」をタップします。「保存設定」でファイル名を変更したり、「仕上がり確認」で保存するPDFを確認したりできます。</span></li>
         </ol>
         <details class="help-disclosure">
@@ -2914,7 +2899,7 @@ body.is-sorting .page-card.drag-source {
         <h3 id="desktopHelpHeading" data-i18n="helpDesktopHeading">PCでの使い方</h3>
         <ol class="help-steps">
           <li><strong data-i18n="helpStepAdd">ファイルを追加</strong><span data-i18n="helpDesktopAdd">PDF・画像・PowerPointを枠にドロップするか、「ファイルを選択」から開きます。</span></li>
-          <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpDesktopEdit">「ページ」「ファイル」で表示を切り替えます。同じ色と英字は同じ元ファイルを示します。ドラッグで並べ替え、ツールバーで回転や削除ができます。</span></li>
+          <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpDesktopEdit">「ページ」「ファイル」で表示を切り替えます。ドラッグで並べ替え、ツールバーで回転や削除ができます。</span></li>
           <li><strong data-i18n="helpStepSave">PDFを保存</strong><span data-i18n="helpDesktopSave">「仕上がり確認」で保存後の用紙や番号を確認できます。ページを選択しているときは、全ページと選択分を切り替えられます。直接保存するには「すべて保存」か「選択ページを保存」を選びます。</span></li>
         </ol>
         <details class="help-disclosure">
@@ -3583,7 +3568,6 @@ SOFTWARE.</pre>
         increaseSize: "ページ数を増やす",
         splitResult: "{pages}ページ → PDF {count}個",
         resultName: "ファイル名を編集",
-        sourceNumber: "ファイル {number}",
         splitScope: "対象ページ",
         splitAll: "全{count}ページ",
         splitSelected: "選択した{count}ページ",
@@ -3733,10 +3717,10 @@ SOFTWARE.</pre>
         helpStepEdit: "ページを整理",
         helpStepSave: "PDFを保存",
         helpDesktopAdd: "PDF・画像・PowerPointを枠にドロップするか、「ファイルを選択」から開きます。",
-        helpDesktopEdit: "「ページ」「ファイル」で表示を切り替えます。同じ色と英字は同じ元ファイルを示します。ドラッグで並べ替え、ツールバーで回転や削除ができます。",
+        helpDesktopEdit: "「ページ」「ファイル」で表示を切り替えます。ドラッグで並べ替え、ツールバーで回転や削除ができます。",
         helpDesktopSave: "「仕上がり確認」で保存後の用紙や番号を確認できます。ページを選択しているときは、全ページと選択分を切り替えられます。直接保存するには「すべて保存」か「選択ページを保存」を選びます。",
         helpMobileAdd: "「ファイルを選択」からPDF・画像・PowerPointを開きます。",
-        helpMobileEdit: "カードを長押しして移動します。ツールバーで2〜4列を選べます。4列ではファイル名を省略します。元ファイルは色と英字で見分けられます。",
+        helpMobileEdit: "カードを長押しして移動します。ツールバーで2〜4列を選べます。4列ではファイル名を省略します。",
         helpMobileSave: "「すべて保存」か「選択を保存」をタップします。「保存設定」でファイル名を変更したり、「仕上がり確認」で保存するPDFを確認したりできます。",
         helpPageTools: "選択・移動・プレビュー",
         helpDesktopSelect: "右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
@@ -3930,7 +3914,6 @@ SOFTWARE.</pre>
         increaseSize: "Increase pages per file",
         splitResult: "{pages} pages → {count} PDFs",
         resultName: "Edit filename",
-        sourceNumber: "File {number}",
         splitScope: "Pages to split",
         splitAll: "All pages ({count})",
         splitSelected: "Selected pages ({count})",
@@ -4080,10 +4063,10 @@ SOFTWARE.</pre>
         helpStepEdit: "Organize pages",
         helpStepSave: "Save a PDF",
         helpDesktopAdd: "Drop PDFs, images, or PowerPoint files into the box, or click Choose files.",
-        helpDesktopEdit: "Choose Pages or Files. The same color and letter identify each source in both views. Drag to reorder or use the toolbar to rotate and delete pages.",
+        helpDesktopEdit: "Choose Pages or Files. Drag to reorder or use the toolbar to rotate and delete pages.",
         helpDesktopSave: "Use Preview PDF to check the final layout and numbering. If you have a selection, switch between all pages and selected pages. Use Save all or Save selected to save directly.",
         helpMobileAdd: "Tap Choose files and pick a PDF, image, or PowerPoint file.",
-        helpMobileEdit: "Touch and hold a card to move it. Choose 2, 3 or 4 columns in the toolbar. Four columns hide filenames. Colors and letters identify source files.",
+        helpMobileEdit: "Touch and hold a card to move it. Choose 2, 3 or 4 columns in the toolbar. Four columns hide filenames.",
         helpMobileSave: "Tap Save all or Save selected. Open Save settings to change the filename or use Preview PDF to check the result before saving.",
         helpPageTools: "Select, move, and preview pages",
         helpDesktopSelect: "Use the checkboxes to select several pages, or Shift-click for a range. Switch to Files to select pages by source file. In Select by page number, enter numbers like 2-5, 9. You can also choose odd or even pages, select by source file, or invert the selection.",
@@ -5003,28 +4986,6 @@ SOFTWARE.</pre>
       }
     }
 
-    // Keep a source's identifier stable through reordering, deletion and undo.
-    const sourceIds = new WeakMap();
-    const sourceColors = ["#375daf", "#ad5723", "#7653a7", "#147889", "#ab406a", "#77731b", "#48566b", "#90473e"];
-    let nextSource = 0;
-    function markSource(node, doc) {
-      if (!doc) return;
-      if (!sourceIds.has(doc)) sourceIds.set(doc, nextSource++);
-      const id = sourceIds.get(doc);
-      node.style.setProperty("--source-color", sourceColors[id % sourceColors.length]);
-      const badge = document.createElement("span");
-      badge.className = "source-tag";
-      // Letter codes distinguish source identifiers from numeric page positions.
-      let code = "";
-      for (let n = id + 1; n > 0; n = Math.floor((n - 1) / 26)) {
-        code = String.fromCharCode(65 + (n - 1) % 26) + code;
-      }
-      badge.textContent = code;
-      badge.title = t("sourceNumber", {number:code}) + " · " + doc.name;
-      badge.setAttribute("aria-label", badge.title);
-      node.prepend(badge);
-    }
-
     function createPageCard(item, index) {
       const doc = state.documents.get(item.docId);
       const card = document.createElement("article");
@@ -5129,7 +5090,6 @@ SOFTWARE.</pre>
       meta.append(details);
 
       card.append(frame, order, indicator, actions, meta);
-      if (elements.pagesGrid.classList.contains("has-multiple-sources")) markSource(card, doc);
       return card;
     }
 
@@ -5161,7 +5121,6 @@ SOFTWARE.</pre>
       for (const task of pdfThumbnailTasks) task.cancel();
       disposeThumbnailPptxHandles();
       state.renderQueue.length = 0;
-      if (!state.pages.length && !state.history.length && !state.future.length) nextSource = 0;
       elements.pagesGrid.classList.toggle("has-images", state.pages.some(page => state.documents.get(page.docId)?.kind === "image"));
       elements.pagesGrid.classList.toggle("has-multiple-sources", new Set(state.pages.map(page => page.docId)).size > 1);
       const fragment = document.createDocumentFragment();
@@ -9865,7 +9824,6 @@ SOFTWARE.</pre>
           const b=document.createElement("button");b.type="button";b.className="source-row";b.dataset.sourceId=docId;b.disabled=state.isBusy;
           b.setAttribute("aria-pressed", all ? "true" : count ? "mixed" : "false");
           b.innerHTML=icons.file+'<span class="source-row-copy"><span class="source-row-name"></span><span class="source-row-detail"></span></span><span class="source-row-state"></span>';
-          if (groups.size > 1) markSource(b, doc);
           b.querySelector(".source-row-name").textContent=doc?.name||"PDF";
           b.querySelector(".source-row-detail").textContent=label(group.ids.length+"ページ · 現在の順番 "+ranges(group.positions),group.ids.length+" pages · Positions "+ranges(group.positions));
           b.querySelector(".source-row-state").textContent=all?label("選択済み","Selected"):count?count+"/"+group.ids.length:label("選択","Select");
