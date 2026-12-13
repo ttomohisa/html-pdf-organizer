@@ -41,7 +41,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path test-results/mobile-label | Out-Null
           $env:PDF_ORGANIZER_SCREENSHOTS = "test-results/mobile-label/watermark"
           $failed = @()
-          foreach ($suite in @("mobile-label", "preview-interaction", "watermark", "image-compression", "page-organizing")) {
+          foreach ($suite in @("mobile-label", "preview-interaction", "watermark", "image-compression", "page-organizing", "auto-split")) {
             Write-Host "Running $suite browser regression"
             node "scripts/$suite.browser.cjs" 2>&1 | Tee-Object -FilePath "test-results/mobile-label/$suite.log"
             if ($LASTEXITCODE -ne 0) { $failed += $suite }

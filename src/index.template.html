@@ -219,6 +219,7 @@
       margin-bottom: 12px;
     }
     .initial-overview[hidden] { display: none !important; }
+    .mobile-privacy { display: none; }
     .overview-copy { min-width: 0; }
     .overview-summary {
       margin: 0;
@@ -1395,14 +1396,36 @@
     .preview-loading[hidden], .preview-error[hidden] { display: none; }
     .preview-loading .spinner { margin: 0; }
     #splitDialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-    #splitDialog .dialog-body { min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+    #splitDialog .dialog-body { min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; }
     .split-boundaries { max-height: min(32dvh, 260px); overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
     .split-boundaries label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
     .split-boundaries label:last-child { border-bottom: 0; }
-    .split-boundaries input { flex: none; accent-color: #16624F; }
+    .split-boundaries input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
     .split-boundaries span { min-width: 0; overflow-wrap: anywhere; }
     .split-parts { display: grid; gap: 8px; }
-    .split-shortcuts { display:flex; align-items:center; gap:8px; margin:0 0 10px; }
+    #splitDialog .dialog-body:has(#splitParts:empty) :is(.split-names, #splitPatternRow, [data-i18n="splitSettings"]) { display: none; }
+    #splitDialog p { margin: 8px 0; font-size: 13px; }
+    .split-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+    .split-fields label, .split-rule { font-size: 13px; font-weight: 600; min-width: 0; }
+    .split-fields select, .split-rule input { margin-top: 4px; font-weight: 400; }
+    .split-rule:not([hidden]) { display: block; margin-top: 10px; }
+    .split-shortcuts { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:10px 0; }
+    .split-shortcuts .button, #splitNaming { min-height: 42px; }
+    #splitReset { margin-left: auto; }
+    #splitStatus { color: var(--accent); font-weight: 600; }
+    #splitParts label { min-width: 0; overflow-wrap: anywhere; }
+    #splitDialog .dialog-actions { align-items: center; flex-wrap: wrap; padding: 10px 14px; }
+    #splitSummary { margin-right: auto; font-weight: 650; font-size: 13px; }
+    #splitDialog .dialog-actions .button { padding-inline: 8px; min-height: 42px; }
+    #splitDialog .password-input { min-width: 0; width: 100%; }
+    #splitDialog .split-names { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 12px; }
+    #splitDialog .split-names p { color: var(--text); font-weight: 650; }
+    @media (max-width: 480px) {
+      #splitDialog .dialog-body { padding: 12px; }
+      #splitDialog .password-input { font-size: 16px; }
+      #splitDialog .dialog-actions { gap: 4px; padding: 8px; }
+      #splitDialog .dialog-actions .button { font-size: 12px; }
+    }
     .split-shortcuts .button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
     .pdf-metadata-fields { display:grid; gap:9px; margin:12px 0; }
     .pdf-metadata-fields[hidden] { display:none; }
@@ -1511,8 +1534,8 @@
       .language-button { min-width: 43px; padding-inline: 8px; }
       .main { padding-top: 12px; }
       .initial-overview { gap: 8px; margin-bottom: 8px; }
-      .overview-summary { font-size: 12px; }
-      .privacy-promise { margin-top: 8px; padding: 6px 0; font-size: 10px; }
+      .overview-summary { font-size: 12px; text-wrap: balance; }
+      .mobile-privacy { display: block; margin: 4px 0 0; color: var(--accent); font-size: 12px; }
       .drop-zone { min-height: 144px; padding: 20px 16px; }
       .drop-hint { display: none; }
       #helpDialog {
@@ -2136,6 +2159,7 @@ body.is-sorting .page-card.drag-source {
     <div class="initial-overview" id="initialOverview">
       <div class="overview-copy">
         <p class="overview-summary" data-i18n="overviewSummary">PDF・画像・PowerPointを1つのPDFにまとめられます。</p>
+        <p class="mobile-privacy" data-i18n="mobilePrivacy">ファイルは端末内だけで処理されます。</p>
       </div>
       <div class="privacy-promise"><span id="shieldIcon" aria-hidden="true"></span><span data-i18n="privacyNote">完全ローカル処理</span></div>
     </div>
@@ -2249,7 +2273,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.11.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.12.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2295,14 +2319,44 @@ body.is-sorting .page-card.drag-source {
   <dialog id="splitDialog" aria-labelledby="splitTitle">
     <div class="dialog-header"><h2 id="splitTitle" data-i18n="splitSave">分割して保存</h2><button class="dialog-close" id="splitClose" type="button" data-i18n-aria-label="close"></button></div>
     <div class="dialog-body">
-      <p data-i18n="splitHint">次のPDFが始まるページにチェックを付けてください。</p>
-      <div class="split-shortcuts"><button class="button" id="splitOnePageButton" type="button" aria-pressed="false" data-i18n="splitOnePage">1ページずつ</button></div>
+      <div class="split-fields">
+        <label><span data-i18n="splitScope">対象ページ</span>
+          <select class="password-input" id="splitScope"><option value="all"></option><option value="selected"></option></select>
+        </label>
+        <label><span data-i18n="splitMethod">分割方法</span>
+          <select class="password-input" id="splitMethod">
+            <option value="manual" data-i18n="splitManual">手動で指定</option>
+            <option value="interval" data-i18n="splitInterval">指定ページ数ごと</option>
+            <option value="source" data-i18n="splitSource">元ファイルごと</option>
+            <option value="text" data-i18n="splitText">指定文字列を含むページから</option>
+            <option value="bookmarks" data-i18n="splitBookmarks">しおりごと</option>
+          </select>
+        </label>
+      </div>
+      <label class="split-rule" hidden><span data-i18n="splitSize">1ファイルのページ数</span>
+        <input class="password-input" type="number" id="splitSize" inputmode="numeric" min="1" step="1" value="2">
+      </label>
+      <label class="split-rule" hidden><span data-i18n="splitQuery">検索する文字列（文字情報のあるPDFのみ）</span>
+        <input class="password-input" type="search" id="splitQuery" maxlength="200" autocomplete="off">
+      </label>
+      <div class="split-shortcuts">
+        <button class="button" id="splitOnePageButton" type="button" aria-pressed="false" data-i18n="splitOnePage">1ページずつ</button>
+        <button class="button ghost" id="splitReset" type="button" data-i18n="splitReset">リセット</button>
+      </div>
+      <p id="splitStatus" role="status"></p>
+      <p id="splitHint"></p>
       <div id="splitBoundaries" class="split-boundaries"></div>
-      <p data-i18n="splitNames">保存するPDFの名前</p>
+      <div class="split-names">
+        <p data-i18n="splitNames">保存するPDFの名前</p>
+        <button class="button ghost" id="splitNaming" type="button" aria-expanded="false" aria-controls="splitPatternRow" data-i18n="splitNaming">連番を設定</button>
+      </div>
+      <label class="split-rule" id="splitPatternRow" hidden><span data-i18n="splitPattern">ファイル名の例　請求書_{連番}</span>
+        <input class="password-input" type="text" id="splitPattern" maxlength="130" autocomplete="off">
+      </label>
       <div id="splitParts" class="split-parts"></div>
       <p data-i18n="splitSettings">現在の保存設定を使用します。ページ番号はPDFごとに振り直します。</p>
     </div>
-    <div class="dialog-actions"><button class="button ghost" id="splitCancel" type="button" data-i18n="cancel">キャンセル</button><button class="button primary" id="splitApply" type="button" data-i18n="splitZip">ZIPで保存</button></div>
+    <div class="dialog-actions"><span id="splitSummary" aria-live="polite"></span><button class="button ghost" id="splitCancel" type="button" data-i18n="close">閉じる</button><button class="button primary" id="splitApply" type="button" data-i18n="splitZip">ZIPで保存</button></div>
   </dialog>
   <dialog class="password-dialog" id="moveTargetDialog" aria-labelledby="moveTargetTitle">
     <form id="moveTargetForm">
@@ -2690,7 +2744,7 @@ body.is-sorting .page-card.drag-source {
         <p data-i18n="helpSaveSettings">「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。</p>
         <p data-i18n="helpPaper">用紙サイズは変更しなければ元のままです。A4やLetterに揃える場合、対応するリンクは残りますが、フォームやリンク以外の注釈は残りません。</p>
         <p data-i18n="helpPdfInformation">「PDF情報」でタイトル・作成者などを変更したり、文書の情報欄を削除したりできます。</p>
-        <p data-i18n="helpSplit">「分割して保存」で区切りを選ぶか、「1ページずつ」を選びます。一覧全体を分割し、ZIPで保存します。</p>
+        <p data-i18n="helpSplit">「分割して保存」で全ページまたは選択分を指定します。手動、1ページずつ、指定ページ数、元ファイル、文字列、しおりで分割できます。閉じても対象ページと順番が同じなら、再読み込みまで区切りと名前が残ります。</p>
       </details>
       <details class="help-disclosure">
         <summary data-i18n="imageLayoutHeading">画像の配置</summary>
@@ -2722,7 +2776,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.11.0</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.12.0</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -3328,7 +3382,35 @@ SOFTWARE.</pre>
         previewSelect: "ページを選択",
         previewSelected: "選択済み",
         splitSave: "分割して保存",
-        splitHint: "次のPDFが始まるページにチェックを付けてください。",
+        mobilePrivacy: "ファイルは端末内だけで処理されます。",
+        splitScope: "対象ページ",
+        splitAll: "全{count}ページ",
+        splitSelected: "選択した{count}ページ",
+        splitMethod: "分割方法",
+        splitManual: "手動で指定",
+        splitInterval: "指定ページ数ごと",
+        splitSource: "元ファイルごと",
+        splitText: "指定文字列を含むページから",
+        splitBookmarks: "しおりごと",
+        splitSize: "1ファイルのページ数",
+        splitQuery: "検索する文字列（文字情報のあるPDFのみ）",
+        splitReset: "リセット",
+        splitNaming: "連番を設定",
+        splitPattern: "ファイル名の例　請求書_{連番}（個別の入力を優先）",
+        splitCount: "PDF {count}個",
+        splitPositions: "一覧の {pages} ページ",
+        splitBusy: "区切りを探しています…",
+        splitInvalidSize: "1〜{max}の整数を入力してください。",
+        splitNoStarts: "2ページ目以降に区切りが見つかりません。",
+        splitOneSource: "元ファイルが2つ以上必要です。",
+        splitSourceHint: "同じ元ファイルのページを一覧順にまとめます。",
+        splitReadError: "一部のページやしおりを読み取れませんでした。区切りを確認してください。",
+        splitStale: "対象ページが変わったため、分割設定をリセットしました。",
+        splitManualHint: "次のPDFの先頭にするページにチェックを入れます。",
+        splitEntry: "一覧 {position} · {name}（元 {original}）",
+        splitAutoHint: "チェックを変更すると手動指定に切り替わります。",
+        splitNeedQuery: "区切りに使う文字列を入力してください。",
+        splitFailure: "分割位置を取得できませんでした。手動で指定してください。",
         splitOnePage: "1ページずつ",
         pdfMetadata: "PDF情報", pdfMetadataMode: "保存するPDF情報",
         pdfMetadataDefault: "標準", pdfMetadataCustom: "編集する", pdfMetadataStrip: "削除する",
@@ -3339,7 +3421,6 @@ SOFTWARE.</pre>
         splitNames: "保存するPDFの名前",
         splitSettings: "透かし、ページ番号、画像圧縮、パスワードは現在の保存設定を使用します。ページ番号はPDFごとに振り直します。",
         splitZip: "ZIPで保存",
-        splitRange: "{start}–{end}ページ",
         splitSaved: "{count}個のPDFをZIPで保存しました。",
         splitTooLarge: "ZIPの容量またはファイル数が上限を超えています。ページを減らすか、複数回に分けて保存してください。",
         splitCompression: "PDFの合計サイズ：{before} → {after}",
@@ -3468,7 +3549,7 @@ SOFTWARE.</pre>
         helpSaveSettings: "「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。",
         helpPaper: "用紙サイズは変更しなければ元のままです。A4やLetterに揃える場合、対応するリンクは残りますが、フォームやリンク以外の注釈は残りません。",
         helpPdfInformation: "「PDF情報」でタイトル・作成者などを変更したり、文書の情報欄を削除したりできます。",
-        helpSplit: "「分割して保存」で区切りを選ぶか、「1ページずつ」を選びます。一覧全体を分割し、ZIPで保存します。",
+        helpSplit: "「分割して保存」で全ページまたは選択分を指定します。手動、1ページずつ、指定ページ数、元ファイル、文字列、しおりで分割できます。閉じても対象ページと順番が同じなら、再読み込みまで区切りと名前が残ります。",
         helpImageLayout: "Fitなら画像全体がA4に収まります。FillはA4いっぱいに広げ、はみ出す部分を切り取ります。画像に合わせて用紙サイズを変えるならOriginal Sizeを選びます。",
         helpPrivacy: "読み込みから保存までブラウザ内で処理します。ファイルは外部に送信しません。",
         keyboardShortcuts: "PCのキーボード操作",
@@ -3636,7 +3717,35 @@ SOFTWARE.</pre>
         previewSelect: "Select page",
         previewSelected: "Selected",
         splitSave: "Split and save",
-        splitHint: "Mark the first page of each new PDF.",
+        mobilePrivacy: "Your files are processed only on this device.",
+        splitScope: "Pages to split",
+        splitAll: "All pages ({count})",
+        splitSelected: "Selected pages ({count})",
+        splitMethod: "Split by",
+        splitManual: "Manual selection",
+        splitInterval: "Number of pages",
+        splitSource: "Source file",
+        splitText: "Pages containing text",
+        splitBookmarks: "Bookmarks",
+        splitSize: "Pages per PDF",
+        splitQuery: "Text to find (searchable PDFs only)",
+        splitReset: "Reset",
+        splitNaming: "Number files",
+        splitPattern: "Enter Invoice for Invoice_001.pdf, Invoice_002.pdf, etc. Individual edits take priority.",
+        splitCount: "PDFs: {count}",
+        splitPositions: "List pages {pages}",
+        splitBusy: "Finding split points…",
+        splitInvalidSize: "Enter a whole number from 1 to {max}.",
+        splitNoStarts: "No split points found after the first page.",
+        splitOneSource: "Choose pages from at least two files.",
+        splitSourceHint: "Pages from the same file are grouped in list order.",
+        splitReadError: "Some pages or bookmarks could not be read. Check the split points.",
+        splitStale: "Pages changed. Split settings have been reset.",
+        splitManualHint: "Check the pages where new PDFs should start.",
+        splitEntry: "Page {position} · {name} (original {original})",
+        splitAutoHint: "Editing a split point switches to manual selection.",
+        splitNeedQuery: "Enter the text that starts a new PDF.",
+        splitFailure: "Could not find split points. Try manual selection.",
         splitOnePage: "One PDF per page",
         pdfMetadata: "PDF information", pdfMetadataMode: "Information to save",
         pdfMetadataDefault: "Standard", pdfMetadataCustom: "Edit information", pdfMetadataStrip: "Remove information",
@@ -3647,7 +3756,6 @@ SOFTWARE.</pre>
         splitNames: "PDF filenames",
         splitSettings: "Current watermark, page numbers, image compression and password settings apply. Page numbering restarts in each PDF.",
         splitZip: "Save ZIP",
-        splitRange: "Pages {start}–{end}",
         splitSaved: "Saved {count} PDFs in a ZIP.",
         splitTooLarge: "The ZIP exceeds its size or file count limit. Reduce the number of pages or save in separate batches.",
         splitCompression: "Combined PDF size: {before} → {after}",
@@ -3776,7 +3884,7 @@ SOFTWARE.</pre>
         helpSaveSettings: "Use Save settings to check the page counts and current settings, add a watermark or page numbers, compress images, or set a password.",
         helpPaper: "Pages keep their original sizes unless you change Paper size. Fitting to A4 or Letter keeps supported links, but not forms or other annotations.",
         helpPdfInformation: "Use PDF information to edit the title and author or remove document information from the saved PDF.",
-        helpSplit: "In Split and save, choose where each new PDF starts or select One PDF per page. The whole list is split and saved in a ZIP.",
+        helpSplit: "Split all or selected pages manually, one page at a time, or by page count, source, text or bookmarks. Closing keeps your split points and filenames until you reload or change the target pages or their order.",
         helpImageLayout: "Choose Fit to keep the entire image on an A4 page, or Fill to cover the page and crop the edges. Original Size makes the page fit the image.",
         helpPrivacy: "Files are opened, edited, and saved in your browser without being uploaded.",
         keyboardShortcuts: "Keyboard shortcuts (desktop)",
@@ -7325,47 +7433,260 @@ SOFTWARE.</pre>
       const boundaries = [0, ...[...new Set(starts)].filter(n => Number.isInteger(n) && n > 0 && n < count).sort((a,b) => a-b), count];
       return boundaries.slice(0, -1).map((start, i) => ({ start, end: boundaries[i+1] }));
     }
-    const splitStarts = new Set();
-    const splitNames = new Map();
+    // Keep only IDs and user input between openings. Never persist filenames or
+    // search terms in browser storage, or retain source PDFs through a draft.
+    const splitDrafts = new Map();
+    const splitDialog = $("#splitDialog");
+    const splitScope = $("#splitScope");
+    const splitMethod = $("#splitMethod");
+    const splitSize = $("#splitSize");
+    const splitQuery = $("#splitQuery");
+    const splitPattern = $("#splitPattern");
+    let splitDraft, splitPages = [], splitPlan = [];
+    let splitGeneration = 0, splitTimer;
+
+    function splitBySource(pages) {
+      const groups = new Map();
+      for (const page of pages) {
+        if (!groups.has(page.docId)) groups.set(page.docId, []);
+        groups.get(page.docId).push(page);
+      }
+      return [...groups.values()];
+    }
+
+    async function bookmarkSplitPoints(pages, isCurrent) {
+      const titles = new Map();
+      let failed = false;
+      for (const group of splitBySource(pages)) {
+        const pdf = state.documents.get(group[0].docId)?.pdfjsDoc;
+        if (!pdf) continue;
+        const byPage = new Map();
+        try {
+          const pending = [...(await pdf.getOutline() || [])].reverse();
+          while (pending.length) {
+            if (!isCurrent()) return;
+            const entry = pending.pop();
+            for (let i = (entry.items?.length || 0) - 1; i >= 0; i--) pending.push(entry.items[i]);
+            if (!entry.dest) continue;
+            try {
+              const dest = typeof entry.dest === "string" ? await pdf.getDestination(entry.dest) : entry.dest;
+              if (!Array.isArray(dest) || dest[0] == null) { failed = true; continue; }
+              const index = Number.isInteger(dest[0]) ? dest[0] : await pdf.getPageIndex(dest[0]);
+              if (!byPage.has(index)) byPage.set(index, entry.title?.trim() || "");
+            } catch { failed = true; }
+          }
+        } catch { failed = true; }
+        for (const page of group) {
+          if (byPage.has(page.pageIndex)) titles.set(page.id, byPage.get(page.pageIndex));
+        }
+      }
+      return { titles, failed };
+    }
+
+    function splitPositions(pages, positions) {
+      const ranges = [];
+      let start, end;
+      for (const page of pages) {
+        const position = positions.get(page.id);
+        if (position === end + 1) { end = position; continue; }
+        if (start) ranges.push(start === end ? start : start + "–" + end);
+        start = end = position;
+      }
+      ranges.push(start === end ? start : start + "–" + end);
+      return ranges.join(", ");
+    }
+
+    function splitFilename(part, index) {
+      const first = part[0];
+      if (splitDraft.names.has(first.id)) return splitDraft.names.get(first.id);
+      const pattern = splitDraft.pattern.trim();
+      if (pattern) {
+        const number = String(index + 1).padStart(3, "0");
+        return /\{(?:連番|n)\}/u.test(pattern)
+          ? pattern.replace(/\{(?:連番|n)\}/gu, number) : pattern + "_" + number;
+      }
+      if (splitDraft.method === "source") return state.documents.get(first.docId).name.replace(/\.[^.]+$/, "");
+      return splitDraft.titles.get(first.id) || "part-" + (index + 1);
+    }
+
     function renderSplitParts() {
-      const ranges = getSplitRanges(state.pages.length, splitStarts);
-      $("#splitOnePageButton").setAttribute("aria-pressed", String(ranges.length > 1 && ranges.length === state.pages.length));
-      $("#splitParts").replaceChildren(...ranges.map(({start,end}, index) => {
+      const { method, starts } = splitDraft;
+      const positions = new Map(state.pages.map((page, i) => [page.id, i + 1]));
+      splitPlan = method === "source" ? splitBySource(splitPages)
+        : getSplitRanges(splitPages.length, starts).map(({start,end}) => splitPages.slice(start,end));
+      $("#splitOnePageButton").setAttribute("aria-pressed", String(method !== "source" && splitPlan.length === splitPages.length));
+      $("#splitSummary").textContent = t("splitCount", { count: splitPlan.length });
+      $("#splitParts").replaceChildren(...splitPlan.map((part, index) => {
         const label = document.createElement("label");
         const title = document.createElement("span");
-        title.textContent = t("splitRange", { start: start + 1, end });
+        title.textContent = t("splitPositions", { pages: splitPositions(part, positions) });
         const input = document.createElement("input");
         input.className = "password-input"; input.type = "text"; input.maxLength = 150;
-        input.value = splitNames.get(start) ?? ("part-" + (index + 1));
-        input.addEventListener("input", () => splitNames.set(start, input.value));
-        label.append(title, input); return label;
+        input.value = splitFilename(part, index);
+        input.addEventListener("input", () => splitDraft.names.set(part[0].id, input.value));
+        label.append(title, input);
+        return label;
       }));
-      $("#splitApply").disabled = ranges.length < 2 || state.isBusy;
+      $("#splitApply").disabled = splitPlan.length < 2 || state.isBusy;
     }
+
+    function renderSplitBoundaries() {
+      const { method, starts } = splitDraft;
+      const grouped = method === "source";
+      const list = $("#splitBoundaries");
+      list.hidden = grouped;
+      $("#splitHint").textContent = t(grouped ? "splitSourceHint" : method === "manual" ? "splitManualHint" : "splitAutoHint");
+      const positions = new Map(state.pages.map((page, i) => [page.id, i + 1]));
+      list.replaceChildren(...(grouped ? [] : splitPages.slice(1)).map((page, i) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = starts.has(i + 1);
+        const span = document.createElement("span");
+        span.textContent = t("splitEntry", {
+          position: positions.get(page.id), name: state.documents.get(page.docId)?.name || "PDF", original: page.pageIndex + 1
+        });
+        input.addEventListener("change", () => {
+          if (input.checked) starts.add(i + 1); else starts.delete(i + 1);
+          splitDraft.method = splitMethod.value = "manual";
+          splitSize.parentElement.hidden = splitQuery.parentElement.hidden = true;
+          $("#splitHint").textContent = t("splitManualHint");
+          $("#splitStatus").textContent = "";
+          renderSplitParts();
+        });
+        label.append(input, span);
+        return label;
+      }));
+      renderSplitParts();
+    }
+
+    async function updateSplitRule(event) {
+      const token = ++splitGeneration;
+      clearTimeout(splitTimer);
+      const current = () => token === splitGeneration && splitDialog.open;
+      const method = splitDraft.method = splitMethod.value;
+      splitDraft.size = splitSize.value;
+      splitDraft.query = splitQuery.value;
+      splitSize.parentElement.hidden = method !== "interval";
+      splitQuery.parentElement.hidden = method !== "text";
+      const status = $("#splitStatus");
+      status.textContent = "";
+      splitPlan = [];
+      $("#splitApply").disabled = true;
+      $("#splitParts").replaceChildren();
+      $("#splitBoundaries").replaceChildren();
+      $("#splitBoundaries").hidden = true;
+      $("#splitOnePageButton").setAttribute("aria-pressed", "false");
+      $("#splitSummary").textContent = $("#splitHint").textContent = "";
+      if (method !== "manual") {
+        splitDraft.starts.clear();
+        splitDraft.titles = new Map();
+      }
+      if (method === "interval") {
+        const n = splitSize.valueAsNumber;
+        if (!Number.isSafeInteger(n) || n < 1 || n >= splitPages.length) {
+          status.textContent = t("splitInvalidSize", { max: splitPages.length - 1 });
+          return;
+        }
+        for (let i = n; i < splitPages.length; i += n) splitDraft.starts.add(i);
+      } else if (method === "bookmarks" || method === "text") {
+        const query = normalizePageSearchText(splitQuery.value);
+        if (method === "text" && !query) { status.textContent = t("splitNeedQuery"); return; }
+        status.textContent = t("splitBusy");
+        try {
+          let result;
+          if (method === "text") {
+            if (event?.target === splitQuery) {
+              splitTimer = setTimeout(() => updateSplitRule(), 250);
+              return;
+            }
+            result = await searchPdfPages(splitPages, state.documents, query, current, done => {
+              if (current()) status.textContent = t("pageProgress", { current: done, total: splitPages.length });
+            });
+          } else {
+            result = await bookmarkSplitPoints(splitPages, current);
+          }
+          if (!current() || !result) return;
+          if (result.titles) splitDraft.titles = result.titles;
+          const ids = result.titles || new Set(result.hits.map(hit => hit.id));
+          splitPages.forEach((page,i) => { if (i && ids.has(page.id)) splitDraft.starts.add(i); });
+          status.textContent = result.failed ? t("splitReadError") : splitDraft.starts.size ? "" : t("splitNoStarts");
+        } catch {
+          if (current()) status.textContent = t("splitFailure");
+          return;
+        }
+      } else if (method === "source" && splitPages.every(page => page.docId === splitPages[0].docId)) {
+        status.textContent = t("splitOneSource");
+      }
+      renderSplitBoundaries();
+    }
+
+    function loadSplitDraft(reset = false) {
+      const scope = splitScope.value;
+      splitPages = state.pages.filter(page => scope === "all" || state.selected.has(page.id));
+      const key = JSON.stringify(splitPages.map(page => page.id));
+      const previous = splitDrafts.get(scope);
+      const changed = previous && previous.key !== key;
+      if (reset || changed || !previous) {
+        splitDrafts.set(scope, { key, starts: new Set(), names: new Map(), titles: new Map(),
+          method: "manual", size: String(Math.min(2, splitPages.length - 1)), query: "", pattern: "" });
+      }
+      splitDraft = splitDrafts.get(scope);
+      splitMethod.value = splitDraft.method;
+      splitSize.max = String(splitPages.length - 1);
+      splitSize.value = splitDraft.size;
+      splitQuery.value = splitDraft.query;
+      splitPattern.value = splitDraft.pattern;
+      $("#splitPatternRow").hidden = !splitDraft.pattern;
+      $("#splitNaming").setAttribute("aria-expanded", String(!!splitDraft.pattern));
+      updateSplitRule();
+      if (changed) $("#splitStatus").textContent = t("splitStale");
+    }
+
     function openSplitDialog() {
       if (state.isBusy || state.pages.length < 2) return;
       closeSaveOptions(true);
-      splitStarts.clear(); splitNames.clear();
-      $("#splitBoundaries").replaceChildren(...state.pages.slice(1).map((page, i) => {
-        const label = document.createElement("label");
-        const input = document.createElement("input"); input.type = "checkbox";
-        const span = document.createElement("span");
-        span.textContent = (i + 2) + " · " + (state.documents.get(page.docId)?.name || "PDF") + " · " + (page.pageIndex + 1);
-        input.addEventListener("change", () => {
-          if (input.checked) splitStarts.add(i + 1); else splitStarts.delete(i + 1);
-          renderSplitParts();
-        });
-        label.append(input, span); return label;
-      }));
-      renderSplitParts();
-      $("#splitDialog").showModal();
+      splitScope.options[0].textContent = t("splitAll", {count:state.pages.length});
+      splitScope.options[1].textContent = t("splitSelected", {count:state.selected.size});
+      splitScope.options[1].disabled = state.selected.size < 2;
+      if (state.selected.size < 2) splitScope.value = "all";
+      splitDialog.showModal();
+      loadSplitDraft();
+      splitDialog.querySelector(".dialog-body").scrollTop = 0;
     }
+
+    splitScope.addEventListener("change", () => loadSplitDraft());
+    splitMethod.addEventListener("change", updateSplitRule);
+    splitSize.addEventListener("input", updateSplitRule);
+    splitQuery.addEventListener("input", updateSplitRule);
+    $("#splitReset").addEventListener("click", () => loadSplitDraft(true));
+    $("#splitNaming").addEventListener("click", event => {
+      const row = $("#splitPatternRow");
+      row.hidden = !row.hidden;
+      event.currentTarget.setAttribute("aria-expanded", String(!row.hidden));
+      if (!row.hidden) splitPattern.focus();
+    });
+    splitPattern.addEventListener("input", () => {
+      splitDraft.pattern = splitPattern.value;
+      if (splitPlan.length) renderSplitParts();
+    });
+    splitDialog.addEventListener("close", () => {
+      if (splitDialog.open) return;
+      ++splitGeneration;
+      clearTimeout(splitTimer);
+      splitPages = splitPlan = [];
+    });
+    $("#splitOnePageButton").addEventListener("click", () => {
+      const enable = $("#splitOnePageButton").getAttribute("aria-pressed") !== "true";
+      splitMethod.value = "manual";
+      splitDraft.starts.clear();
+      if (enable) splitPages.forEach((_, i) => { if (i) splitDraft.starts.add(i); });
+      updateSplitRule();
+    });
     async function exportSplit() {
-      if (state.isBusy) return;
-      const ranges = getSplitRanges(state.pages.length, splitStarts);
-      if (ranges.length < 2) return;
+      if (state.isBusy || !splitDialog.open || splitPlan.length < 2) return;
+      const parts = splitPlan;
       const names = uniqueSplitNames([...$("#splitParts").querySelectorAll("input")].map(input => input.value));
-      const pages = [...state.pages];
       const settings = { watermark: state.watermark, compressImages: state.compressImages, pageNumbers: state.pageNumbers, paperSize: state.paperSize, pdfMetadata: state.pdfMetadata, exportPassword: outputProtection.enabled ? outputProtection.password : "" };
       const zipName = sanitizeFilename(elements.filenameInput.value, "-split", ".zip");
       $("#splitDialog").close();
@@ -7373,14 +7694,13 @@ SOFTWARE.</pre>
       try {
         const entries = [];
         const sourceCache = new Map(), lastUse = new Map();
-        for (let i = 0; i < ranges.length; i++) {
-          for (const page of pages.slice(ranges[i].start, ranges[i].end)) lastUse.set(page.docId, i);
+        for (let i = 0; i < parts.length; i++) {
+          for (const page of parts[i]) lastUse.set(page.docId, i);
         }
         let totalSize = 0, compressionBefore = 0, compressionAfter = 0;
-        for (let i = 0; i < ranges.length; i++) {
-          elements.busyTitle.textContent = t("splitProgress", { current: i + 1, total: ranges.length });
-          const {start,end} = ranges[i];
-          const part = pages.slice(start,end);
+        for (let i = 0; i < parts.length; i++) {
+          elements.busyTitle.textContent = t("splitProgress", { current: i + 1, total: parts.length });
+          const part = parts[i];
           const result = await buildPdfBytes(part, { ...settings, sourceCache });
           const { bytes } = result;
           compressionBefore += result.compressionBefore;
@@ -7395,7 +7715,7 @@ SOFTWARE.</pre>
         const anchor = document.createElement("a");
         anchor.href = url; anchor.download = zipName; document.body.append(anchor); anchor.click(); anchor.remove();
         setTimeout(() => URL.revokeObjectURL(url), 30_000);
-        let message = t("splitSaved", { count: ranges.length });
+        let message = t("splitSaved", { count: parts.length });
         if (settings.compressImages) {
           const precise = formatBytes(compressionBefore) === formatBytes(compressionAfter);
           const label = size => precise ? size.toLocaleString() + " B" : formatBytes(size);
@@ -7414,17 +7734,6 @@ SOFTWARE.</pre>
     $("#splitClose").addEventListener("click", () => $("#splitDialog").close());
     $("#splitCancel").addEventListener("click", () => $("#splitDialog").close());
     $("#splitApply").addEventListener("click", exportSplit);
-    $("#splitOnePageButton").addEventListener("click", () => {
-      if (state.isBusy || !$("#splitDialog").open) return;
-      const inputs = [...$("#splitBoundaries").querySelectorAll("input")];
-      const enable = !inputs.every(input => input.checked);
-      splitStarts.clear();
-      inputs.forEach((input,index) => {
-        input.checked = enable;
-        if (enable) splitStarts.add(index + 1);
-      });
-      renderSplitParts();
-    });
     for (const dialog of [$("#moveTargetDialog"), $("#splitDialog"), $("#pageSearchDialog"), $("#pdfMetadataDialog")]) {
       const isOutside = event => {
         const { left, right, top, bottom } = dialog.getBoundingClientRect();

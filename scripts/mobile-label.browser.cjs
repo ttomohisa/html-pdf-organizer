@@ -20,6 +20,9 @@ async function main(){
  const badge=page.locator(cfg.badge);
  assert.equal((await badge.textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
  assert.equal(await badge.isVisible(),width>cfg.hide,label+': existing badge visibility');
+ const notice = page.locator('[data-i18n="mobilePrivacy"]');
+ assert.equal(await notice.isVisible(), width <= cfg.hide, label+': show local processing on phones');
+ assert.equal(await notice.innerText(), language === 'ja' ? 'ファイルは端末内だけで処理されます。' : 'Your files are processed only on this device.');
  if(width>cfg.hide)assert.ok(await badge.evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.left>=p.left-1&&r.right<=p.right+1;}),label+': label fits');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+': page width');
  assert.equal((await page.locator('.app-header h1').textContent()).trim(),'PDF Organizer');
