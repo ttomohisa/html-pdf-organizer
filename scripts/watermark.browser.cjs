@@ -163,7 +163,7 @@ async function exercise(browser, mobile) {
     await page.locator('#watermarkApply').click();
     const saveAll = page.locator('#saveAllButton');
     const watermarkButton = page.locator('#watermarkButton');
-    assert.match((await saveAll.innerText()).trim(), /^(すべて保存|Save all)$/);
+    assert.match((await saveAll.innerText()).trim(), /^(全2ページを保存|すべて保存 \(2\)|Save all \(2\))$/);
     assert.match(await watermarkButton.getAttribute('aria-label'), /透かし|Watermark/);
     assert.equal(await watermarkButton.isVisible(), false, 'The stamp button stays off the save bar');
     const cardMarks = page.locator('.thumb-frame .thumbnail-watermark-layer');

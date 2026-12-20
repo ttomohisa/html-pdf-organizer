@@ -48,18 +48,22 @@ Python, Node.js, and a local web server are not required. The builder uses Windo
 
 ## Usage
 
+Start with **Merge files**, **Split PDF**, **Search & extract**, or **Compress PDF** to open the corresponding tool after choosing files. Merge opens the Files view for reordering. Compress opens Save settings with image compression enabled. You can review the results before saving.
+
 1. Add one or more PDF, JPG, PNG, WebP, or PowerPoint (PPTX) files. You can drag and drop them together in one batch.
 2. PDF pages, images, and PowerPoint slides appear in the same card list. Drag cards to change the order.
 3. Select multiple pages and drag one selected card to move the group together. Use **Move to start** or **Move to end** under **More → Reorder** to move the group directly to an edge while keeping its current page order.
 4. On mobile, tap cards to add or remove them from the selection. Use **Clear** next to the selection count to clear all selected pages. The toolbar keeps selection, rotation, delete, undo and redo in their usual positions; additional editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
-5. Rotate, preview, or delete pages from the toolbar or card controls. Image cards also let you choose `Fit`, `Fill`, or `Original Size`.
-6. Save all pages or only the selection. With one source file, the default filename adds `_organized.pdf` to the original name without its extension. With multiple source files, it defaults to `organized.pdf`. On mobile, selecting pages reveals **Save selected** in the save bar.
+5. Rotate or delete on a selected card to affect the whole selection. On an unselected card the action affects only that page. Choose `Fit`, `Fill`, or `Original Size` on individual image cards. Select two or more images to change their placement together from a selected card’s menu or **More**. Other page types are unchanged. Undo restores the original placements in one step.
+6. Check the page counts on the save buttons. If you select pages, **Save selected** becomes the primary action. **Save all** remains available. With one source file, the default filename adds `_organized.pdf` to the original name without its extension. With multiple source files, it defaults to `organized.pdf`.
+
+After removing every page, choose **Undo** on the empty screen to bring them back. To start over, choose **More → New workspace** or **New workspace** on the empty screen. Confirming closes the files and clears the edit history, split drafts, output filename and all save settings, including the output password. This cannot be undone. Original files, language and mobile column preferences are unchanged.
 
 Use **More → Move to page** to place selected pages before or after an unselected page. The destination thumbnail helps identify the page. Undo restores the previous order. When multiple source files are present, mobile cards show their original filenames. In the preview, check or uncheck **Select page** while browsing; selection stays in sync with the list.
 
 ### Split PDFs
 
-Open **Save settings → Split and save** and choose **All pages** (default) or **Selected pages** (at least two). Numbers refer to positions in the workspace. For example, splitting selected pages 1, 3 and 5 into pairs gives one PDF with pages 1 and 3 and another with page 5.
+Open **Save settings → Split and save**. With at least two pages selected, it starts on **Selected pages** and you can switch to **All pages**. With zero or one selected it uses **All pages**. Numbers refer to positions in the workspace. For example, splitting selected pages 1, 3 and 5 into pairs gives one PDF with pages 1 and 3 and another with page 5.
 
 - **Manual selection** lets you mark the first page of each new PDF. **One PDF per page** marks every available boundary.
 - **Number of pages** keeps a shorter final group when needed.
@@ -89,7 +93,7 @@ On phones, tap **3 cols** in the page toolbar to choose 2, 3 or 4 columns. The d
 
 **Save settings** groups save actions, page settings and file settings. Use the switches for page numbers and image compression. Rows with arrows open more options. On phones this panel opens from the bottom.
 
-Choose **Preview PDF** on the save bar, or **Save settings → Preview PDF** on a phone. Check the final paper size, margins, watermark, page numbers and image compression. If you have a selection, the preview starts with **Selected**. Switch to **All** to see the whole document. Switching generates a new PDF on your device and may take time for large files. **Save PDF** downloads the file you just previewed, including any password protection.
+Choose **Preview PDF** on the save bar, or **Save settings → Preview PDF** on a phone. Check the final paper size, margins, watermark, page numbers and image compression. If you have a selection, the preview starts with **Selected**. Switch to **All** to see the whole document. Switching generates a new PDF on your device and may take time for large files. The save button shows the page count and downloads the file you just previewed, including any password protection.
 
 Open **Save settings** to see total and selected page counts, current paper size, and whether watermark, page numbers, image compression, and password protection are enabled. On a phone, you can also change the output filename there. The page preview shows the source filename. Tap or click the current page number, type a destination, and press Enter or Go to jump to that page.
 
@@ -101,12 +105,12 @@ Open **Save settings** to see total and selected page counts, current paper size
 
 Turn on **Page numbers** to add a number such as `1 / 24` at the bottom center. The page cards and preview show numbers for the full list. Saving selected pages numbers just those pages, starting at 1.
 
-**Compress images** starts off. Enable it to recompress eligible RGB JPEG images and reduce their longest side to at most 2,000 pixels. Existing searchable text and other image streams, such as PNG-derived graphics, are preserved. The app uses the compressed PDF only when it is smaller, and shows the sizes before and after the reduction. For password-protected output, both sizes are measured before encryption.
+**Compress images** starts off unless you opened the file with **Compress PDF**. Enable it to recompress eligible RGB JPEG images and reduce their longest side to at most 2,000 pixels. Existing searchable text and other image streams, such as PNG-derived graphics, are preserved. The app uses the compressed PDF only when it is smaller, and shows the sizes before and after the reduction. For password-protected output, both sizes are measured before encryption.
 
 In **Watermark**, enter a line of text or choose a preset, then check its position, color and opacity on an actual page. Apply the settings and save all pages or your selection. Clearing the workspace or reloading the app clears the text.
 Once applied, the watermark also appears on page cards and in the regular page preview.
 
-Set a **Password** to protect the saved PDF with AES-256. The password is kept only in browser memory and is cleared on reload.
+Set a **Password** to protect the saved PDF with AES-256. The password is kept only in browser memory and is cleared when you start a new workspace or reload.
 
 ### Selecting pages
 

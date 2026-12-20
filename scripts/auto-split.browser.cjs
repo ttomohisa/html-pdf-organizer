@@ -64,7 +64,10 @@ async function run(browser, width) {
     await page.locator('.page-card').nth(5).waitFor();
     for (const i of [0,2,4]) await page.locator('.select-indicator').nth(i).click();
     await open();
-    assert.equal(await page.inputValue('#splitScope input:checked'),'all');
+    assert.equal(await page.inputValue('#splitScope input:checked'),'selected');
+    assert.match(await page.innerText('#splitApply'), /\b3\b/);
+    await page.check('#splitScope input[value=all]');
+    assert.match(await page.innerText('#splitApply'), /\b6\b/);
     await select('interval');
     await page.fill('#splitSize','0');
     assert.ok(await page.isDisabled('#splitApply'));
@@ -105,10 +108,12 @@ async function run(browser, width) {
     await shot('text');
     assert.deepEqual(await readZip(page),[['part-1.pdf',[401,402]],['part-2.pdf',[403,404]],['part-3.pdf',[405,501]]]);
     await open();
+    await page.check('#splitScope input[value=all]');
     await select('bookmarks');
     await names.nth(1).waitFor();
     assert.deepEqual(await readZip(page),[['Chapter A.pdf',[401,402]],['Chapter B.pdf',[403,404,405,501]]]);
     await open();
+    await page.check('#splitScope input[value=all]');
     await select('source');
     assert.deepEqual(await readZip(page),[['Report.pdf',[401,402,403,404,405]],['Notes.pdf',[501]]]);
     assert.equal(await page.locator('.page-card.selected').count(),3);
@@ -133,6 +138,7 @@ async function run(browser, width) {
     assert.deepEqual(await readZip(page),[['Report.pdf',[401,402,403,404,405]],['Notes.pdf',[501]]]);
     assert.deepEqual(await order(),interleaved);
     await open();
+    await page.check('#splitScope input[value=all]');
     await select('interval');
     await page.fill('#splitSize','4');
     await page.click('#splitAdjust summary');

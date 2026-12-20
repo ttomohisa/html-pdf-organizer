@@ -54,6 +54,7 @@ function harness(filename) {
   const names = ['setBusy', 'pushHistory', 'performEdit', 'reconcileSelection', 'restoreEdit', 'undo', 'redo', 'selectPage', 'ensureTargetSelected', 'rotateSelected', 'deleteSelected', 'selectAll', 'clearSelection', 'addFiles', 'beginPointerDrag', 'finishPointerDrag', 'exportPdf', 'sanitizeFilename', 'updateUiState'];
   const optional = ['cancelPointerDrag', 'getSelectionEdgeOrder', 'canMoveSelectionToEdge', 'moveSelectionToEdge', 'askToDeleteAll', 'commitDeleteSelected', 'getWatermarkPlacement', 'drawPdfWatermark'];
   optional.push('downloadGeneratedPdf');
+  optional.push('defaultToSelection', 'updateEditLabels', 'saveLabel');
   optional.push('getPdfJpegSize', 'inspectPdfJpeg', 'reencodePdfJpeg', 'compressPdfImages', 'formatBytes', 'closeSaveOptions');
   optional.push('getPdfPageView', 'getPageNumberLayout', 'drawPdfPageNumber', 'buildPdfBytes', 'createPdfNavigation', 'normalizeOutputPaper', 'paperDimensions', 'paperSizeLabel', 'duplicateSelectedPages');
   for (const name of optional) if (source.includes('function ' + name + '(')) names.push(name);
