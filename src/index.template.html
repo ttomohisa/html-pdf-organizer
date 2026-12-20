@@ -2213,8 +2213,14 @@ body.is-sorting .page-card.drag-source {
 }
 @media (min-width:1290px) {
   .toolbar :is(#rotateLeftButton,#rotateRightButton,#deleteButton) .button-label { display:inline; }
-  .toolbar #deleteButton .button-label { display:grid; text-align:start; font-variant-numeric:tabular-nums; }
-  .toolbar #deleteButton .button-label::after { content:attr(data-sample); height:0; visibility:hidden; }
+  #deleteButton .button-label { text-align:start; font-variant-numeric:tabular-nums; }
+  #deleteButton .button-label > span::after { content:attr(data-sample); height:0; visibility:hidden; }
+  #deleteShortLabel { display:grid; }
+  #deleteLongLabel { display:none; }
+}
+@media (min-width:1480px) {
+  .toolbar:not(:has(.selection-status.large-count)) #deleteShortLabel { display:none; }
+  .toolbar:not(:has(.selection-status.large-count)) #deleteLongLabel { display:grid; }
 }
 @media (1290px <= width < 1320px) {
   .toolbar .zoom-control input { width:54px; }
@@ -2457,7 +2463,10 @@ body.is-sorting .page-card.drag-source {
           <button class="button icon-only" id="moveTargetButton" type="button" aria-haspopup="dialog" aria-controls="moveTargetDialog" data-i18n-title="moveTarget" data-i18n-aria-label="moveTarget"></button>
           <button class="button" id="rotateLeftButton" type="button" data-i18n-title="rotateLeft" data-i18n-aria-label="rotateLeft"><span id="rotateLeftIcon"></span><span class="button-label optional" data-i18n="rotateLeft">左回転</span></button>
           <button class="button" id="rotateRightButton" type="button" data-i18n-title="rotateRight" data-i18n-aria-label="rotateRight"><span id="rotateRightIcon"></span><span class="button-label optional" data-i18n="rotateRight">右回転</span></button>
-          <button class="button danger" id="deleteButton" type="button" data-i18n-title="delete" data-i18n-aria-label="delete"><span id="deleteIcon"></span><span class="button-label optional" data-i18n="delete">削除</span></button>
+          <button class="button danger" id="deleteButton" type="button" data-i18n-title="delete" data-i18n-aria-label="delete">
+            <span id="deleteIcon"></span>
+            <span class="button-label optional"><span id="deleteShortLabel">削除</span><span id="deleteLongLabel">選択ページを削除</span></span>
+          </button>
         </div>
         <div class="toolbar-divider" aria-hidden="true"></div>
         <div class="toolbar-group">
@@ -3459,6 +3468,8 @@ SOFTWARE.</pre>
       rotateLeftButton: $("#rotateLeftButton"),
       rotateRightButton: $("#rotateRightButton"),
       deleteButton: $("#deleteButton"),
+      deleteShortLabel: $("#deleteShortLabel"),
+      deleteLongLabel: $("#deleteLongLabel"),
       undoButton: $("#undoButton"),
       redoButton: $("#redoButton"),
       clearAllButton: $("#clearAllButton"),
@@ -4751,17 +4762,14 @@ SOFTWARE.</pre>
         button.title = label;
         button.setAttribute("aria-label", label);
       }
-      const caption = elements.deleteButton.querySelector(".button-label");
-      if (caption) {
-        const wide = state.pages.length < 100 && window.matchMedia("(min-width: 1480px)").matches;
-        const describe = n => wide ? t("deleteSelection", { count: n }) : `${t("delete")} (${n})`;
-        const fallback = wide ? t(count ? "deleteOne" : "deleteSelectionLabel") : t("delete");
-        caption.textContent = count > 1 ? describe(count) : fallback;
-        // Keep the adjacent Undo and Redo controls stationary as the selection changes.
-        caption.dataset.sample = state.pages.length > 1 ? describe(state.pages.length) : "";
-      }
+      const shortLabel = n => n > 1 ? `${t("delete")} (${n})` : t("delete");
+      elements.deleteShortLabel.textContent = shortLabel(count);
+      elements.deleteLongLabel.textContent = count ? elements.deleteButton.title : t("deleteSelectionLabel");
+      // Reserve the widest label so Undo and Redo stay in place when the selection changes.
+      const total = state.pages.length;
+      elements.deleteShortLabel.dataset.sample = shortLabel(total);
+      elements.deleteLongLabel.dataset.sample = t("deleteSelection", { count: total });
     }
-    window.matchMedia("(min-width: 1480px)").addEventListener("change", () => updateEditLabels(state.selected.size));
 
     function saveLabel(selected, count, compact = false) {
       const key = selected ? "saveSelected" : "saveAll";

@@ -120,14 +120,19 @@ async function exercise(browser, buffer, width, height, mobile) {
         }
       }
       await page.setViewportSize(originalViewport);
+      // Wait for the same responsive layout update as in the width sweep above.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       for (const id of ['rotateLeftButton','rotateRightButton','deleteButton','undoButton','redoButton','pageSearchButton','compactMoreButton']) {
-      assert.ok(await page.locator('#'+id+' .button-label').isVisible(), id+' has a visible desktop caption');
-    }
-    const selectAll = page.locator('#selectAllButton');
+        assert.ok(await page.locator('#'+id+' .button-label').isVisible(), id+' has a visible desktop caption');
+      }
+      const selectAll = page.locator('#selectAllButton');
       const beforeSelection = await selectAll.boundingBox();
+      const beforeUndo = await page.locator('#undoButton').boundingBox();
       await selectAll.click();
       const afterSelection = await selectAll.boundingBox();
+      const afterUndo = await page.locator('#undoButton').boundingBox();
       assert.ok(Math.abs(afterSelection.x - beforeSelection.x) < 0.5, 'The page count does not shift toolbar actions');
+      assert.ok(Math.abs(afterUndo.x - beforeUndo.x) < 0.5, 'The delete count does not shift the Undo button');
       await page.locator('#clearSelectionButton').click();
       const redo = await page.locator('#redoButton').boundingBox();
       const add = await page.locator('.toolbar #addButton').boundingBox();
