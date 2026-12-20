@@ -237,6 +237,38 @@
       font-size: 11px;
     }
 
+    .start-tasks {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 12px auto 0;
+    }
+    .start-tasks[hidden], .empty-actions .button[hidden] { display: none; }
+    .start-tasks .button { min-height: 42px; padding-inline: 14px; }
+    .start-tasks svg { color: var(--accent); flex: none; }
+    .start-tasks .button:hover:not(:disabled) { border-color: transparent; color: var(--accent); }
+    @media (max-width: 610px) {
+      .start-tasks {
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        justify-content: space-evenly;
+        max-width: 358px;
+        gap: 2px 8px;
+        margin-top: 10px;
+      }
+      .start-tasks .button {
+        justify-content: flex-start;
+        min-height: 44px;
+        padding-inline: 10px;
+        white-space: normal;
+        text-align: start;
+      }
+    }
+    @media (max-width: 360px) {
+      .start-tasks .button { padding-inline: 5px; font-size: 12px; gap: 6px; }
+    }
+
     .privacy-promise {
       display: inline-flex;
       align-items: center;
@@ -382,12 +414,13 @@
 
     .zoom-control {
       display: flex;
+      min-width: 0;
       align-items: center;
       gap: 8px;
       padding: 0 8px;
       color: var(--text-muted);
     }
-    .zoom-control input { width: 92px; accent-color: var(--accent); }
+    .zoom-control input { width: 92px; min-width: 48px; accent-color: var(--accent); }
 
     .pages-grid {
       display: grid;
@@ -831,10 +864,24 @@
       text-align: center;
     }
     .empty-state[hidden] { display: none !important; }
+    .workspace:has(.empty-state:not([hidden])) .toolbar { display: none; }
     .empty-state.is-dragover { border-color: var(--accent); background: var(--accent-soft); }
     .empty-state h3 { margin: 10px 0 4px; font-size: 16px; }
-    .empty-state p { margin: 0; color: var(--text-muted); font-size: 13px; }
-    .empty-state .button { margin-top: 14px; }
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .empty-actions .button { min-height: 42px; }
+    .empty-actions .ghost { color: var(--text-muted); }
+    @media (max-width: 520px) {
+      .empty-state { padding-inline: 12px; }
+      .empty-actions .button { padding-inline: 8px; }
+      .empty-actions .ghost { flex-basis: 100%; }
+    }
 
     .export-bar {
       position: fixed;
@@ -881,12 +928,14 @@
     .filename-input:hover { border-color: var(--line-strong); }
     .filename-input:focus { border-color: var(--focus); background: var(--surface); }
     .export-bar #saveSelectedButton:not(.has-selection) { display: none; }
-    .export-bar #saveSelectedButton {
+    .export-bar #saveSelectedButton.has-selection + #saveAllButton {
       border-color: transparent;
       background: var(--accent-soft);
       color: var(--accent);
     }
-    .export-bar #saveSelectedButton:hover:not(:disabled) { background: var(--surface-hover); }
+    .export-bar #saveSelectedButton.has-selection + #saveAllButton:hover:not(:disabled) { background: var(--surface-hover); }
+    .export-bar .button-label { font-variant-numeric: tabular-nums; }
+    #saveSelectedButton.has-selection + #saveAllButton #saveAllIcon { display: none; }
     .save-options { position: relative; flex: 0 0 auto; }
     .save-options-panel {
       position: absolute;
@@ -1107,6 +1156,22 @@
     .password-dialog > form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
     .password-dialog .dialog-header, .password-dialog .dialog-actions { flex: 0 0 auto; }
     .password-dialog .dialog-body { min-height: 0; flex: 1 1 auto; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 20px; }
+    #newWorkspaceNote { margin: 0; color: var(--text); }
+    #batchLayoutForm .dialog-body { padding: 10px; }
+    #batchLayoutForm label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    #batchLayoutForm label:hover { background: var(--surface-muted); }
+    #batchLayoutForm label:has(:checked) { background: var(--accent-soft); color: var(--accent); }
+    #batchLayoutForm input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+    #batchLayoutForm small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
     .password-file { margin: 0 0 16px; color: var(--text-muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
     .password-field { display: grid; gap: 7px; }
     .password-field label { font-size: 13px; font-weight: 700; }
@@ -1873,35 +1938,15 @@ body.is-sorting .page-card.drag-source {
     line-height: 1.35;
     block-size: 2.7em;
   }
-  .export-bar #saveSelectedButton {
-    display: none;
-    flex: 0 0 auto;
+  .export-bar :is(#saveSelectedButton,#saveAllButton) {
     min-width: 0;
-    max-width: 122px;
-    padding-inline: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .export-bar .button-label { white-space: normal; word-break: keep-all; }
+  .export-bar #saveSelectedButton.has-selection + #saveAllButton {
     border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 800;
-  }
-  .export-bar #saveSelectedButton.has-selection { display: inline-flex; }
-  .export-bar #saveSelectedButton .button-label {
-    display: inline !important;
-    overflow: hidden;
-    max-width: 82px;
-    font-size: 10.5px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .export-bar #saveAllButton {
-    flex: 0 0 auto;
-    min-width: 92px;
-    padding-inline: 10px;
-  }
-  .export-bar #saveAllButton .button-label {
-    display: inline !important;
-    font-size: 11px;
-    white-space: nowrap;
   }
 
   .toast-region {
@@ -1925,7 +1970,7 @@ body.is-sorting .page-card.drag-source {
   .mobile-tools-dialog {
     width: 100%;
     max-width: none;
-    max-height: min(68dvh, 560px);
+    max-height: min(86dvh, 560px);
     margin: auto 0 0;
     padding: 0;
     overflow: hidden;
@@ -2029,6 +2074,8 @@ body.is-sorting .page-card.drag-source {
 
 @media (max-width: 360px) {
   .pages-grid { gap: 5px !important; }
+  .export-bar { gap: 4px; padding-inline: 5px; }
+  .export-bar :is(#saveOptionsButton,#saveSelectedButton,#saveAllButton) { font-size: 11px; padding-inline: 5px; }
   .mobile-edit-dock { margin-inline: -4px; padding: 6px; }
   .mobile-dock-actions { gap: 1px; padding: 3px; }
   .mobile-dock-button { min-height: 50px; }
@@ -2127,6 +2174,11 @@ body.is-sorting .page-card.drag-source {
   .mobile-edit-dock{margin-inline:-4px}
   .mobile-dock-top{gap:3px;padding:0}
   .mobile-dock-button span{font-size:9px}
+  .mobile-dock-top .mobile-clear-selection{padding-inline:2px}
+  .mobile-dock-status strong{font-size:11px}
+}
+@media(max-width:430px){
+  .mobile-dock-status.large-count .mobile-status-label{display:none}
 }
 /* Desktop editing controls */
 .view-choice, .split-scopes {
@@ -2149,6 +2201,11 @@ body.is-sorting .page-card.drag-source {
   .toolbar .zoom-control span { display:none; }
   .toolbar .button.icon-only { width:32px; }
 }
+@media (761px <= width < 800px) {
+  .toolbar .selection-status { padding-inline:0; }
+  .toolbar .button:not(.workspace-view-toggle) { width:32px; flex-basis:32px; }
+  .view-choice button { padding-inline:4px; }
+}
 @media (min-width:1160px) {
   .toolbar, .toolbar-group { gap:4px; }
   .toolbar .button { gap:5px; padding-inline:6px; }
@@ -2157,6 +2214,17 @@ body.is-sorting .page-card.drag-source {
 }
 @media (min-width:1290px) {
   .toolbar :is(#rotateLeftButton,#rotateRightButton,#deleteButton) .button-label { display:inline; }
+  #deleteButton .button-label { text-align:start; font-variant-numeric:tabular-nums; }
+  #deleteButton .button-label > span::after { content:attr(data-sample); height:0; visibility:hidden; }
+  #deleteShortLabel { display:grid; }
+  #deleteLongLabel { display:none; }
+}
+@media (min-width:1480px) {
+  .toolbar:not(:has(.selection-status.large-count)) #deleteShortLabel { display:none; }
+  .toolbar:not(:has(.selection-status.large-count)) #deleteLongLabel { display:grid; }
+}
+@media (1290px <= width < 1320px) {
+  .toolbar .zoom-control input { width:54px; }
 }
 @media (min-width:1360px) {
   .toolbar :is(#undoButton,#redoButton).icon-only { width:auto; padding-inline:6px; }
@@ -2166,6 +2234,10 @@ body.is-sorting .page-card.drag-source {
   .toolbar, .toolbar-group { gap:3px; }
   .toolbar .zoom-control { padding-inline:0; gap:4px; }
   .toolbar .button, .toolbar .button.icon-only:has(.button-label) { padding-inline:5px; }
+}
+@media (min-width:1290px) {
+  .toolbar:has(.selection-status.large-count) .zoom-control span { display:none; }
+  .toolbar:has(.selection-status.large-count) .zoom-control input { width:56px; }
 }
 
 /* Save settings: action, page and file groups */
@@ -2324,6 +2396,12 @@ body.is-sorting .page-card.drag-source {
       </div>
     </section>
 
+    <div class="start-tasks" id="startTasks" role="group" data-i18n-aria-label="startTasks" aria-label="目的を選んでファイルを開く" hidden>
+      <button class="button ghost" type="button" data-task="merge"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="3" width="13" height="15" rx="2"/><path d="M4 6v13a2 2 0 0 0 2 2h11M10 8h7m-7 4h5"/></svg><span data-i18n="startMerge">ファイルを結合</span></button>
+      <button class="button ghost" type="button" data-task="split"><span data-i18n="startSplit">PDFを分割</span></button>
+      <button class="button ghost" type="button" data-task="search"><span data-i18n="startSearch">文字検索で抽出</span></button>
+      <button class="button ghost" type="button" data-task="compress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3l6.5 6.5m-6 0h6v-6M21 3l-6.5 6.5m6 0h-6v-6M3 21l6.5-6.5m-6 0h6v6M21 21l-6.5-6.5m6 0h-6v6"/></svg><span data-i18n="startCompress">PDFを圧縮</span></button>
+    </div>
     <div class="startup-notice" id="startupNotice">
       <span id="startupStatus" role="status">起動しています…</span>
       <button class="button ghost" id="startupReload" type="button" hidden>再読み込み</button>
@@ -2386,7 +2464,10 @@ body.is-sorting .page-card.drag-source {
           <button class="button icon-only" id="moveTargetButton" type="button" aria-haspopup="dialog" aria-controls="moveTargetDialog" data-i18n-title="moveTarget" data-i18n-aria-label="moveTarget"></button>
           <button class="button" id="rotateLeftButton" type="button" data-i18n-title="rotateLeft" data-i18n-aria-label="rotateLeft"><span id="rotateLeftIcon"></span><span class="button-label optional" data-i18n="rotateLeft">左回転</span></button>
           <button class="button" id="rotateRightButton" type="button" data-i18n-title="rotateRight" data-i18n-aria-label="rotateRight"><span id="rotateRightIcon"></span><span class="button-label optional" data-i18n="rotateRight">右回転</span></button>
-          <button class="button danger" id="deleteButton" type="button" data-i18n-title="delete" data-i18n-aria-label="delete"><span id="deleteIcon"></span><span class="button-label optional" data-i18n="delete">削除</span></button>
+          <button class="button danger" id="deleteButton" type="button" data-i18n-title="delete" data-i18n-aria-label="delete">
+            <span id="deleteIcon"></span>
+            <span class="button-label optional"><span id="deleteShortLabel">削除</span><span id="deleteLongLabel">選択ページを削除</span></span>
+          </button>
         </div>
         <div class="toolbar-divider" aria-hidden="true"></div>
         <div class="toolbar-group">
@@ -2415,17 +2496,21 @@ body.is-sorting .page-card.drag-source {
         <div>
           <div class="drop-icon" id="emptyIcon" aria-hidden="true"></div>
           <h3 data-i18n="noPagesHeading">ページがありません</h3>
-          <p data-i18n="noPagesBody">PDF・画像を追加するか、元に戻してください。</p>
-          <button class="button primary" id="emptyAddButton" type="button">
-            <span id="emptyAddIcon" aria-hidden="true"></span>
-            <span data-i18n="addPdf">ファイルを追加</span>
-          </button>
+          <div class="empty-actions">
+            <button class="button" id="emptyUndoButton" type="button"><span id="emptyUndoIcon" aria-hidden="true"></span><span data-i18n="undo">元に戻す</span></button>
+            <button class="button" id="emptyRedoButton" type="button" hidden><span id="emptyRedoIcon" aria-hidden="true"></span><span data-i18n="redo">やり直す</span></button>
+            <button class="button primary" id="emptyAddButton" type="button">
+              <span id="emptyAddIcon" aria-hidden="true"></span>
+              <span data-i18n="addPdf">ファイルを追加</span>
+            </button>
+            <button class="button ghost" id="newWorkspaceButton" type="button" data-i18n="newWorkspace" aria-haspopup="dialog" aria-controls="newWorkspaceDialog">新しい作業</button>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.13.1</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.14.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2452,7 +2537,8 @@ body.is-sorting .page-card.drag-source {
         </section>
         <section class="save-group" aria-labelledby="fileSettingsTitle">
           <h3 id="fileSettingsTitle" data-i18n="fileSettings">ファイル設定</h3>
-          <button class="button ghost save-option" id="imageCompressionButton" type="button" role="switch" aria-checked="false" data-i18n-title="imageCompressionHint" title="PDF内のJPEG画像の画質を下げて、ファイルを小さくします。"><span id="imageCompressionIcon" aria-hidden="true"></span><span data-i18n="imageCompression">画像圧縮</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
+          <button class="button ghost save-option" id="imageCompressionButton" type="button" role="switch" aria-checked="false" aria-describedby="imageCompressionNote" data-i18n-title="imageCompressionHint" title="PDF内のJPEG画像を再圧縮し、容量が減る場合だけ保存に反映します。"><span id="imageCompressionIcon" aria-hidden="true"></span><span data-i18n="imageCompression">画像圧縮</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
+          <p class="save-option-note" id="imageCompressionNote" data-i18n="imageCompressionHint" hidden>PDF内のJPEG画像を再圧縮し、容量が減る場合だけ保存に反映します。</p>
           <button class="button ghost save-option" id="pdfMetadataButton" type="button" aria-haspopup="dialog" aria-controls="pdfMetadataDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/></svg><span data-i18n="pdfMetadata">PDF情報</span><span class="save-option-state" id="pdfMetadataStatus"></span></button>
           <button class="button ghost save-option" id="saveOptionsPasswordButton" type="button" aria-haspopup="dialog" aria-controls="outputPasswordDialog"><span id="saveOptionsPasswordIcon" aria-hidden="true"></span><span data-i18n="saveOptionsPassword">パスワード</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
         </section>
@@ -2462,7 +2548,7 @@ body.is-sorting .page-card.drag-source {
       </dialog>
     </div>
     <button class="button ghost" id="exportPreviewButton" type="button" aria-haspopup="dialog" aria-controls="previewDialog"><span id="exportPreviewIcon" aria-hidden="true"></span><span data-i18n="exportPreview">仕上がり確認</span></button>
-    <button class="button" id="saveSelectedButton" type="button"><span class="button-label" data-i18n="saveSelected">選択ページを保存</span></button>
+    <button class="button primary" id="saveSelectedButton" type="button"><span class="button-label" data-i18n="saveSelected">選択ページを保存</span></button>
     <button class="button primary" id="saveAllButton" type="button"><span id="saveAllIcon"></span><span class="button-label" data-i18n="saveAll">すべて保存</span></button>
   </div>
 
@@ -2501,6 +2587,7 @@ body.is-sorting .page-card.drag-source {
           </select>
         </label>
       </div>
+      <p class="password-note" id="splitScopeNote" data-i18n="splitScopeNote" hidden>1ページ選択時は全ページが対象です。</p>
       <div class="split-rule split-interval" id="splitIntervalRow" hidden>
         <label for="splitSize" data-i18n="splitSize">1ファイルのページ数</label>
         <div class="split-stepper">
@@ -2554,6 +2641,7 @@ body.is-sorting .page-card.drag-source {
   <div hidden>
     <button id="reversePagesAction" type="button"></button>
     <button id="interleavePagesAction" type="button"></button>
+    <button id="batchLayoutAction" type="button" aria-haspopup="dialog" aria-controls="batchLayoutDialog"></button>
   </div>
   <dialog class="password-dialog" id="interleavePagesDialog" aria-labelledby="interleavePagesTitle" aria-describedby="interleavePagesHint">
     <form id="interleavePagesForm">
@@ -2813,6 +2901,30 @@ body.is-sorting .page-card.drag-source {
     </form>
   </dialog>
 
+  <dialog class="password-dialog" id="batchLayoutDialog" aria-labelledby="batchLayoutTitle">
+    <form id="batchLayoutForm">
+      <div class="dialog-header"><h2 id="batchLayoutTitle" data-i18n="imageLayoutHeading">画像の配置</h2></div>
+      <div class="dialog-body">
+        <label><input type="radio" name="layout" value="fit" required><span>Fit<small data-i18n="fitDescription">画像全体をA4に収める</small></span></label>
+        <label><input type="radio" name="layout" value="fill"><span>Fill<small data-i18n="fillDescription">A4いっぱいに広げ、はみ出す部分を切り取る</small></span></label>
+        <label><input type="radio" name="layout" value="original"><span>Original Size<small data-i18n="originalDescription">画像の大きさに用紙を合わせる</small></span></label>
+      </div>
+      <div class="dialog-actions">
+        <button class="button ghost" id="batchLayoutCancel" type="button" data-i18n="cancel">キャンセル</button>
+        <button class="button primary" id="batchLayoutApply" type="submit" disabled></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="password-dialog" id="newWorkspaceDialog" aria-labelledby="newWorkspaceTitle" aria-describedby="newWorkspaceNote">
+    <div class="dialog-header"><h2 id="newWorkspaceTitle" data-i18n="newWorkspaceTitle">新しい作業を始めますか？</h2></div>
+    <div class="dialog-body"><p id="newWorkspaceNote" data-i18n="newWorkspaceNote">ファイルを閉じ、編集履歴、保存設定、出力パスワードを消去します。この操作は取り消せません。元のファイルは残ります。</p></div>
+    <div class="dialog-actions">
+      <button class="button ghost" id="newWorkspaceCancel" type="button" autofocus data-i18n="cancel">キャンセル</button>
+      <button class="button primary" id="newWorkspaceApply" type="button" data-i18n="startNewWorkspace">新しい作業を始める</button>
+    </div>
+  </dialog>
+
   <dialog class="password-dialog delete-confirm-dialog" id="deleteConfirmDialog" aria-labelledby="deleteConfirmTitle">
     <div class="dialog-header"><h2 id="deleteConfirmTitle" data-i18n="deleteAllConfirmTitle">すべてのページを削除しますか？</h2></div>
     <div class="dialog-body"><p data-i18n="deleteAllConfirmBody">一覧からすべてのページを削除します。「元に戻す」で復元できます。</p></div>
@@ -2875,7 +2987,7 @@ body.is-sorting .page-card.drag-source {
         <button class="preview-zoom-button" id="previewZoomInButton" type="button" data-i18n-title="previewZoomIn" data-i18n-aria-label="previewZoomIn" title="拡大" aria-label="拡大"></button>
       </div>
       <span data-i18n="previewFooterKeys">← → でページ移動・Escで閉じる</span>
-      <button class="button primary" id="savePreviewPdf" type="button" hidden><span id="savePreviewIcon" aria-hidden="true"></span><span data-i18n="savePreviewPdf">PDFを保存</span></button>
+      <button class="button primary" id="savePreviewPdf" type="button" hidden><span id="savePreviewIcon" aria-hidden="true"></span><span class="button-label" data-i18n="savePreviewPdf">PDFを保存</span></button>
     </div>
   </dialog>
 
@@ -2888,9 +3000,9 @@ body.is-sorting .page-card.drag-source {
       <section class="help-mobile" aria-labelledby="mobileHelpHeading">
         <h3 id="mobileHelpHeading" data-i18n="helpMobileHeading">スマホでの使い方</h3>
         <ol class="help-steps">
-          <li><strong data-i18n="helpStepAdd">ファイルを追加</strong><span data-i18n="helpMobileAdd">「ファイルを選択」からPDF・画像・PowerPointを開きます。</span></li>
+          <li><strong data-i18n="helpStepAdd">ファイルを追加</strong><span data-i18n="helpMobileAdd">「ファイルを選択」でPDF・画像・PowerPointを開きます。結合・分割・文字検索・圧縮からも始められます。</span></li>
           <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpMobileEdit">カードを長押しして移動します。ツールバーで2〜4列を選べます。4列ではファイル名を省略します。</span></li>
-          <li><strong data-i18n="helpStepSave">PDFを保存</strong><span data-i18n="helpMobileSave">「すべて保存」か「選択を保存」をタップします。「保存設定」でファイル名を変更したり、「仕上がり確認」で保存するPDFを確認したりできます。</span></li>
+          <li><strong data-i18n="helpStepSave">PDFを保存</strong><span data-i18n="helpMobileSave">ページ数を確認して「選択を保存」か「すべて保存」をタップします。「保存設定」でファイル名を変更したり、「仕上がり確認」で出力を確認したりできます。</span></li>
         </ol>
         <details class="help-disclosure">
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
@@ -2903,9 +3015,9 @@ body.is-sorting .page-card.drag-source {
       <section class="help-desktop" aria-labelledby="desktopHelpHeading">
         <h3 id="desktopHelpHeading" data-i18n="helpDesktopHeading">PCでの使い方</h3>
         <ol class="help-steps">
-          <li><strong data-i18n="helpStepAdd">ファイルを追加</strong><span data-i18n="helpDesktopAdd">PDF・画像・PowerPointを枠にドロップするか、「ファイルを選択」から開きます。</span></li>
-          <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpDesktopEdit">「ページ」「ファイル」で表示を切り替えます。ドラッグで並べ替え、ツールバーで回転や削除ができます。</span></li>
-          <li><strong data-i18n="helpStepSave">PDFを保存</strong><span data-i18n="helpDesktopSave">「仕上がり確認」で保存後の用紙や番号を確認できます。ページを選択しているときは、全ページと選択分を切り替えられます。直接保存するには「すべて保存」か「選択ページを保存」を選びます。</span></li>
+          <li><strong data-i18n="helpStepAdd">ファイルを追加</strong><span data-i18n="helpDesktopAdd">PDF・画像・PowerPointを枠にドロップするか、「ファイルを選択」から開きます。分割や文字検索などは枠の下から始められます。</span></li>
+          <li><strong data-i18n="helpStepEdit">ページを整理</strong><span data-i18n="helpDesktopEdit">ドラッグで並べ替えます。選択中のカードで回転・削除を押すと、選択した全ページに反映されます。「ファイル」に切り替えるとファイルごとに選択できます。</span></li>
+          <li><strong data-i18n="helpStepSave">PDFを保存</strong><span data-i18n="helpDesktopSave">保存ボタンのページ数を確認します。選択中は選択したページの保存が優先されます。「仕上がり確認」で対象を切り替え、用紙や番号を確認できます。</span></li>
         </ol>
         <details class="help-disclosure">
           <summary data-i18n="helpPageTools">選択・移動・プレビュー</summary>
@@ -2920,11 +3032,12 @@ body.is-sorting .page-card.drag-source {
         <p data-i18n="helpSaveSettings">「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。</p>
         <p data-i18n="helpPaper">用紙サイズは変更しなければ元のままです。A4やLetterに揃える場合、対応するリンクは残りますが、フォームやリンク以外の注釈は残りません。</p>
         <p data-i18n="helpPdfInformation">「PDF情報」でタイトル・作成者などを変更したり、文書の情報欄を削除したりできます。</p>
-        <p data-i18n="helpSplit">「分割して保存」で対象と分割方法を選び、PDFごとの名前とページを確認します。鉛筆で名前を変更できます。自動分割のチェックを直すには「区切り位置を調整」を開きます。元ファイルごとの分割では、同じファイルのページをまとめます。</p>
+        <p data-i18n="helpWorkspace">全ページを削除しても、空の画面の「元に戻す」で復元できます。履歴やパスワードも消去してやり直すには、「その他」または空の画面で「新しい作業」を選びます。</p>
+        <p data-i18n="helpSplit">「分割して保存」は2ページ以上選んでいると選択分、それ以外は全ページが対象です。分割方法を選び、PDFごとの名前とページを確認します。名前は鉛筆で、区切りは「区切り位置を調整」で変更できます。</p>
       </details>
       <details class="help-disclosure">
         <summary data-i18n="imageLayoutHeading">画像の配置</summary>
-        <p data-i18n="helpImageLayout">Fitなら画像全体がA4に収まります。FillはA4いっぱいに広げ、はみ出す部分を切り取ります。画像に合わせて用紙サイズを変えるならOriginal Sizeを選びます。</p>
+        <p data-i18n="helpImageLayout">Fitは画像全体をA4に収めます。FillはA4いっぱいに広げ、はみ出す部分を切り取ります。Original Sizeは用紙サイズを画像に合わせます。画像を2枚以上選ぶと、カードの配置メニューや「その他」からまとめて変更できます。</p>
       </details>
       <details class="help-shortcuts help-desktop">
         <summary data-i18n="keyboardShortcuts">PCのキーボード操作</summary>
@@ -2952,7 +3065,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.13.1</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.14.0</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -3208,7 +3321,7 @@ SOFTWARE.</pre>
       const __bundleCache__ = new Map();
       const __gunzipBase64Bytes__ = async (value) => {
         const compressed = __decodeBase64Bytes__(value);
-        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+        const stream = new Response(compressed).body.pipeThrough(new DecompressionStream("gzip"));
         return new Uint8Array(await new Response(stream).arrayBuffer());
       };
       const __getAssetBytes__ = async (key) => {
@@ -3255,12 +3368,19 @@ SOFTWARE.</pre>
     const pdfJsBlobUrl = URL.createObjectURL(new Blob([pdfJsSource], { type: "text/javascript" }));
     const pdfjsLib = await import(pdfJsBlobUrl);
     let pdfWorkerPromise = null;
+    let localPdfWorker = null;
     function ensurePdfWorker() {
       if (!pdfWorkerPromise) {
         pdfWorkerPromise = (async () => {
           const runtime = await gunzipBase64Text(embeddedText("vendorPdfWorkerGzipBase64"));
           const source = buildWorkerPrelude() + "\n" + runtime;
           pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+          // On file: pages WebKit rejects a second blob import from PDF.js's worker wrapper.
+          // Give PDF.js the embedded worker directly and share it across local documents.
+          if (location.protocol === "file:" && navigator.vendor === "Apple Computer, Inc.") {
+            const port = new Worker(pdfjsLib.GlobalWorkerOptions.workerSrc, { type: "module" });
+            localPdfWorker = new pdfjsLib.PDFWorker({ port });
+          }
         })().catch(error => { pdfWorkerPromise = null; throw error; });
       }
       return pdfWorkerPromise;
@@ -3313,6 +3433,7 @@ SOFTWARE.</pre>
     const elements = {
       initialOverview: $("#initialOverview"),
       initialDropZone: $("#initialDropZone"),
+      startTasks: $("#startTasks"),
       workspaceGuide: $("#workspaceGuide"),
       workspace: $("#workspace"),
       pagesGrid: $("#pagesGrid"),
@@ -3323,6 +3444,10 @@ SOFTWARE.</pre>
       initialAddButton: $("#initialAddButton"),
       addButton: $("#addButton"),
       emptyAddButton: $("#emptyAddButton"),
+      emptyUndoButton: $("#emptyUndoButton"),
+      emptyRedoButton: $("#emptyRedoButton"),
+      newWorkspaceButton: $("#newWorkspaceButton"),
+      batchLayoutAction: $("#batchLayoutAction"),
       selectionStatus: $("#selectionStatus"),
       importStatus: $("#importStatus"),
       selectAllButton: $("#selectAllButton"),
@@ -3344,6 +3469,8 @@ SOFTWARE.</pre>
       rotateLeftButton: $("#rotateLeftButton"),
       rotateRightButton: $("#rotateRightButton"),
       deleteButton: $("#deleteButton"),
+      deleteShortLabel: $("#deleteShortLabel"),
+      deleteLongLabel: $("#deleteLongLabel"),
       undoButton: $("#undoButton"),
       redoButton: $("#redoButton"),
       clearAllButton: $("#clearAllButton"),
@@ -3360,6 +3487,7 @@ SOFTWARE.</pre>
       pageNumbersButton: $("#pageNumbersButton"),
       pageNumbersExportNote: $("#pageNumbersExportNote"),
       imageCompressionButton: $("#imageCompressionButton"),
+      imageCompressionNote: $("#imageCompressionNote"),
       watermarkDialog: $("#watermarkDialog"),
       watermarkForm: $("#watermarkForm"),
       watermarkEnabled: $("#watermarkEnabled"),
@@ -3462,6 +3590,7 @@ SOFTWARE.</pre>
       ["deleteIcon", "trash"], ["undoButton", "undo"], ["redoButton", "redo"], ["zoomSmallIcon", "zoomSmall"],
       ["zoomLargeIcon", "zoomLarge"], ["clearAllIcon", "trash"], ["emptyIcon", "file"], ["emptyAddIcon", "addFile"],
       ["saveAllIcon", "download"],
+      ["emptyUndoIcon", "undo"], ["emptyRedoIcon", "redo"],
       ["exportPreviewIcon", "preview"],
       ["savePreviewIcon", "download"],
       ["watermarkIcon", "watermark"], ["watermarkPrevious", "previous"], ["watermarkNext", "next"],
@@ -3482,14 +3611,18 @@ SOFTWARE.</pre>
         helpTitle: "使い方と注意事項",
         addPdfAria: "PDF・JPG・PNG・WebP・PowerPointファイルを追加",
         overviewSummary: "PDF・画像・PowerPointを1つのPDFにまとめられます。",
-        overviewReorder: "並べ替え",
-        overviewReorderNote: "ドラッグで順番変更",
-        overviewEdit: "回転・削除",
-        overviewEditNote: "不要ページも整理",
-        overviewMerge: "PDF・画像・PowerPointを結合",
-        overviewMergeNote: "PDF・画像・スライドをひとつに",
-        overviewExport: "必要なページを保存",
-        overviewExportNote: "全部・選択だけ両対応",
+        startTasks: "目的を選んでファイルを開く",
+        startMerge: "ファイルを結合",
+        startSplit: "PDFを分割",
+        startSearch: "文字検索で抽出",
+        startCompress: "PDFを圧縮",
+        mergeNeedMore: "結合するファイルをもう1つ追加してください。",
+        splitNeedMore: "分割には2ページ以上必要です。ファイルを追加してください。",
+        searchNeedsPdf: "文字を検索するにはPDFを追加してください。",
+        newWorkspace: "新しい作業",
+        newWorkspaceTitle: "新しい作業を始めますか？",
+        newWorkspaceNote: "ファイルを閉じ、編集履歴、保存設定、出力パスワードを消去します。この操作は取り消せません。元のファイルは残ります。",
+        startNewWorkspace: "新しい作業を始める",
         dropHint: "または、この枠内にPDF・画像・PowerPointをドラッグ＆ドロップ",
         choosePdf: "ファイルを選択",
         privacyNote: "完全ローカル処理",
@@ -3506,6 +3639,7 @@ SOFTWARE.</pre>
         pageSearch: "ページ内の文字列検索", pageSearchLabel: "探す文字列", pageSearchSubmit: "検索",
         pageSearchHint: "PDFの文字を検索します。画像だけのページやPowerPointは対象外です。",
         pageSearchRunning: "検索中…", pageSearchCount: "{count}ページに一致", pageSearchNone: "一致するページはありません。",
+        pageSearchSingle: "1ページに一致",
         pageSearchNoText: "検索できる文字が見つかりませんでした。画像だけのPDFはOCRが必要です。",
         pageSearchReadError: "{count}ページの文字を読み取れませんでした。",
         pageSearchPosition: "一覧の{position}ページ目", pageSearchSource: "{file}（元の{page}ページ目）",
@@ -3574,6 +3708,7 @@ SOFTWARE.</pre>
         splitResult: "{pages}ページ → PDF {count}個",
         resultName: "ファイル名を編集",
         splitScope: "対象ページ",
+        splitScopeNote: "1ページ選択時は全ページが対象です。",
         splitAll: "全{count}ページ",
         splitSelected: "選択した{count}ページ",
         splitMethod: "分割方法",
@@ -3610,6 +3745,7 @@ SOFTWARE.</pre>
         pdfMetadataHint: "保存するPDFにだけ反映します。ページ内の文字や画像に含まれる情報は削除されません。",
         splitSettings: "透かし、ページ番号、画像圧縮、パスワードは現在の保存設定を使用します。ページ番号はPDFごとに振り直します。",
         splitZip: "ZIPで保存",
+        splitZipCount: "{count}ページをZIPで保存",
         splitSaved: "{count}個のPDFをZIPで保存しました。",
         splitTooLarge: "ZIPの容量またはファイル数が上限を超えています。ページを減らすか、複数回に分けて保存してください。",
         splitCompression: "PDFの合計サイズ：{before} → {after}",
@@ -3622,6 +3758,17 @@ SOFTWARE.</pre>
         rotateLeft: "左回転",
         rotateRight: "右回転",
         delete: "削除",
+        deleteSelection: "選択した{count}ページを削除",
+        leftSelection: "選択した{count}ページを左に90度回転",
+        rightSelection: "選択した{count}ページを右に90度回転",
+        deletePage: "{position}ページ目を削除",
+        leftPage: "{position}ページ目を左に90度回転",
+        rightPage: "{position}ページ目を右に90度回転",
+        deleteCount: "{count}ページを削除",
+        deleteOne: "選択した1ページを削除",
+        deleteSelectionLabel: "選択ページを削除",
+        leftOne: "選択した1ページを左に90度回転",
+        rightOne: "選択した1ページを右に90度回転",
         clearAll: "すべて削除",
         undo: "元に戻す",
         redo: "やり直す",
@@ -3630,11 +3777,12 @@ SOFTWARE.</pre>
         thumbnailSize: "サムネイルの大きさ",
         pdfPageList: "PDF・画像・PowerPointページ一覧",
         noPagesHeading: "ページがありません",
-        noPagesBody: "PDF・画像・PowerPointを追加するか、元に戻してください。",
         filenameLabel: "保存ファイル名",
         saveSelected: "選択ページを保存",
-        saveSelectedCount: "選択 {count}ページを保存",
-        saveSelectedCompact: "選択を保存",
+        saveSelectedCount: "選択{count}ページを保存",
+        saveSelectedCompact: "選択を保存 ({count})",
+        saveAllCount: "全{count}ページを保存",
+        saveAllCompact: "すべて保存 ({count})",
         saveAll: "すべて保存",
         saveOptions: "保存設定",
         saveOptionsActive: "保存設定（適用中の設定あり）",
@@ -3658,7 +3806,7 @@ SOFTWARE.</pre>
         watermark: "透かし",
         watermarkOn: "透かし ON",
         imageCompression: "画像圧縮",
-        imageCompressionHint: "PDF内のJPEG画像の画質を下げて、ファイルを小さくします。",
+        imageCompressionHint: "PDF内のJPEG画像を再圧縮し、容量が減る場合だけ保存に反映します。",
         compressingImages: "画像を圧縮しています",
         compressionProgress: "JPEG画像 {current} / {total}",
         compressionResult: "PDFサイズ：{before} → {after}",
@@ -3716,17 +3864,23 @@ SOFTWARE.</pre>
         previewFooterKeys: "← → でページ移動・Escで閉じる",
         close: "閉じる",
         imageLayoutHeading: "画像の配置",
+        batchLayout: "画像{count}枚の配置を変更",
+        batchLayoutOption: "選択した{count}枚をまとめて変更…",
+        batchLayoutApply: "{count}枚に適用",
+        fitDescription: "画像全体をA4に収める",
+        fillDescription: "A4いっぱいに広げ、はみ出す部分を切り取る",
+        originalDescription: "画像の大きさに用紙を合わせる",
         helpDesktopHeading: "PCでの使い方",
         helpMobileHeading: "スマホでの使い方",
         helpStepAdd: "ファイルを追加",
         helpStepEdit: "ページを整理",
         helpStepSave: "PDFを保存",
-        helpDesktopAdd: "PDF・画像・PowerPointを枠にドロップするか、「ファイルを選択」から開きます。",
-        helpDesktopEdit: "「ページ」「ファイル」で表示を切り替えます。ドラッグで並べ替え、ツールバーで回転や削除ができます。",
-        helpDesktopSave: "「仕上がり確認」で保存後の用紙や番号を確認できます。ページを選択しているときは、全ページと選択分を切り替えられます。直接保存するには「すべて保存」か「選択ページを保存」を選びます。",
-        helpMobileAdd: "「ファイルを選択」からPDF・画像・PowerPointを開きます。",
+        helpDesktopAdd: "PDF・画像・PowerPointを枠にドロップするか、「ファイルを選択」から開きます。分割や文字検索などは枠の下から始められます。",
+        helpDesktopEdit: "ドラッグで並べ替えます。選択中のカードで回転・削除を押すと、選択した全ページに反映されます。「ファイル」に切り替えるとファイルごとに選択できます。",
+        helpDesktopSave: "保存ボタンのページ数を確認します。選択中は選択したページの保存が優先されます。「仕上がり確認」で対象を切り替え、用紙や番号を確認できます。",
+        helpMobileAdd: "「ファイルを選択」でPDF・画像・PowerPointを開きます。結合・分割・文字検索・圧縮からも始められます。",
         helpMobileEdit: "カードを長押しして移動します。ツールバーで2〜4列を選べます。4列ではファイル名を省略します。",
-        helpMobileSave: "「すべて保存」か「選択を保存」をタップします。「保存設定」でファイル名を変更したり、「仕上がり確認」で保存するPDFを確認したりできます。",
+        helpMobileSave: "ページ数を確認して「選択を保存」か「すべて保存」をタップします。「保存設定」でファイル名を変更したり、「仕上がり確認」で出力を確認したりできます。",
         helpPageTools: "選択・移動・プレビュー",
         helpDesktopSelect: "右上のチェックで複数選択、Shift＋クリックで範囲選択ができます。「ファイル」表示では元ファイルごとに選べます。「ページ番号で選択」には 2-5, 9 のように入力します。奇数・偶数や元ファイルごとに選んだり、選択を反転したりすることもできます。",
         helpDesktopTools: "「その他」に、ページ番号で選ぶ、複製・白紙を入れる、移動先を指定する操作があります。逆順や2ファイルの交互結合も「その他」にあります。選択解除や回転はツールバーから行えます。",
@@ -3738,8 +3892,9 @@ SOFTWARE.</pre>
         helpSaveSettings: "「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。",
         helpPaper: "用紙サイズは変更しなければ元のままです。A4やLetterに揃える場合、対応するリンクは残りますが、フォームやリンク以外の注釈は残りません。",
         helpPdfInformation: "「PDF情報」でタイトル・作成者などを変更したり、文書の情報欄を削除したりできます。",
-        helpSplit: "「分割して保存」で対象と分割方法を選び、PDFごとの名前とページを確認します。鉛筆で名前を変更できます。自動分割のチェックを直すには「区切り位置を調整」を開きます。元ファイルごとの分割では、同じファイルのページをまとめます。",
-        helpImageLayout: "Fitなら画像全体がA4に収まります。FillはA4いっぱいに広げ、はみ出す部分を切り取ります。画像に合わせて用紙サイズを変えるならOriginal Sizeを選びます。",
+        helpWorkspace: "全ページを削除しても、空の画面の「元に戻す」で復元できます。履歴やパスワードも消去してやり直すには、「その他」または空の画面で「新しい作業」を選びます。",
+        helpSplit: "「分割して保存」は2ページ以上選んでいると選択分、それ以外は全ページが対象です。分割方法を選び、PDFごとの名前とページを確認します。名前は鉛筆で、区切りは「区切り位置を調整」で変更できます。",
+        helpImageLayout: "Fitは画像全体をA4に収めます。FillはA4いっぱいに広げ、はみ出す部分を切り取ります。Original Sizeは用紙サイズを画像に合わせます。画像を2枚以上選ぶと、カードの配置メニューや「その他」からまとめて変更できます。",
         helpPrivacy: "読み込みから保存までブラウザ内で処理します。ファイルは外部に送信しません。",
         keyboardShortcuts: "PCのキーボード操作",
         shortcutSelectAll: "すべてのページを選択",
@@ -3828,14 +3983,18 @@ SOFTWARE.</pre>
         helpTitle: "How to use & notes",
         addPdfAria: "Add PDF, JPG, PNG, WebP, or PowerPoint files",
         overviewSummary: "Combine PDFs, images, and PowerPoint slides into one PDF.",
-        overviewReorder: "Reorder",
-        overviewReorderNote: "Drag pages into place",
-        overviewEdit: "Rotate & delete",
-        overviewEditNote: "Clean up unwanted pages",
-        overviewMerge: "Merge PDFs, images & PowerPoint",
-        overviewMergeNote: "Combine pages and slides",
-        overviewExport: "Save the pages you need",
-        overviewExportNote: "All pages or selected only",
+        startTasks: "Choose a task and open files",
+        startMerge: "Merge files",
+        startSplit: "Split PDF",
+        startSearch: "Search & extract",
+        startCompress: "Compress PDF",
+        mergeNeedMore: "Add another file to merge.",
+        splitNeedMore: "Splitting requires at least two pages. Add another file to continue.",
+        searchNeedsPdf: "Add a PDF to search its text.",
+        newWorkspace: "New workspace",
+        newWorkspaceTitle: "Start a new workspace?",
+        newWorkspaceNote: "This closes the files and clears your edit history, save settings and output password. This cannot be undone. Your original files stay on your device.",
+        startNewWorkspace: "Start new workspace",
         dropHint: "Or drag and drop PDFs, images, and PowerPoint files anywhere in this box",
         choosePdf: "Choose files",
         privacyNote: "Fully local processing",
@@ -3852,6 +4011,7 @@ SOFTWARE.</pre>
         pageSearch: "Search page text", pageSearchLabel: "Text to find", pageSearchSubmit: "Search",
         pageSearchHint: "Searches PDF text. Image-only pages and PowerPoint slides are not searched.",
         pageSearchRunning: "Searching…", pageSearchCount: "{count} matching pages", pageSearchNone: "No matching pages.",
+        pageSearchSingle: "1 matching page",
         pageSearchNoText: "No searchable text was found. Image-only PDFs need OCR first.",
         pageSearchReadError: "Could not read the text on {count} pages.",
         pageSearchPosition: "Page {position} in the list", pageSearchSource: "{file} (original page {page})",
@@ -3920,6 +4080,7 @@ SOFTWARE.</pre>
         splitResult: "{pages} pages → {count} PDFs",
         resultName: "Edit filename",
         splitScope: "Pages to split",
+        splitScopeNote: "Only one page is selected, so the split uses all pages.",
         splitAll: "All pages ({count})",
         splitSelected: "Selected pages ({count})",
         splitMethod: "Split by",
@@ -3956,6 +4117,7 @@ SOFTWARE.</pre>
         pdfMetadataHint: "Only saved PDFs are affected. This does not remove information contained in page text or images.",
         splitSettings: "Current watermark, page numbers, image compression and password settings apply. Page numbering restarts in each PDF.",
         splitZip: "Save ZIP",
+        splitZipCount: "Save ZIP ({count} pages)",
         splitSaved: "Saved {count} PDFs in a ZIP.",
         splitTooLarge: "The ZIP exceeds its size or file count limit. Reduce the number of pages or save in separate batches.",
         splitCompression: "Combined PDF size: {before} → {after}",
@@ -3968,6 +4130,17 @@ SOFTWARE.</pre>
         rotateLeft: "Rotate left",
         rotateRight: "Rotate right",
         delete: "Delete",
+        deleteSelection: "Delete {count} selected pages",
+        leftSelection: "Rotate {count} selected pages 90° left",
+        rightSelection: "Rotate {count} selected pages 90° right",
+        deletePage: "Delete page {position}",
+        leftPage: "Rotate page {position} 90° left",
+        rightPage: "Rotate page {position} 90° right",
+        deleteCount: "Delete {count} pages",
+        deleteOne: "Delete selected page",
+        deleteSelectionLabel: "Delete selected pages",
+        leftOne: "Rotate the selected page 90° left",
+        rightOne: "Rotate the selected page 90° right",
         clearAll: "Remove all",
         undo: "Undo",
         redo: "Redo",
@@ -3976,11 +4149,12 @@ SOFTWARE.</pre>
         thumbnailSize: "Thumbnail size",
         pdfPageList: "PDF, image, and PowerPoint page list",
         noPagesHeading: "No pages",
-        noPagesBody: "Add a PDF, image, or PowerPoint file, or undo your last change.",
         filenameLabel: "Output filename",
         saveSelected: "Save selected",
-        saveSelectedCount: "Save {count} selected",
-        saveSelectedCompact: "Save selected",
+        saveSelectedCount: "Save selected ({count})",
+        saveSelectedCompact: "Save selected ({count})",
+        saveAllCount: "Save all ({count})",
+        saveAllCompact: "Save all ({count})",
         saveAll: "Save all",
         saveOptions: "Save settings",
         saveOptionsActive: "Save settings (options enabled)",
@@ -4004,7 +4178,7 @@ SOFTWARE.</pre>
         watermark: "Watermark",
         watermarkOn: "Watermark on",
         imageCompression: "Compress images",
-        imageCompressionHint: "Reduce JPEG image quality to make the PDF smaller.",
+        imageCompressionHint: "Recompress JPEG images only if this reduces the PDF size.",
         compressingImages: "Compressing images",
         compressionProgress: "JPEG image {current} of {total}",
         compressionResult: "PDF size: {before} → {after}",
@@ -4062,17 +4236,23 @@ SOFTWARE.</pre>
         previewFooterKeys: "Use ← → to move · Esc to close",
         close: "Close",
         imageLayoutHeading: "Image placement",
+        batchLayout: "Change placement for {count} images",
+        batchLayoutOption: "Edit {count} selected images…",
+        batchLayoutApply: "Apply to {count} images",
+        fitDescription: "Fit the whole image on A4",
+        fillDescription: "Fill A4 and crop the edges",
+        originalDescription: "Match the page to the image size",
         helpDesktopHeading: "On a computer",
         helpMobileHeading: "On a phone",
         helpStepAdd: "Add files",
         helpStepEdit: "Organize pages",
         helpStepSave: "Save a PDF",
-        helpDesktopAdd: "Drop PDFs, images, or PowerPoint files into the box, or click Choose files.",
-        helpDesktopEdit: "Choose Pages or Files. Drag to reorder or use the toolbar to rotate and delete pages.",
-        helpDesktopSave: "Use Preview PDF to check the final layout and numbering. If you have a selection, switch between all pages and selected pages. Use Save all or Save selected to save directly.",
-        helpMobileAdd: "Tap Choose files and pick a PDF, image, or PowerPoint file.",
+        helpDesktopAdd: "Drop PDFs, images or PowerPoint files into the box, or click Choose files. To start with a specific task, choose an action below the box.",
+        helpDesktopEdit: "Drag to reorder pages. Rotate or delete on a selected card to act on the whole selection. Switch to Files to select files as a group.",
+        helpDesktopSave: "Check the page counts on the save buttons. If pages are selected, Save selected is the main action. Use Preview PDF to switch between the selection and all pages and check the layout and numbering.",
+        helpMobileAdd: "Tap Choose files to open PDFs, images or PowerPoint files. You can also start with Merge, Split, Search & extract or Compress.",
         helpMobileEdit: "Touch and hold a card to move it. Choose 2, 3 or 4 columns in the toolbar. Four columns hide filenames.",
-        helpMobileSave: "Tap Save all or Save selected. Open Save settings to change the filename or use Preview PDF to check the result before saving.",
+        helpMobileSave: "Check the page count and tap Save selected or Save all. Open Save settings to change the filename or preview the finished PDF.",
         helpPageTools: "Select, move, and preview pages",
         helpDesktopSelect: "Use the checkboxes to select several pages, or Shift-click for a range. Switch to Files to select pages by source file. In Select by page number, enter numbers like 2-5, 9. You can also choose odd or even pages, select by source file, or invert the selection.",
         helpDesktopTools: "Open More to select by page number, duplicate or insert blank pages, or move pages to a specific position. More also includes reverse order and interleaving. Clear selection and rotation stay in the toolbar.",
@@ -4084,8 +4264,9 @@ SOFTWARE.</pre>
         helpSaveSettings: "Use Save settings to check the page counts and current settings, add a watermark or page numbers, compress images, or set a password.",
         helpPaper: "Pages keep their original sizes unless you change Paper size. Fitting to A4 or Letter keeps supported links, but not forms or other annotations.",
         helpPdfInformation: "Use PDF information to edit the title and author or remove document information from the saved PDF.",
-        helpSplit: "Choose the pages and method in Split and save. Review the filenames and page ranges. Use the pencil to rename a file. Expand Adjust split points to edit automatic breaks. Source file mode groups pages by file.",
-        helpImageLayout: "Choose Fit to keep the entire image on an A4 page, or Fill to cover the page and crop the edges. Original Size makes the page fit the image.",
+        helpWorkspace: "Use Undo on the empty screen to restore deleted pages. To clear the history, save settings and output password, choose New workspace from More or the empty screen.",
+        helpSplit: "Split and save starts with your selection if it contains at least two pages. Otherwise it starts with all pages. Choose a split method and review the filenames and page ranges. Use the pencil to rename a file or Adjust split points to change the breaks.",
+        helpImageLayout: "Fit keeps the entire image on A4. Fill covers A4 and crops the edges. Original Size fits the page to the image. Select at least two images to change their placement together from a selected card’s menu or More.",
         helpPrivacy: "Files are opened, edited, and saved in your browser without being uploaded.",
         keyboardShortcuts: "Keyboard shortcuts (desktop)",
         shortcutSelectAll: "Select every page",
@@ -4568,6 +4749,34 @@ SOFTWARE.</pre>
       if (restoreFocus) elements.saveOptionsButton.focus({ preventScroll: true });
     }
 
+    function defaultToSelection(minimumPages = 1) {
+      return state.selected.size >= minimumPages;
+    }
+
+    function updateEditLabels(count) {
+      for (const [button, key, action] of [
+        [elements.deleteButton, "delete", "delete"],
+        [elements.rotateLeftButton, "rotateLeft", "left"],
+        [elements.rotateRightButton, "rotateRight", "right"]
+      ]) {
+        const label = count ? t(action + (count === 1 ? "One" : "Selection"), { count }) : t(key);
+        button.title = label;
+        button.setAttribute("aria-label", label);
+      }
+      const shortLabel = n => n > 1 ? `${t("delete")} (${n})` : t("delete");
+      elements.deleteShortLabel.textContent = shortLabel(count);
+      elements.deleteLongLabel.textContent = count ? elements.deleteButton.title : t("deleteSelectionLabel");
+      // Reserve the widest label so Undo and Redo stay in place when the selection changes.
+      const total = state.pages.length;
+      elements.deleteShortLabel.dataset.sample = shortLabel(total);
+      elements.deleteLongLabel.dataset.sample = t("deleteSelection", { count: total });
+    }
+
+    function saveLabel(selected, count, compact = false) {
+      const key = selected ? "saveSelected" : "saveAll";
+      return t(key + (compact ? "Compact" : "Count"), { count });
+    }
+
     function updateUiState() {
       const pageCount = state.pages.length;
       const selectedCount = state.selected.size;
@@ -4577,6 +4786,8 @@ SOFTWARE.</pre>
       const showInitialView = state.documents.size === 0 && !hasPages;
       elements.initialOverview.hidden = !showInitialView;
       elements.initialDropZone.hidden = !showInitialView;
+      elements.startTasks.hidden = !showInitialView;
+      elements.startTasks.querySelectorAll("button").forEach(button => { button.disabled = state.isBusy; });
       elements.workspace.hidden = showInitialView;
       elements.workspaceGuide.hidden = !hasPages;
       elements.emptyState.hidden = hasPages || elements.workspace.hidden;
@@ -4602,6 +4813,7 @@ SOFTWARE.</pre>
       elements.pageNumbersExportNote.hidden = !state.pageNumbers;
       elements.imageCompressionButton.disabled = state.isBusy || !hasPages;
       elements.imageCompressionButton.setAttribute("aria-checked", String(state.compressImages));
+      elements.imageCompressionNote.hidden = !state.compressImages;
       elements.watermarkButton.disabled = state.isBusy || !hasPages;
       elements.watermarkButton.classList.toggle("is-active", !!state.watermark);
       const watermarkLabel = t(state.watermark ? "watermarkOn" : "watermark");
@@ -4609,6 +4821,7 @@ SOFTWARE.</pre>
       elements.watermarkButton.title = watermarkLabel;
 
       const selectedStatus = t("selectedStatusRest", { total: pageCount });
+      elements.selectionStatus.classList.toggle("large-count", pageCount >= 100);
       // Reserve space for the full selection count so editing controls stay in place.
       elements.selectionStatus.dataset.selectionSample = `${pageCount} ${selectedStatus}`;
       elements.selectionStatus.innerHTML = hasSelection
@@ -4626,14 +4839,19 @@ SOFTWARE.</pre>
       elements.rotateLeftButton.disabled = locked || (!hasSelection);
       elements.rotateRightButton.disabled = locked || (!hasSelection);
       elements.deleteButton.disabled = locked || (!hasSelection);
+      updateEditLabels(selectedCount);
       elements.saveSelectedButton.disabled = locked || (!hasSelection);
       elements.saveSelectedButton.classList.toggle("has-selection", hasSelection);
-      const saveSelectedLabel = elements.saveSelectedButton.querySelector(".button-label");
-      const saveSelectedText = hasSelection ? t("saveSelectedCount", { count: selectedCount }) : t("saveSelected");
-      const saveSelectedCompactText = t("saveSelectedCompact");
-      if (saveSelectedLabel) saveSelectedLabel.textContent = window.matchMedia("(max-width: 760px)").matches ? saveSelectedCompactText : saveSelectedText;
-      elements.saveSelectedButton.setAttribute("aria-label", saveSelectedText);
-      elements.saveSelectedButton.title = saveSelectedText;
+      elements.saveAllButton.classList.toggle("primary", !defaultToSelection());
+      const compact = window.matchMedia("(max-width: 760px)").matches;
+      for (const [button, selected, count] of [
+        [elements.saveSelectedButton, true, selectedCount], [elements.saveAllButton, false, pageCount]
+      ]) {
+        const label = button.querySelector(".button-label");
+        if (label) label.textContent = saveLabel(selected, count, compact);
+        button.title = saveLabel(selected, count);
+        button.setAttribute("aria-label", button.title);
+      }
       elements.selectAllButton.disabled = locked || (!hasPages || selectedCount === pageCount);
       elements.selectPageRangesButton.disabled = locked || !hasPages;
       const searchButton = elements.pageSearchButton;
@@ -4661,6 +4879,10 @@ SOFTWARE.</pre>
       elements.saveAllButton.disabled = locked || (!hasPages);
       elements.undoButton.disabled = locked || (state.history.length === 0);
       elements.redoButton.disabled = locked || (state.future.length === 0);
+      elements.emptyUndoButton.disabled = elements.undoButton.disabled;
+      elements.emptyRedoButton.hidden = !state.future.length;
+      elements.emptyRedoButton.disabled = elements.redoButton.disabled;
+      elements.newWorkspaceButton.disabled = locked || showInitialView;
       updateOutputPasswordUi();
       for (const control of [elements.addButton, elements.initialAddButton, elements.emptyAddButton,
         elements.fileInput, elements.filenameInput]) control.disabled = locked;
@@ -4991,7 +5213,30 @@ SOFTWARE.</pre>
       }
     }
 
-    function createPageCard(item, index) {
+    function selectedImages() {
+      return state.pages.filter(page => state.selected.has(page.id) && state.documents.get(page.docId)?.kind === "image");
+    }
+
+    function syncCardTargets(card, position, imageCount) {
+      const selected = state.selected.has(card.dataset.pageId);
+      const count = selected ? state.selected.size : 0;
+      for (const [action, key] of [["delete", "delete"], ["rotate-left", "left"], ["rotate-right", "right"]]) {
+        const button = card.querySelector(`[data-action="${action}"]`);
+        const label = count > 1 ? t(key + "Selection", { count }) : t(key + "Page", { position });
+        button.title = label;
+        button.setAttribute("aria-label", label);
+      }
+      const select = card.querySelector(".image-layout-select");
+      if (!select) return;
+      const batch = select.querySelector('option[value="batch"]');
+      if (selected && imageCount >= 2) {
+        const label = t("batchLayoutOption", { count: imageCount });
+        if (batch) batch.textContent = label;
+        else select.add(new Option(label, "batch"));
+      } else batch?.remove();
+    }
+
+    function createPageCard(item, index, imageCount) {
       const doc = state.documents.get(item.docId);
       const card = document.createElement("article");
       card.className = `page-card${state.selected.has(item.id) ? " selected" : ""}`;
@@ -5095,6 +5340,7 @@ SOFTWARE.</pre>
       meta.append(details);
 
       card.append(frame, order, indicator, actions, meta);
+      syncCardTargets(card, index + 1, imageCount);
       return card;
     }
 
@@ -5115,7 +5361,7 @@ SOFTWARE.</pre>
       button.type = "button";
       button.setAttribute("aria-label", t("addPdf"));
       button.innerHTML = `<span class="add-pdf-card-content"><span class="add-pdf-card-icon" aria-hidden="true">${icons.addFile}</span><span class="add-pdf-card-label">${t("addPdf")}</span></span>`;
-      button.addEventListener("click", () => elements.fileInput.click());
+      button.addEventListener("click", () => pickFiles());
       bindDropZone(button);
       return button;
     }
@@ -5130,7 +5376,8 @@ SOFTWARE.</pre>
       elements.pagesGrid.classList.toggle("has-multiple-sources", new Set(state.pages.map(page => page.docId)).size > 1);
       const fragment = document.createDocumentFragment();
       if (state.workspaceView === "pages") {
-        state.pages.forEach((page, index) => fragment.append(createPageCard(page, index)));
+        const imageCount = selectedImages().length;
+        state.pages.forEach((page, index) => fragment.append(createPageCard(page, index, imageCount)));
         if (state.pages.length) fragment.append(createAddPdfCard());
       }
       elements.pagesGrid.replaceChildren(fragment);
@@ -5140,12 +5387,15 @@ SOFTWARE.</pre>
     }
 
     function refreshSelectionUi() {
-      elements.pagesGrid.querySelectorAll(".page-card").forEach((card) => {
+      const imageCount = selectedImages().length;
+      elements.pagesGrid.querySelectorAll(".page-card").forEach((card, index) => {
         const selected = state.selected.has(card.dataset.pageId);
+        if (!selected && !card.classList.contains("selected")) return;
         card.classList.toggle("selected", selected);
         card.setAttribute("aria-selected", String(selected));
         const indicator = card.querySelector(".select-indicator");
         if (indicator) indicator.setAttribute("aria-checked", String(selected));
+        syncCardTargets(card, index + 1, imageCount);
       });
       updateUiState();
     }
@@ -5322,6 +5572,8 @@ SOFTWARE.</pre>
     function askToDeleteAll(action) {
       if (state.isBusy || elements.deleteConfirmDialog.open) return;
       pendingDeleteAction = action;
+      elements.deleteConfirmApplyButton.textContent = state.pages.length > 1
+        ? t("deleteCount", { count: state.pages.length }) : t("deleteAllConfirmAction");
       elements.deleteConfirmDialog.showModal();
       elements.deleteConfirmCancelButton.focus();
     }
@@ -5414,6 +5666,24 @@ SOFTWARE.</pre>
     }
 
     async function searchPdfPages(pages, documents, query, isCurrent, onProgress = () => {}) {
+      async function textItems(page) {
+        // PDF.js uses async stream iteration, which some WebKit versions lack.
+        if (page.isPureXfa || !page.streamTextContent || ReadableStream.prototype[Symbol.asyncIterator]) {
+          return (await page.getTextContent()).items;
+        }
+        const reader = page.streamTextContent().getReader();
+        const items = [];
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) return items;
+            items.push(...value.items);
+          }
+        } finally {
+          reader.releaseLock();
+        }
+      }
+
       function excerpt(text) {
         const folded = text.toLowerCase();
         const start = folded.indexOf(query);
@@ -5445,7 +5715,7 @@ SOFTWARE.</pre>
           try {
             const page = await source.pdfjsDoc.getPage(item.pageIndex + 1);
             if (!isCurrent()) return null;
-            const { items } = await page.getTextContent();
+            const items = await textItems(page);
             if (!isCurrent()) return null;
             const text = normalizePageSearchText(items.map(part => (part.str || "") + (part.hasEOL ? " " : "")).join(""), true);
             checked.set(key, { hasText: !!text, snippet: excerpt(text) });
@@ -5862,6 +6132,7 @@ SOFTWARE.</pre>
       elements.previewPreviousButton.disabled = index <= 0;
       elements.previewNextButton.disabled = index >= total - 1;
       if (output) {
+        $("#savePreviewPdf .button-label").textContent = saveLabel(output.selectedOnly, total, window.matchMedia("(max-width: 760px)").matches);
         elements.previewTitle.textContent = t("exportPreview");
         elements.previewTitle.title = output.filename;
         elements.previewSubtitle.textContent = [t(paperSizeLabel(state.paperSize)), formatBytes(output.bytes.length), output.filename].join(" · ");
@@ -6147,6 +6418,7 @@ SOFTWARE.</pre>
 
     function createPdfLoadingTask(buffer, password) {
       return pdfjsLib.getDocument({
+        worker: localPdfWorker,
         data: buffer instanceof Uint8Array ? buffer.slice() : new Uint8Array(buffer.slice(0)),
         password,
         cMapUrl: `${PDFJS_BASE}cmaps/`,
@@ -6429,7 +6701,8 @@ SOFTWARE.</pre>
         pushHistory(before);
         renderGrid();
         if (window.matchMedia("(max-width: 760px)").matches) {
-          showToast(t("addedFiles", { files: addedFiles, pages: addedPages }));
+          const message = addedFiles === 1 ? (addedPages === 1 ? "importStatusSingle" : "importStatus") : "addedFiles";
+          showToast(t(message, { files: addedFiles, pages: addedPages }));
         } else {
           const status = elements.importStatus;
           clearTimeout(status.importTimer);
@@ -6458,6 +6731,7 @@ SOFTWARE.</pre>
         showToast(cancelled.map(name => t("errorJoin", { name, message: t("passwordCancelled") })).join("\n"), "info");
       }
       if (errors.length) showToast(errors.join("\n"), "error", 0);
+      return addedPages;
     }
 
     const PPTX_POINT_SCALE = 72 / 96;
@@ -7877,6 +8151,7 @@ SOFTWARE.</pre>
     function loadSplitDraft(reset = false) {
       const scope = selectedScope.checked ? "selected" : "all";
       splitPages = state.pages.filter(page => scope === "all" || state.selected.has(page.id));
+      $("#splitApply").textContent = t("splitZipCount", { count: splitPages.length });
       const key = JSON.stringify(splitPages.map(page => page.id));
       const previous = splitDrafts.get(scope);
       const changed = previous && previous.key !== key;
@@ -7901,8 +8176,9 @@ SOFTWARE.</pre>
       closeSaveOptions(true);
       allScope.nextElementSibling.textContent = t("splitAll", {count:state.pages.length});
       selectedScope.nextElementSibling.textContent = t("splitSelected", {count:state.selected.size});
-      selectedScope.disabled = state.selected.size < 2;
-      if (selectedScope.disabled) allScope.checked = true;
+      selectedScope.disabled = !defaultToSelection(2);
+      (selectedScope.disabled ? allScope : selectedScope).checked = true;
+      $("#splitScopeNote").hidden = state.selected.size !== 1;
       splitDialog.showModal();
       loadSplitDraft();
       splitDialog.querySelector(".dialog-body").scrollTop = 0;
@@ -8429,11 +8705,48 @@ SOFTWARE.</pre>
       };
     });
 
+    const batchDialog = $("#batchLayoutDialog");
+    const batchForm = $("#batchLayoutForm");
+    const batchApply = $("#batchLayoutApply");
+    function openBatchLayout() {
+      const images = selectedImages();
+      if (state.isBusy || images.length < 2 || batchDialog.open) return;
+      const count = images.length;
+      $("#batchLayoutTitle").textContent = t("batchLayout", { count });
+      batchApply.textContent = t("batchLayoutApply", { count });
+      batchApply.disabled = true;
+      batchForm.reset();
+      if (images.every(page => page.imageLayout === images[0].imageLayout)) {
+        batchForm.elements.layout.value = images[0].imageLayout;
+      }
+      batchDialog.showModal();
+    }
+    elements.batchLayoutAction.addEventListener("click", openBatchLayout);
+    $("#batchLayoutCancel").addEventListener("click", () => batchDialog.close());
+    batchForm.addEventListener("change", () => {
+      batchApply.disabled = selectedImages().every(page => page.imageLayout === batchForm.elements.layout.value);
+    });
+    batchForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const layout = batchForm.elements.layout.value;
+      const images = selectedImages();
+      if (!batchDialog.open || state.isBusy || !IMAGE_LAYOUTS.has(layout) || images.length < 2 || batchApply.disabled) return;
+      batchDialog.close();
+      performEdit(() => {
+        for (const page of images) page.imageLayout = layout;
+      });
+    });
+
     elements.pagesGrid.addEventListener("change", (event) => {
       if (state.isBusy) return;
       const select = event.target.closest("select[data-image-layout]");
       if (!select) return;
       const item = state.pages.find((page) => page.id === select.dataset.imageLayout);
+      if (item && select.value === "batch") {
+        select.value = item.imageLayout;
+        if (state.selected.has(item.id)) openBatchLayout();
+        return;
+      }
       if (!item || !IMAGE_LAYOUTS.has(select.value) || item.imageLayout === select.value) return;
       cancelPointerDrag();
       const before = captureEdit();
@@ -8521,19 +8834,115 @@ SOFTWARE.</pre>
     bindDropZone(elements.addButton);
     bindDropZone(elements.emptyState);
 
+    const allFileTypes = elements.fileInput.accept;
+    let startTask = "";
+    function pickFiles(task = "") {
+      if (state.isBusy) return;
+      startTask = task;
+      elements.fileInput.accept = !task || task === "merge" ? allFileTypes : "application/pdf,.pdf";
+      elements.fileInput.click();
+    }
+    function resetPicker() {
+      startTask = "";
+      elements.fileInput.accept = allFileTypes;
+      elements.fileInput.value = "";
+    }
+    for (const [task, source] of [["split", elements.splitButton], ["search", elements.pageSearchButton]]) {
+      elements.startTasks.querySelector(`[data-task="${task}"]`).prepend(source.querySelector("svg").cloneNode(true));
+    }
+    elements.startTasks.addEventListener("click", event => {
+      const button = event.target.closest("button[data-task]");
+      if (button) pickFiles(button.dataset.task);
+    });
     elements.initialDropZone.addEventListener("click", (event) => {
-      if (!event.target.closest("button")) elements.fileInput.click();
+      if (!event.target.closest("button")) pickFiles();
     });
     elements.initialDropZone.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        elements.fileInput.click();
+        pickFiles();
       }
     });
-    elements.initialAddButton.addEventListener("click", (event) => { event.stopPropagation(); elements.fileInput.click(); });
-    elements.addButton.addEventListener("click", () => elements.fileInput.click());
-    elements.emptyAddButton.addEventListener("click", () => elements.fileInput.click());
-    elements.fileInput.addEventListener("change", () => addFiles(elements.fileInput.files));
+    elements.initialAddButton.addEventListener("click", (event) => { event.stopPropagation(); pickFiles(); });
+    elements.addButton.addEventListener("click", () => pickFiles());
+    elements.emptyAddButton.addEventListener("click", () => pickFiles());
+    elements.fileInput.addEventListener("cancel", resetPicker);
+    elements.fileInput.addEventListener("change", async () => {
+      const task = startTask;
+      const files = Array.from(elements.fileInput.files);
+      resetPicker();
+      if (!await addFiles(files) || !task) return;
+      if (task === "merge") {
+        $("#workspaceViewToggle").click();
+        if (state.documents.size === 1) showToast(t("mergeNeedMore"));
+      } else if (task === "split") {
+        if (state.pages.length >= 2) openSplitDialog();
+        else showToast(t("splitNeedMore"));
+      } else if (task === "search") {
+        if (!elements.pageSearchButton.disabled) elements.pageSearchButton.click();
+        else showToast(t("searchNeedsPdf"));
+      } else if (task === "compress") {
+        if (!state.compressImages) elements.imageCompressionButton.click();
+        elements.saveOptionsButton.click();
+        elements.imageCompressionButton.focus();
+      }
+    });
+
+    elements.emptyUndoButton.addEventListener("click", () => undo());
+    elements.emptyRedoButton.addEventListener("click", () => redo());
+
+    const newWorkspaceDialog = $("#newWorkspaceDialog");
+    elements.newWorkspaceButton.addEventListener("click", () => {
+      if (state.isBusy || newWorkspaceDialog.open) return;
+      closeSaveOptions();
+      newWorkspaceDialog.showModal();
+    });
+    $("#newWorkspaceCancel").addEventListener("click", () => newWorkspaceDialog.close());
+    $("#newWorkspaceApply").addEventListener("click", () => {
+      if (!newWorkspaceDialog.open || state.isBusy) return;
+      newWorkspaceDialog.close();
+      cancelPointerDrag();
+      state.pageRevision++;
+      state.pages = [];
+      state.history.length = state.future.length = 0;
+      state.doubleClickSelectionSnapshot = null;
+      state.suppressClickUntil = 0;
+      reconcileSelection();
+
+      // A new workspace has no undo snapshots or export settings. Keep device preferences.
+      outputProtection.enabled = false;
+      outputProtection.password = "";
+      delete elements.filenameInput.dataset.customName;
+      for (const form of document.querySelectorAll("dialog form")) form.reset();
+      updateOutputPasswordFields();
+      showOutputPasswordError("");
+      updateWatermarkFields();
+      resetPicker();
+      $("#blankPaperInput").selectedIndex = 0;
+      for (const id of ["selectSourceInput", "interleavePagesFirst", "interleavePagesSecond",
+        "moveTargetInfo", "passwordFile", "previewSubtitle", "splitParts", "splitBoundaries"]) {
+        document.getElementById(id).replaceChildren();
+      }
+      elements.previewTitle.textContent = t("previewHeading");
+      elements.previewTitle.removeAttribute("title");
+      elements.zoomSlider.value = elements.zoomSlider.defaultValue;
+      document.documentElement.style.removeProperty("--thumb-width");
+      clearTimeout(splitTimer);
+      splitGeneration++;
+      splitDrafts.clear();
+      splitDraft = null;
+      splitPages = splitPlan = [];
+      splitQuery.value = splitPattern.value = "";
+      allScope.checked = true;
+      adjustBreaks.open = false;
+      clearTimeout(elements.importStatus.importTimer);
+      elements.importStatus.textContent = "";
+      elements.toastRegion.replaceChildren();
+      // Rendering after clearing history releases every unreferenced source document.
+      renderGrid();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      elements.initialAddButton.focus({ preventScroll: true });
+    });
 
     elements.selectAllButton.addEventListener("click", selectAll);
     elements.clearSelectionButton.addEventListener("click", clearSelection);
@@ -8548,7 +8957,7 @@ SOFTWARE.</pre>
     elements.saveAllButton.addEventListener("click", () => exportPdf(false));
     elements.exportPreviewButton.addEventListener("click", () => {
       closeSaveOptions(true);
-      exportPdf(state.selected.size > 0, null, true);
+      exportPdf(defaultToSelection(), null, true);
     });
     function changeExportScope(selectedOnly) {
       if (!state.exportPreview || state.exportPreview.selectedOnly === selectedOnly || !elements.previewDialog.open) return;
@@ -8625,6 +9034,7 @@ SOFTWARE.</pre>
         all.parentElement.hidden = checked.hidden = true;
         submit.disabled = false;
         select.disabled = extract.disabled = true;
+        extract.textContent = t("pageSearchExtract");
         list.replaceChildren();
       }
 
@@ -8658,7 +9068,7 @@ SOFTWARE.</pre>
         submit.disabled = false;
         const { hits, failed, withText } = result;
         status.textContent = hits.length
-          ? t("pageSearchCount", { count: hits.length })
+          ? t(hits.length === 1 ? "pageSearchSingle" : "pageSearchCount", { count: hits.length })
           : t(withText || failed ? "pageSearchNone" : "pageSearchNoText");
         warning.hidden = !failed;
         warning.textContent = failed ? t("pageSearchReadError", { count: failed }) : "";
@@ -8678,6 +9088,7 @@ SOFTWARE.</pre>
         checked.title = t("pageSearchChecked", { count, total });
         checked.setAttribute("aria-label", checked.title);
         select.disabled = extract.disabled = !count;
+        extract.textContent = t("pageSearchExtract") + " (" + count + ")";
       }
 
       function showNextResults() {
@@ -8838,7 +9249,7 @@ SOFTWARE.</pre>
       updateUiState();
     });
     $("#paperSizeCancel").addEventListener("click", () => $("#paperSizeDialog").close());
-    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog"), $("#interleavePagesDialog")]) {
+    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog"), $("#interleavePagesDialog"), batchDialog, newWorkspaceDialog]) {
       dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;
         const {left,right,top,bottom} = dialog.getBoundingClientRect();
@@ -9299,7 +9710,10 @@ SOFTWARE.</pre>
       const originalShowToast = showToast;
 
       showToast = function enhancedShowToast(message, type = "info", duration = 4500) {
-        const undoable = type !== "error" && (
+        if (message === t("undoDone") || message === t("redoDone")) {
+          elements.toastRegion.querySelectorAll(".undoable").forEach(toast => toast.remove());
+        }
+        const undoable = state.pages.length > 0 && type !== "error" && (
           templateMatches("deletedPages", message) || templateMatches("clearedAll", message)
         );
         originalShowToast(message, type, undoable ? Math.max(duration, 5200) : duration);
@@ -9433,6 +9847,7 @@ SOFTWARE.</pre>
         button.innerHTML = `${icon}<span></span>`;
         button.querySelector("span").textContent = label;
         button.disabled = source.disabled;
+        if (source.getAttribute("aria-haspopup") === "dialog") button.setAttribute("aria-haspopup", "dialog");
         button.addEventListener("click", () => {
           mobileToolsDialog.close();
           source.click();
@@ -9461,6 +9876,9 @@ SOFTWARE.</pre>
         mobileToolsClose.setAttribute("aria-label", mobileText("閉じる", "Close"));
         const reset = document.createElement("div");
         reset.className = "mobile-tools-reset";
+        const count = selectedImages().length;
+        if (count >= 2) reset.append(createMobileTool(elements.batchLayoutAction, icons.image, t("batchLayout", { count })));
+        reset.append(createMobileTool(elements.newWorkspaceButton, icons.file, t("newWorkspace")));
         reset.append(createMobileTool(elements.clearAllButton, icons.trash, mobileText("全ページを一覧から削除", "Remove every page"), true));
         mobileToolsList.replaceChildren(
           createMobileToolGroup(mobileText("追加", "Add"),
@@ -9535,6 +9953,7 @@ SOFTWARE.</pre>
 
       function syncMobileDock() {
         const total = state.pages.length, selected = state.selected.size;
+        dockStatus.classList.toggle("large-count", total >= 100);
         dockStatus.innerHTML = selected
           ? `<strong>${selected}/${total}</strong> <span class="mobile-status-label">${mobileText("選択中", "selected")}</span>`
           : `<strong>${total}</strong> ${t("pageCountRest")}`;
@@ -9549,6 +9968,13 @@ SOFTWARE.</pre>
         [mobileUndoButton, mobileRedoButton, ...dockProxyButtons].forEach((button) => {
           button.disabled = Boolean(button._sourceButton?.disabled);
         });
+        for (const button of [mobileRotateLeftButton, mobileRotateRightButton, mobileDeleteButton]) {
+          button.title = button._sourceButton.title;
+          button.setAttribute("aria-label", button.title);
+        }
+        const deleteLabel = t("delete");
+        mobileDeleteButton.querySelector("span").textContent = selected > 1
+          ? deleteLabel + (selected < 1000 ? ` (${selected})` : ` ${selected}`) : deleteLabel;
       }
 
       const originalUpdateUiState = updateUiState;

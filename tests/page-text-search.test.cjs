@@ -31,6 +31,23 @@ for (const file of ['src/index.template.html', 'pdf-organizer.html']) {
       assert.equal(result.withText,3);
     }
   });
+  test(file + ': reads search matches across stream chunks without an async iterator', async () => {
+    const h = harness();
+    h.ReadableStream = class {};
+    const chunks = ['Part ', 'two'];
+    let released = false;
+    const reader = {
+      async read() {
+        return chunks.length ? {done:false,value:{items:[{str:chunks.shift()}]}} : {done:true};
+      },
+      releaseLock() { released = true; }
+    };
+    const page = {streamTextContent: () => ({getReader: () => reader})};
+    const documents = new Map([['pdf',{pdfjsDoc:{getPage: async () => page}}]]);
+    const result = await h.searchPdfPages([{id:'p',docId:'pdf',pageIndex:0}], documents, 'part two', () => true);
+    assert.equal(result.hits[0].snippet.match, 'Part two');
+    assert.ok(released);
+  });
   test(file + ': distinguishes empty text and read failures, and ignores cancelled results', async () => {
     const h = harness();
     const pages = [0,1,2].map(n=>({id:String(n),docId:'pdf',pageIndex:n}));

@@ -1,10 +1,27 @@
-// Checks the privacy label footer visibility and Help layout in both languages and at desktop and mobile sizes.
+// Checks the start screen and Help layout in both languages at desktop and mobile sizes.
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const cfg={"language": "#languageButton", "help": "#helpButton", "modal": "#helpDialog", "scroll": "#helpDialog .dialog-body", "end": ".build-details > summary", "badge": "[data-i18n=\"privacyNote\"]", "hide": 760, "header": "#helpDialog .dialog-header"};
 const evidence=path.resolve('test-results/mobile-label');
+async function checkStartActions(page, label) {
+  await page.locator('#startTasks').waitFor();
+  const drop = await page.locator('#initialDropZone').boundingBox();
+  const items = await page.locator('#startTasks button').evaluateAll(buttons => buttons.map(button => ({
+    left: button.querySelector('svg').getBoundingClientRect().left,
+    right: button.querySelector('span').getBoundingClientRect().right,
+    height: button.getBoundingClientRect().height
+  })));
+  assert.equal(items.length, 4);
+  assert.ok(items.every(item => item.height >= 44), label + ': tap target height');
+  for (const column of [0, 1]) {
+    assert.ok(Math.abs(items[column].left - items[column + 2].left) < 1, label + ': icons align within each column');
+  }
+  const left = Math.min(...items.map(item => item.left)) - drop.x;
+  const right = drop.x + drop.width - Math.max(...items.map(item => item.right));
+  assert.ok(Math.abs(left - right) < 2, label + ': start actions centered below the file picker');
+}
 async function main(){
  fs.mkdirSync(evidence,{recursive:true});const browser=await chromium.launch();
  try{for(const language of ['ja','en'])for(const [width,height]of [[1360,900],[320,568],[393,252]]){
@@ -31,6 +48,7 @@ async function main(){
  assert.equal(await footer.getByRole('link',{name:'GitHub',includeHidden:true}).getAttribute('href'),'https://github.com/ttomohisa/html-pdf-organizer');
 
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ if(width<=610)await checkStartActions(page,label);
  if(width!==393)await page.screenshot({path:path.join(evidence,label+'.png')});
  await page.locator(cfg.help).click();
  const mobile=width<=cfg.hide;

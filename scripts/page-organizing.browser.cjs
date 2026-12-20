@@ -616,7 +616,167 @@ async function runFileReorder(browser) {
     } finally { await context.close(); }
   }
 }
+async function runWorkspace(browser) {
+  for (const [locale,width] of [['ja-JP',1366], ['en-US',320]]) {
+    const mobile = width < 761;
+    const context = await browser.newContext({
+      offline:true, locale, viewport:{width,height:780}, isMobile:mobile, hasTouch:mobile
+    });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(app);
+      await page.waitForSelector('#startTasks:not([hidden])');
+      const [pdf, png] = await page.evaluate(async () => {
+        const doc = await PDFLib.PDFDocument.create();
+        doc.addPage([401,601]).drawText('Receipt');
+        doc.addPage([402,602]);
+        const canvas = document.createElement('canvas');
+        canvas.width = 96;
+        canvas.height = 144;
+        return [await doc.saveAsBase64(), canvas.toDataURL().split(',')[1]];
+      });
+      const report = {name:'report.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdf,'base64')};
+      const photos = [1,2,3].map(n => ({name:n+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')}));
+      const start = async (task, files = [report]) => {
+        const [chooser] = await Promise.all([
+          page.waitForEvent('filechooser'), page.click('#startTasks [data-task='+task+']')
+        ]);
+        assert.ok(chooser.isMultiple());
+        await chooser.setFiles(files);
+        await page.waitForSelector('#startTasks',{state:'hidden'});
+        await page.waitForSelector('#busyOverlay',{state:'hidden'});
+      };
+      const more = async name => {
+        await page.locator('.toast-close').evaluateAll(buttons => buttons.forEach(button => button.click()));
+        await page.click(mobile ? '.mobile-dock-actions [aria-controls="extraEditActions"]' : '#compactMoreButton');
+        await page.locator('#extraEditActions').getByRole('button',{name}).click();
+      };
+      const fresh = async () => {
+        await more(/新しい作業|New workspace/);
+        await page.click('#newWorkspaceApply');
+        await page.waitForSelector('#initialAddButton');
+        assert.ok(await page.isDisabled('#undoButton') && await page.isDisabled('#redoButton'));
+      };
+      assert.equal(await page.locator('#startTasks button').count(), 4);
+      assert.ok(await page.locator('#startTasks').evaluate(el => el.scrollWidth <= el.clientWidth));
+      await start('split');
+      assert.equal(await page.inputValue('#splitScope input:checked'), 'all');
+      await page.click('#splitOnePageButton');
+      await page.locator('#splitParts input').first().fill('Old draft');
+      await page.click('#splitCancel');
+      await fresh();
+      await start('search');
+      await page.fill('#pageSearchInput', 'Receipt');
+      await page.press('#pageSearchInput','Enter');
+      await page.waitForSelector('#pageSearchExtract:enabled');
+      assert.match(await page.innerText('#pageSearchExtract'), /1/);
+      assert.deepEqual(await save(page,'#pageSearchExtract'), [[401,601,0]]);
+      await fresh();
+      await start('compress');
+      assert.ok(await page.isVisible('#imageCompressionNote'));
+      assert.equal(await page.getAttribute('#imageCompressionButton','aria-checked'), 'true');
+      await page.keyboard.press('Escape');
+      await fresh();
+      await start('merge',[report,...photos]);
+      await page.waitForSelector('#sourceView .source-row');
+      assert.equal(await page.locator('.source-row').count(),4);
+      assert.equal(await page.getAttribute('#imageCompressionButton','aria-checked'), 'false');
+      await page.click(mobile ? '#mobileWorkspaceViewToggle' : '#workspacePagesButton');
+      await count(page,5,0);
+      const tick = i => page.locator('.select-indicator').nth(i).click();
+      const layouts = page.locator('.image-layout-select');
+      const values = () => layouts.evaluateAll(items => items.map(item => item.value));
+      await layouts.first().selectOption('fill');
+      await tick(0);
+      await page.click('#saveOptionsButton');
+      await page.click('#splitButton');
+      assert.ok(await page.isVisible('#splitScopeNote'));
+      assert.equal(await page.inputValue('#splitScope input:checked'),'all');
+      assert.equal(await page.locator('#splitParts input').first().inputValue(),'part-1');
+      await page.click('#splitCancel');
+      await tick(2);
+      assert.equal(await page.locator('option[value=batch]').count(),0);
+      await tick(3);
+      await count(page,5,3);
+      assert.equal(await page.locator('option[value=batch]').count(),2);
+      const action = mobile ? '.mobile-dock-button.danger' : '#deleteButton';
+      const deleteName = mobile ? 'Delete 3 selected pages' : '選択した3ページを削除';
+      assert.equal(await page.getAttribute(action,'aria-label'),deleteName);
+      assert.match(await page.innerText(action), /3/);
+      if (!mobile) {
+        await page.setViewportSize({width:1480,height:780});
+        await page.waitForFunction(name => document.querySelector('#deleteButton').innerText.trim() === name, deleteName);
+        assert.ok(await page.locator('.toolbar').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+        await page.setViewportSize({width,height:780});
+      }
+      assert.equal(await page.locator('.selected [data-action=delete]').first().getAttribute('title'),deleteName);
+      assert.match(await page.locator('.page-card:not(.selected) [data-action=delete]').first().getAttribute('title'),/2/);
+      assert.match(await page.innerText('#saveSelectedButton'), /3/);
+      assert.match(await page.innerText('#saveAllButton'), /5/);
+      assert.ok(await page.isVisible('#saveSelectedButton.primary'));
+      assert.ok(await page.locator('.export-bar').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await layouts.first().selectOption('batch');
+      assert.ok(await page.isDisabled('#batchLayoutApply'), 'Mixed placements have no default choice');
+      await page.check('#batchLayoutForm [value=original]');
+      await page.click('#batchLayoutCancel');
+      assert.deepEqual(await values(), ['fill','fit','fit']);
+      await more(/画像2枚の配置|placement for 2 images/);
+      await page.check('#batchLayoutForm [value=original]');
+      await page.click('#batchLayoutApply');
+      assert.deepEqual(await values(), ['original','original','fit']);
+      await page.keyboard.press('Control+z');
+      assert.deepEqual(await values(), ['fill','fit','fit']);
+      await page.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await values(), ['original','original','fit']);
+      assert.deepEqual(await save(page,'#saveSelectedButton'), [[401,601,0],[72,108,0],[72,108,0]]);
+      if (mobile) await page.click('#saveOptionsButton');
+      await page.fill('#filenameInput','private.pdf');
+      if (!mobile) await page.click('#saveOptionsButton');
+      await page.click('#pageNumbersButton');
+      await page.click('#saveOptionsPasswordButton');
+      await page.check('#outputPasswordEnabled');
+      await page.fill('#outputPasswordInput','local-test');
+      await page.fill('#outputPasswordConfirmInput','local-test');
+      await page.click('#outputPasswordForm button[type=submit]');
+      await more(/新しい作業|New workspace/);
+      await page.click('#newWorkspaceCancel');
+      await count(page,5,3);
+      assert.equal(await page.inputValue('#filenameInput'),'private.pdf');
+      await more(/全ページを一覧から削除|Remove every page/);
+      await page.click('#deleteConfirmApplyButton');
+      await page.locator('.toast-close').evaluateAll(buttons => buttons.forEach(button => button.click()));
+      await page.click('#emptyUndoButton');
+      await count(page,5,3);
+      await page.keyboard.press('Control+Shift+z');
+      await page.click('#newWorkspaceButton');
+      await page.click('#newWorkspaceApply');
+      await page.waitForSelector('#startTasks:not([hidden])');
+      assert.equal(await page.inputValue('#outputPasswordInput'),'');
+      assert.equal(await page.inputValue('#outputPasswordConfirmInput'),'');
+      await page.setInputFiles('#fileInput', report);
+      await count(page,2,0);
+      assert.equal(await page.inputValue('#filenameInput'),'report_organized.pdf');
+      assert.equal(await page.getAttribute('#pageNumbersButton','aria-checked'),'false');
+      assert.deepEqual(await save(page,'#saveAllButton'), [[401,601,0],[402,602,0]]);
+      await page.keyboard.press('Control+z');
+      await page.waitForSelector('#emptyState');
+      assert.ok(await page.isDisabled('#emptyUndoButton'), 'Undo cannot reach a previous workspace');
+      await page.click('#emptyRedoButton');
+      await count(page,2,0);
+      assert.deepEqual(errors,[]);
+      console.log('Offline start actions, selection, image placement and new workspace passed',locale,width);
+    } finally { await context.close(); }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath: process.env.PDF_ORGANIZER_CHROMIUM || undefined});
-  try { await runFileReorder(browser); await runPageSearch(browser); await run(browser); } finally { await browser.close(); }
+  try {
+    await runWorkspace(browser);
+    await runFileReorder(browser);
+    await runPageSearch(browser);
+    await run(browser);
+  } finally { await browser.close(); }
 })().catch(error => {console.error(error);process.exitCode=1;});

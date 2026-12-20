@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.0 - 2026-12-20
+
+- Start merging, splitting, extracting text matches or compressing a PDF directly from the file picker screen.
+- Keep Undo on the empty workspace. New workspace closes the files and clears history, drafts and save settings after confirmation.
+- Default to the current selection for saving, output preview and splitting. Show page counts on save buttons and name the target pages for editing actions.
+- Change the placement of selected images together and undo the change in one step.
+- Support PDF loading from local HTML in WebKit and page text searches in browsers without asynchronous stream iteration.
+
 ## 1.13.1 - 2026-12-14
 
 - Keep mobile page drags active through thumbnail refreshes, accept consecutive gestures and use the finger's release position for adjacent drops.
