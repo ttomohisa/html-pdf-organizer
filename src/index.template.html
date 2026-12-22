@@ -315,7 +315,7 @@
       min-height: 56px;
       margin-bottom: 16px;
       padding: 8px;
-      overflow-x: auto;
+      overflow: auto hidden;
       overscroll-behavior-inline: contain;
       border: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
       border-radius: 14px;
@@ -1020,6 +1020,9 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .busy-card strong { display: block; }
     .busy-card span { display: block; margin-top: 4px; color: var(--text-muted); font-size: 12px; }
+    .busy-card progress { width: 100%; height: 6px; margin-top: 14px; accent-color: var(--accent); }
+    .busy-card .button { margin-top: 14px; }
+    .busy-card progress[hidden], .busy-card .button[hidden] { display: none; }
 
     .toast-region {
       position: fixed;
@@ -2206,39 +2209,13 @@ body.is-sorting .page-card.drag-source {
   .toolbar .button:not(.workspace-view-toggle) { width:32px; flex-basis:32px; }
   .view-choice button { padding-inline:4px; }
 }
+/* Keep words for the actions an icon cannot explain. Tooltips name the others. */
 @media (min-width:1160px) {
-  .toolbar, .toolbar-group { gap:4px; }
-  .toolbar .button { gap:5px; padding-inline:6px; }
-  .toolbar :is(#pageSearchButton,#compactMoreButton) .button-label { display:inline; }
-  .toolbar :is(#pageSearchButton,#compactMoreButton).icon-only { width:auto; padding-inline:6px; }
+  .toolbar #compactMoreButton { width:auto; padding-inline:8px; }
+  .toolbar #compactMoreButton .button-label { display:inline; }
 }
-@media (min-width:1290px) {
-  .toolbar :is(#rotateLeftButton,#rotateRightButton,#deleteButton) .button-label { display:inline; }
-  #deleteButton .button-label { text-align:start; font-variant-numeric:tabular-nums; }
-  #deleteButton .button-label > span::after { content:attr(data-sample); height:0; visibility:hidden; }
-  #deleteShortLabel { display:grid; }
-  #deleteLongLabel { display:none; }
-}
-@media (min-width:1480px) {
-  .toolbar:not(:has(.selection-status.large-count)) #deleteShortLabel { display:none; }
-  .toolbar:not(:has(.selection-status.large-count)) #deleteLongLabel { display:grid; }
-}
-@media (1290px <= width < 1320px) {
-  .toolbar .zoom-control input { width:54px; }
-}
-@media (min-width:1360px) {
-  .toolbar :is(#undoButton,#redoButton).icon-only { width:auto; padding-inline:6px; }
-  .toolbar :is(#undoButton,#redoButton) .button-label { display:inline; }
-}
-@media (1101px <= width < 1440px) {
-  .toolbar, .toolbar-group { gap:3px; }
-  .toolbar .zoom-control { padding-inline:0; gap:4px; }
-  .toolbar .button, .toolbar .button.icon-only:has(.button-label) { padding-inline:5px; }
-}
-@media (min-width:1290px) {
-  .toolbar:has(.selection-status.large-count) .zoom-control span { display:none; }
-  .toolbar:has(.selection-status.large-count) .zoom-control input { width:56px; }
-}
+@media (1160px <= width < 1290px) { .toolbar, .toolbar-group { gap:4px; } }
+@media (min-width:1290px) { .toolbar, .toolbar-group { gap:6px; } }
 
 /* Save settings: action, page and file groups */
 .save-group { min-width:0; }
@@ -2257,6 +2234,18 @@ body.is-sorting .page-card.drag-source {
   background:radial-gradient(circle at 25px center,white 8px,transparent 8.8px),var(--accent);
 }
 .save-group .save-option-state { font-size:12px; }
+.save-suboption { padding-inline-start:36px !important; color:var(--text-muted); font-size:12px; }
+.save-suboption[hidden] { display:none !important; }
+.compression-level { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 8px 8px; }
+.compression-level select { min-height:32px; padding:0 6px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface); color:var(--text); font:inherit; }
+#saveSheet .compression-level select { min-height:44px; font-size:16px; }
+#pageNumberForm .password-field { gap:6px; margin-bottom:12px; }
+#pageNumberSample { margin:12px 0 0; font-variant-numeric:tabular-nums; }
+.loss-notice { margin:0 0 10px; padding:9px 12px; border:1px solid #e3c98a; border-radius:10px; background:#fdf6e3; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+.loss-notice[hidden] { display:none; }
+.loss-notice summary { cursor:pointer; font-weight:650; }
+.loss-notice ul { margin:8px 0; padding-inline-start:20px; }
+.loss-notice p { margin:4px 0 0; color:var(--text-muted); }
 #saveSheet {
   width:100%; max-width:560px; max-height:92dvh; margin:auto auto 0;
   border-radius:18px 18px 0 0; border:none;
@@ -2462,11 +2451,10 @@ body.is-sorting .page-card.drag-source {
           <button class="button" id="moveEndButton" type="button" data-i18n-title="moveSelectionEnd" data-i18n-aria-label="moveSelectionEnd" title="選択ページを末尾へ" aria-label="選択ページを末尾へ"><span id="moveEndIcon" aria-hidden="true"></span><span class="button-label optional" data-i18n="moveEnd">末尾へ</span></button>
           <button class="button icon-only" id="pageInsertButton" type="button" aria-haspopup="dialog" aria-controls="pageInsertDialog" data-i18n-title="pageInsert" data-i18n-aria-label="pageInsert"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M4 7v14h12m-2-14v8m-4-4h8"/></svg></button>
           <button class="button icon-only" id="moveTargetButton" type="button" aria-haspopup="dialog" aria-controls="moveTargetDialog" data-i18n-title="moveTarget" data-i18n-aria-label="moveTarget"></button>
-          <button class="button" id="rotateLeftButton" type="button" data-i18n-title="rotateLeft" data-i18n-aria-label="rotateLeft"><span id="rotateLeftIcon"></span><span class="button-label optional" data-i18n="rotateLeft">左回転</span></button>
-          <button class="button" id="rotateRightButton" type="button" data-i18n-title="rotateRight" data-i18n-aria-label="rotateRight"><span id="rotateRightIcon"></span><span class="button-label optional" data-i18n="rotateRight">右回転</span></button>
-          <button class="button danger" id="deleteButton" type="button" data-i18n-title="delete" data-i18n-aria-label="delete">
+          <button class="button icon-only" id="rotateLeftButton" type="button" data-i18n-title="rotateLeft" data-i18n-aria-label="rotateLeft"><span id="rotateLeftIcon"></span></button>
+          <button class="button icon-only" id="rotateRightButton" type="button" data-i18n-title="rotateRight" data-i18n-aria-label="rotateRight"><span id="rotateRightIcon"></span></button>
+          <button class="button icon-only danger" id="deleteButton" type="button" data-i18n-title="delete" data-i18n-aria-label="delete">
             <span id="deleteIcon"></span>
-            <span class="button-label optional"><span id="deleteShortLabel">削除</span><span id="deleteLongLabel">選択ページを削除</span></span>
           </button>
         </div>
         <div class="toolbar-divider" aria-hidden="true"></div>
@@ -2474,6 +2462,7 @@ body.is-sorting .page-card.drag-source {
           <button class="button icon-only" id="undoButton" type="button" data-i18n-title="undoTitle" data-i18n-aria-label="undo" title="元に戻す (Ctrl/⌘ + Z)" aria-label="元に戻す"></button>
           <button class="button icon-only" id="redoButton" type="button" data-i18n-title="redoTitle" data-i18n-aria-label="redo" title="やり直す (Ctrl/⌘ + Shift + Z)" aria-label="やり直す"></button>
         </div>
+        <div class="toolbar-divider" aria-hidden="true"></div>
         <button class="button" id="addButton" type="button" data-i18n-aria-label="addPdf" data-i18n-title="addPdf"><span id="addIcon" aria-hidden="true"></span><span class="button-label" data-i18n="addPdf">ファイルを追加</span></button>
         <button class="button icon-only" id="pageSearchButton" type="button" aria-haspopup="dialog" aria-controls="pageSearchDialog" data-i18n-title="pageSearch" data-i18n-aria-label="pageSearch" title="ページ内の文字列検索" aria-label="ページ内の文字列検索"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button>
         <button class="button icon-only" id="compactMoreButton" type="button" aria-haspopup="dialog" aria-controls="extraEditActions"></button>
@@ -2490,6 +2479,12 @@ body.is-sorting .page-card.drag-source {
         <button class="button danger ghost" id="clearAllButton" type="button" data-i18n-title="clearAll" data-i18n-aria-label="clearAll"><span id="clearAllIcon"></span><span class="button-label optional" data-i18n="clearAll">すべて削除</span></button>
       </div>
 
+      <details class="loss-notice" id="lossNotice" hidden>
+        <summary id="lossNoticeSummary"></summary>
+        <ul id="lossNoticeFiles"></ul>
+        <div id="lossNoticeEffects"></div>
+      </details>
+      <div class="sr-only" id="lossNoticeStatus" role="status"></div>
       <div class="source-view" id="sourceView" hidden></div>
       <div class="pages-grid" id="pagesGrid" data-i18n-aria-label="pdfPageList" aria-label="PDFページ一覧"></div>
       <div class="empty-state" id="emptyState" hidden>
@@ -2510,7 +2505,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.14.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.0</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2533,12 +2528,20 @@ body.is-sorting .page-card.drag-source {
           <button class="button ghost save-option" id="paperSizeButton" type="button" aria-haspopup="dialog" aria-controls="paperSizeDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 17h8M8 10v4m8-4v4"/></svg><span data-i18n="paperSize">用紙サイズ</span><span id="paperSizeState"></span></button>
           <button class="button ghost save-option" id="watermarkButton" type="button" aria-haspopup="dialog" aria-controls="watermarkDialog"><span id="watermarkIcon" aria-hidden="true"></span><span data-i18n="watermark">透かし</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
           <button class="button ghost save-option" id="pageNumbersButton" type="button" role="switch" aria-checked="false"><span id="pageNumbersIcon" aria-hidden="true"></span><span data-i18n="pageNumbers">ページ番号</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
-          <p class="save-option-note" id="pageNumbersExportNote" data-i18n="pageNumbersExportNote" hidden>選択ページだけ保存すると、1から番号を振り直します。</p>
+          <button class="button ghost save-option save-suboption" id="pageNumberSettingsButton" type="button" aria-haspopup="dialog" aria-controls="pageNumberDialog" hidden><span data-i18n="pageNumberSettings">位置と書式</span><span class="save-option-state" id="pageNumberSettingsState"></span></button>
+          <p class="save-option-note" id="pageNumbersExportNote" hidden></p>
         </section>
         <section class="save-group" aria-labelledby="fileSettingsTitle">
           <h3 id="fileSettingsTitle" data-i18n="fileSettings">ファイル設定</h3>
           <button class="button ghost save-option" id="imageCompressionButton" type="button" role="switch" aria-checked="false" aria-describedby="imageCompressionNote" data-i18n-title="imageCompressionHint" title="PDF内のJPEG画像を再圧縮し、容量が減る場合だけ保存に反映します。"><span id="imageCompressionIcon" aria-hidden="true"></span><span data-i18n="imageCompression">画像圧縮</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
           <p class="save-option-note" id="imageCompressionNote" data-i18n="imageCompressionHint" hidden>PDF内のJPEG画像を再圧縮し、容量が減る場合だけ保存に反映します。</p>
+          <label class="save-suboption compression-level" id="compressionLevelRow" hidden><span data-i18n="compressionLevel">圧縮レベル</span>
+            <select id="compressionLevel">
+              <option value="high" data-i18n="compressionHigh">高画質</option>
+              <option value="standard" data-i18n="compressionStandard" selected>標準</option>
+              <option value="small" data-i18n="compressionSmall">サイズ優先</option>
+            </select>
+          </label>
           <button class="button ghost save-option" id="pdfMetadataButton" type="button" aria-haspopup="dialog" aria-controls="pdfMetadataDialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/></svg><span data-i18n="pdfMetadata">PDF情報</span><span class="save-option-state" id="pdfMetadataStatus"></span></button>
           <button class="button ghost save-option" id="saveOptionsPasswordButton" type="button" aria-haspopup="dialog" aria-controls="outputPasswordDialog"><span id="saveOptionsPasswordIcon" aria-hidden="true"></span><span data-i18n="saveOptionsPassword">パスワード</span><span class="save-option-state" aria-hidden="true" data-i18n="saveOptionOn">オン</span></button>
         </section>
@@ -2561,6 +2564,8 @@ body.is-sorting .page-card.drag-source {
       <div class="spinner" aria-hidden="true"></div>
       <strong id="busyTitle" data-i18n="busyDefault">処理しています</strong>
       <span id="busyDetail"></span>
+      <progress id="busyProgress" max="1" value="0" data-i18n-aria-label="busyProgress" aria-label="進み具合" hidden></progress>
+      <button class="button" id="busyCancel" type="button" data-i18n="stopTask" hidden>中止</button>
     </div>
   </div>
 
@@ -2755,6 +2760,38 @@ body.is-sorting .page-card.drag-source {
         </div>
       </div>
       <div class="dialog-actions"><button class="button ghost" id="paperSizeCancel" type="button" data-i18n="cancel">キャンセル</button><button class="button primary" type="submit" data-i18n="applyPaper">適用</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="password-dialog" id="pageNumberDialog" aria-labelledby="pageNumberTitle">
+    <form id="pageNumberForm">
+      <div class="dialog-header"><h2 id="pageNumberTitle" data-i18n="pageNumberTitle">ページ番号の設定</h2></div>
+      <div class="dialog-body">
+        <div class="password-field"><label for="pageNumberPosition" data-i18n="pageNumberPosition">位置</label>
+          <select class="password-input" id="pageNumberPosition">
+            <option value="bottomLeft" data-i18n="positionBottomLeft">下・左</option>
+            <option value="bottomCenter" data-i18n="positionBottomCenter">下・中央</option>
+            <option value="bottomRight" data-i18n="positionBottomRight">下・右</option>
+            <option value="topLeft" data-i18n="positionTopLeft">上・左</option>
+            <option value="topCenter" data-i18n="positionTopCenter">上・中央</option>
+            <option value="topRight" data-i18n="positionTopRight">上・右</option>
+          </select>
+        </div>
+        <div class="password-field"><label for="pageNumberFormat" data-i18n="pageNumberFormat">書式</label>
+          <select class="password-input" id="pageNumberFormat">
+            <option value="total">1 / 24</option>
+            <option value="number">1</option>
+            <option value="dash">- 1 -</option>
+            <option value="page">p. 1</option>
+          </select>
+        </div>
+        <div class="password-field"><label for="pageNumberStart" data-i18n="pageNumberStart">開始番号</label>
+          <input class="password-input" id="pageNumberStart" type="number" inputmode="numeric" min="1" max="9999" step="1" required>
+        </div>
+        <label class="output-protect-toggle"><input id="pageNumberSkipFirst" type="checkbox"><span data-i18n="pageNumberSkipFirst">最初のページ（表紙）には付けない</span></label>
+        <p class="password-note" id="pageNumberSample" role="status"></p>
+      </div>
+      <div class="dialog-actions"><button class="button ghost" id="pageNumberCancel" type="button" data-i18n="cancel">キャンセル</button><button class="button primary" type="submit" data-i18n="outputPasswordApply">設定を反映</button></div>
     </form>
   </dialog>
 
@@ -3029,7 +3066,7 @@ body.is-sorting .page-card.drag-source {
       </section>
       <details class="help-disclosure">
         <summary data-i18n="helpOutputTools">保存設定と分割</summary>
-        <p data-i18n="helpSaveSettings">「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。</p>
+        <p data-i18n="helpSaveSettings">「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。ページ番号は位置・書式・開始番号を、画像圧縮はレベルを選べます。</p>
         <p data-i18n="helpPaper">用紙サイズは変更しなければ元のままです。A4やLetterに揃える場合、対応するリンクは残りますが、フォームやリンク以外の注釈は残りません。</p>
         <p data-i18n="helpPdfInformation">「PDF情報」でタイトル・作成者などを変更したり、文書の情報欄を削除したりできます。</p>
         <p data-i18n="helpWorkspace">全ページを削除しても、空の画面の「元に戻す」で復元できます。履歴やパスワードも消去してやり直すには、「その他」または空の画面で「新しい作業」を選びます。</p>
@@ -3052,7 +3089,7 @@ body.is-sorting .page-card.drag-source {
       <h3 data-i18n="limitations">保存前に知っておくこと</h3>
       <ul>
         <li data-i18n="limitPassword">元のパスワードは引き継ぎません。保護するには「保存設定」で新しいパスワードを指定します（AES-256）。パスワードを指定して分割保存すると、各PDFが保護されます。ZIP自体は暗号化されません。</li>
-        <li data-i18n="limitMetadata">しおり・添付ファイル・フォームなどは、保存したPDFに残らないことがあります。</li>
+        <li data-i18n="limitMetadata">添付ファイルとフォームは、保存したPDFに引き継がれません。該当するPDFを開くと一覧の上に表示します。未対応のしおりも残らないことがあります。</li>
         <li data-i18n="limitSignature">電子署名の付いたPDFを編集すると、署名は無効になります。</li>
         <li data-i18n="limitPptx">PowerPointはフォントや図形などの見た目が元ファイルと異なる場合があります。</li>
         <li data-i18n="limitMemory">ページ数が多いPDFや大きな画像は、端末のメモリが足りず処理できないことがあります。</li>
@@ -3065,7 +3102,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.14.0</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.0</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -3469,8 +3506,6 @@ SOFTWARE.</pre>
       rotateLeftButton: $("#rotateLeftButton"),
       rotateRightButton: $("#rotateRightButton"),
       deleteButton: $("#deleteButton"),
-      deleteShortLabel: $("#deleteShortLabel"),
-      deleteLongLabel: $("#deleteLongLabel"),
       undoButton: $("#undoButton"),
       redoButton: $("#redoButton"),
       clearAllButton: $("#clearAllButton"),
@@ -3486,8 +3521,12 @@ SOFTWARE.</pre>
       watermarkButton: $("#watermarkButton"),
       pageNumbersButton: $("#pageNumbersButton"),
       pageNumbersExportNote: $("#pageNumbersExportNote"),
+      pageNumberSettingsButton: $("#pageNumberSettingsButton"),
+      pageNumberSettingsState: $("#pageNumberSettingsState"),
       imageCompressionButton: $("#imageCompressionButton"),
       imageCompressionNote: $("#imageCompressionNote"),
+      compressionLevelRow: $("#compressionLevelRow"),
+      compressionLevel: $("#compressionLevel"),
       watermarkDialog: $("#watermarkDialog"),
       watermarkForm: $("#watermarkForm"),
       watermarkEnabled: $("#watermarkEnabled"),
@@ -3513,6 +3552,10 @@ SOFTWARE.</pre>
       busyOverlay: $("#busyOverlay"),
       busyTitle: $("#busyTitle"),
       busyDetail: $("#busyDetail"),
+      busyProgress: $("#busyProgress"),
+      busyCancel: $("#busyCancel"),
+      lossNotice: $("#lossNotice"),
+      lossNoticeStatus: $("#lossNoticeStatus"),
       toastRegion: $("#toastRegion"),
       passwordDialog: $("#passwordDialog"),
       passwordForm: $("#passwordForm"),
@@ -3550,7 +3593,9 @@ SOFTWARE.</pre>
       documents: new Map(),
       watermark: null,
       compressImages: false,
+      compressionLevel: "standard",
       pageNumbers: false,
+      pageNumberOptions: { position: "bottomCenter", format: "total", start: 1, skipFirst: false },
       paperSize: "original",
       pdfMetadata: null,
       pages: [],
@@ -3571,7 +3616,14 @@ SOFTWARE.</pre>
       previewRenderTask: null,
       pptxThumbnailHandles: new Map(),
       pptxPreviewHandle: null,
+      task: null,
       isBusy: false
+    };
+    const DEFAULT_PAGE_NUMBER_OPTIONS = Object.freeze({ ...state.pageNumberOptions });
+    const COMPRESSION_LEVELS = {
+      high: { quality: 0.88, maxSide: 3000 },
+      standard: { quality: 0.80, maxSide: 2000 },
+      small: { quality: 0.60, maxSide: 1400 }
     };
 
     const outputProtection = { enabled: false, password: "" };
@@ -3700,7 +3752,6 @@ SOFTWARE.</pre>
         pagesView: "ページ",
         filesView: "ファイル",
         viewLabel: "表示形式",
-        shortSearch: "検索",
         shortMore: "その他",
         adjustBreaks: "区切り位置を調整",
         decreaseSize: "ページ数を減らす",
@@ -3766,7 +3817,6 @@ SOFTWARE.</pre>
         rightPage: "{position}ページ目を右に90度回転",
         deleteCount: "{count}ページを削除",
         deleteOne: "選択した1ページを削除",
-        deleteSelectionLabel: "選択ページを削除",
         leftOne: "選択した1ページを左に90度回転",
         rightOne: "選択した1ページを右に90度回転",
         clearAll: "すべて削除",
@@ -3788,7 +3838,17 @@ SOFTWARE.</pre>
         saveOptionsActive: "保存設定（適用中の設定あり）",
         saveOptionOn: "オン",
         pageNumbers: "ページ番号",
-        pageNumbersExportNote: "選択ページだけ保存すると、1から番号を振り直します。",
+        pageNumbersExportNote: "選択ページだけ保存すると、{start}から番号を振り直します。",
+        pageNumberSettings: "位置と書式",
+        pageNumberTitle: "ページ番号の設定",
+        pageNumberPosition: "位置",
+        positionBottomLeft: "下・左", positionBottomCenter: "下・中央", positionBottomRight: "下・右",
+        positionTopLeft: "上・左", positionTopCenter: "上・中央", positionTopRight: "上・右",
+        pageNumberFormat: "書式",
+        pageNumberStart: "開始番号",
+        pageNumberSkipFirst: "最初のページ（表紙）には付けない",
+        pageNumberSample: "最初のページ：{first}　最後のページ：{last}",
+        pageNumberNone: "なし",
         importStatus: "{pages}ページ追加",
         importStatusSingle: "1ページ追加",
         saveOptionsPassword: "パスワード",
@@ -3807,6 +3867,7 @@ SOFTWARE.</pre>
         watermarkOn: "透かし ON",
         imageCompression: "画像圧縮",
         imageCompressionHint: "PDF内のJPEG画像を再圧縮し、容量が減る場合だけ保存に反映します。",
+        compressionLevel: "圧縮レベル", compressionHigh: "高画質", compressionStandard: "標準", compressionSmall: "サイズ優先",
         compressingImages: "画像を圧縮しています",
         compressionProgress: "JPEG画像 {current} / {total}",
         compressionResult: "PDFサイズ：{before} → {after}",
@@ -3839,6 +3900,19 @@ SOFTWARE.</pre>
         savedProtectedPdf: "{count}ページのパスワード付きPDFを保存しました",
         outputPasswordProtectionFailed: "PDFのパスワード保護に失敗しました",
         busyDefault: "処理しています",
+        busyProgress: "進み具合",
+        stopTask: "中止",
+        stoppingTask: "中止しています",
+        importStopped: "読み込みを中止しました。今回選んだファイルは追加していません。",
+        exportStopped: "処理を中止しました。PDFは保存していません。",
+        lossNotice: "保存すると失われる情報があります（{features}）",
+        lossFile: "{name}：{features}",
+        lossSeparator: "、",
+        lossForms: "フォーム", lossSignatures: "電子署名", lossAttachments: "添付ファイル",
+        lossFormsEffect: "フォームは入力・編集できなくなります。用紙サイズを変更すると、入力済みの内容も表示されません。",
+        lossSignaturesEffect: "電子署名は無効になります。",
+        lossAttachmentsEffect: "PDFに添付されたファイルは保存されません。",
+        lossKeepOriginal: "必要な場合は、元のファイルも残しておいてください。",
         previewHeading: "ページプレビュー",
         exportPreview: "仕上がり確認",
         exportPreviewScope: "保存するページ",
@@ -3889,7 +3963,7 @@ SOFTWARE.</pre>
         helpMobileTools: "離れたページの前後にまとめて移すには、「その他」の「移動先を指定」を開きます。逆順・交互結合も「その他」にあります。複製や白紙の挿入には、同じメニューの「ページを追加」を使います。",
         helpMobilePreview: "右下のボタンでプレビューを開き、指2本で拡大・縮小します。別のページに飛ぶときは上の番号をタップして入力し、確定します。下のチェックでページを選べます。",
         helpOutputTools: "保存設定と分割",
-        helpSaveSettings: "「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。",
+        helpSaveSettings: "「保存設定」で全ページ数・選択ページ数と各設定の状態を確認できます。透かし、ページ番号、画像圧縮、パスワードもここで設定します。ページ番号は位置・書式・開始番号を、画像圧縮はレベルを選べます。",
         helpPaper: "用紙サイズは変更しなければ元のままです。A4やLetterに揃える場合、対応するリンクは残りますが、フォームやリンク以外の注釈は残りません。",
         helpPdfInformation: "「PDF情報」でタイトル・作成者などを変更したり、文書の情報欄を削除したりできます。",
         helpWorkspace: "全ページを削除しても、空の画面の「元に戻す」で復元できます。履歴やパスワードも消去してやり直すには、「その他」または空の画面で「新しい作業」を選びます。",
@@ -3902,7 +3976,7 @@ SOFTWARE.</pre>
         shortcutClear: "選択を解除",
         limitations: "保存前に知っておくこと",
         limitPassword: "元のパスワードは引き継ぎません。保護するには「保存設定」で新しいパスワードを指定します（AES-256）。パスワードを指定して分割保存すると、各PDFが保護されます。ZIP自体は暗号化されません。",
-        limitMetadata: "しおり・添付ファイル・フォームなどは、保存したPDFに残らないことがあります。",
+        limitMetadata: "添付ファイルとフォームは、保存したPDFに引き継がれません。該当するPDFを開くと一覧の上に表示します。未対応のしおりも残らないことがあります。",
         limitSignature: "電子署名の付いたPDFを編集すると、署名は無効になります。",
         limitPptx: "PowerPointはフォントや図形などの見た目が元ファイルと異なる場合があります。",
         limitMemory: "ページ数が多いPDFや大きな画像は、端末のメモリが足りず処理できないことがあります。",
@@ -4072,7 +4146,6 @@ SOFTWARE.</pre>
         pagesView: "Pages",
         filesView: "Files",
         viewLabel: "View",
-        shortSearch: "Search",
         shortMore: "More",
         adjustBreaks: "Adjust split points",
         decreaseSize: "Decrease pages per file",
@@ -4138,7 +4211,6 @@ SOFTWARE.</pre>
         rightPage: "Rotate page {position} 90° right",
         deleteCount: "Delete {count} pages",
         deleteOne: "Delete selected page",
-        deleteSelectionLabel: "Delete selected pages",
         leftOne: "Rotate the selected page 90° left",
         rightOne: "Rotate the selected page 90° right",
         clearAll: "Remove all",
@@ -4160,7 +4232,17 @@ SOFTWARE.</pre>
         saveOptionsActive: "Save settings (options enabled)",
         saveOptionOn: "On",
         pageNumbers: "Page numbers",
-        pageNumbersExportNote: "When you save only selected pages, numbering starts at 1.",
+        pageNumbersExportNote: "When you save only selected pages, numbering starts at {start}.",
+        pageNumberSettings: "Position and format",
+        pageNumberTitle: "Page number settings",
+        pageNumberPosition: "Position",
+        positionBottomLeft: "Bottom left", positionBottomCenter: "Bottom center", positionBottomRight: "Bottom right",
+        positionTopLeft: "Top left", positionTopCenter: "Top center", positionTopRight: "Top right",
+        pageNumberFormat: "Format",
+        pageNumberStart: "Start at",
+        pageNumberSkipFirst: "Leave the first page (cover) unnumbered",
+        pageNumberSample: "First page: {first} · Last page: {last}",
+        pageNumberNone: "None",
         importStatus: "{pages} pages added",
         importStatusSingle: "1 page added",
         saveOptionsPassword: "Password",
@@ -4179,6 +4261,7 @@ SOFTWARE.</pre>
         watermarkOn: "Watermark on",
         imageCompression: "Compress images",
         imageCompressionHint: "Recompress JPEG images only if this reduces the PDF size.",
+        compressionLevel: "Compression", compressionHigh: "High quality", compressionStandard: "Standard", compressionSmall: "Smallest size",
         compressingImages: "Compressing images",
         compressionProgress: "JPEG image {current} of {total}",
         compressionResult: "PDF size: {before} → {after}",
@@ -4211,6 +4294,19 @@ SOFTWARE.</pre>
         savedProtectedPdf: "Saved a password-protected {count}-page PDF",
         outputPasswordProtectionFailed: "Failed to password-protect the PDF",
         busyDefault: "Working",
+        busyProgress: "Progress",
+        stopTask: "Stop",
+        stoppingTask: "Stopping",
+        importStopped: "Import stopped. None of the files you just chose were added.",
+        exportStopped: "Stopped. No PDF was saved.",
+        lossNotice: "Saving will lose some information ({features})",
+        lossFile: "{name}: {features}",
+        lossSeparator: ", ",
+        lossForms: "form fields", lossSignatures: "digital signatures", lossAttachments: "attachments",
+        lossFormsEffect: "Form fields can no longer be filled in or edited. If you change the paper size, existing entries also disappear.",
+        lossSignaturesEffect: "Digital signatures become invalid.",
+        lossAttachmentsEffect: "Files attached to the PDF are not saved.",
+        lossKeepOriginal: "Keep the original file if you need these.",
         previewHeading: "Page preview",
         exportPreview: "Preview PDF",
         exportPreviewScope: "Pages to save",
@@ -4261,7 +4357,7 @@ SOFTWARE.</pre>
         helpMobileTools: "To move pages across the list, tap More → Move to page. To reverse or interleave pages, use More. For duplicates or blank pages, tap Add pages in the same menu.",
         helpMobilePreview: "Tap the button at the lower right of a card to preview it, then pinch to zoom. To jump to another page, tap the number at the top, enter a page number, and tap Go. To select the page, tap the checkbox below it.",
         helpOutputTools: "Save settings and splitting",
-        helpSaveSettings: "Use Save settings to check the page counts and current settings, add a watermark or page numbers, compress images, or set a password.",
+        helpSaveSettings: "Use Save settings to check the page counts and current settings, add a watermark or page numbers, compress images, or set a password. You can choose the position, format and first number for page numbers, and the compression level for images.",
         helpPaper: "Pages keep their original sizes unless you change Paper size. Fitting to A4 or Letter keeps supported links, but not forms or other annotations.",
         helpPdfInformation: "Use PDF information to edit the title and author or remove document information from the saved PDF.",
         helpWorkspace: "Use Undo on the empty screen to restore deleted pages. To clear the history, save settings and output password, choose New workspace from More or the empty screen.",
@@ -4274,7 +4370,7 @@ SOFTWARE.</pre>
         shortcutClear: "Clear selection",
         limitations: "Before saving",
         limitPassword: "The original PDF password does not carry over. Set a password in Save settings to protect the output with AES-256. For split downloads, this protects each PDF, not the ZIP.",
-        limitMetadata: "Bookmarks, attachments, and forms may be missing from the saved PDF.",
+        limitMetadata: "Attachments and working form fields do not carry over to the saved PDF. A notice above the page list shows when a file has them. Unsupported bookmarks may also be missing.",
         limitSignature: "Editing a digitally signed PDF invalidates the signature.",
         limitPptx: "PowerPoint fonts, shapes, and other visual details may differ from the original.",
         limitMemory: "Large PDFs and images can exceed your device’s available memory.",
@@ -4650,8 +4746,54 @@ SOFTWARE.</pre>
       elements.busyTitle.textContent = title;
       elements.busyDetail.textContent = detail;
       elements.busyOverlay.hidden = !busy;
+      state.task = null;
+      elements.busyCancel.hidden = true;
+      setBusyProgress(null);
       document.body.style.overflow = busy ? "hidden" : "";
       updateUiState();
+    }
+
+    function setBusyProgress(fraction) {
+      elements.busyProgress.hidden = fraction === null;
+      if (fraction !== null) elements.busyProgress.value = fraction;
+    }
+
+    // Like setBusy(true), for work that can be stopped. End it with setBusy(false).
+    function beginTask(title, detail) {
+      setBusy(true, title, detail);
+      state.task = new AbortController();
+      elements.busyCancel.hidden = false;
+      elements.busyCancel.disabled = false;
+      return state.task.signal;
+    }
+
+    function cancelTask() {
+      if (!state.task || state.task.signal.aborted) return;
+      state.task.abort();
+      elements.busyCancel.disabled = true;
+      elements.busyTitle.textContent = t("stoppingTask");
+      elements.busyDetail.textContent = "";
+    }
+
+    // A message task lets clicks and painting through, and is not throttled in background tabs.
+    function yieldToBrowser() {
+      return new Promise(resolve => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => { channel.port1.close(); resolve(); };
+        channel.port2.postMessage(null);
+      });
+    }
+
+    function createCheckpoint(signal, start = 0, span = 1) {
+      let lastYield = Date.now();
+      return async fraction => {
+        signal.throwIfAborted();
+        setBusyProgress(start + span * fraction);
+        if (Date.now() - lastYield < 24) return;
+        await yieldToBrowser();
+        lastYield = Date.now();
+        signal.throwIfAborted();
+      };
     }
 
     function showToast(message, type = "info", duration = 4500) {
@@ -4702,7 +4844,9 @@ SOFTWARE.</pre>
       if (!state.pages.length) {
         state.watermark = null;
         state.compressImages = false;
+        state.compressionLevel = "standard";
         state.pageNumbers = false;
+        state.pageNumberOptions = { ...DEFAULT_PAGE_NUMBER_OPTIONS };
         state.paperSize = "original";
         state.pdfMetadata = null;
       }
@@ -4763,13 +4907,6 @@ SOFTWARE.</pre>
         button.title = label;
         button.setAttribute("aria-label", label);
       }
-      const shortLabel = n => n > 1 ? `${t("delete")} (${n})` : t("delete");
-      elements.deleteShortLabel.textContent = shortLabel(count);
-      elements.deleteLongLabel.textContent = count ? elements.deleteButton.title : t("deleteSelectionLabel");
-      // Reserve the widest label so Undo and Redo stay in place when the selection changes.
-      const total = state.pages.length;
-      elements.deleteShortLabel.dataset.sample = shortLabel(total);
-      elements.deleteLongLabel.dataset.sample = t("deleteSelection", { count: total });
     }
 
     function saveLabel(selected, count, compact = false) {
@@ -4811,9 +4948,18 @@ SOFTWARE.</pre>
       elements.pageNumbersButton.disabled = lockSaveOptions;
       elements.pageNumbersButton.setAttribute("aria-checked", String(state.pageNumbers));
       elements.pageNumbersExportNote.hidden = !state.pageNumbers;
+      elements.pageNumbersExportNote.textContent = t("pageNumbersExportNote", { start: state.pageNumberOptions.start });
+      elements.pageNumberSettingsButton.hidden = !state.pageNumbers;
+      elements.pageNumberSettingsButton.disabled = lockSaveOptions;
+      const numberPosition = state.pageNumberOptions.position;
+      elements.pageNumberSettingsState.textContent = t("position" + numberPosition[0].toUpperCase() + numberPosition.slice(1));
       elements.imageCompressionButton.disabled = state.isBusy || !hasPages;
       elements.imageCompressionButton.setAttribute("aria-checked", String(state.compressImages));
       elements.imageCompressionNote.hidden = !state.compressImages;
+      elements.compressionLevelRow.hidden = !state.compressImages;
+      elements.compressionLevel.disabled = lockSaveOptions;
+      elements.compressionLevel.value = state.compressionLevel;
+      updateLossNotice();
       elements.watermarkButton.disabled = state.isBusy || !hasPages;
       elements.watermarkButton.classList.toggle("is-active", !!state.watermark);
       const watermarkLabel = t(state.watermark ? "watermarkOn" : "watermark");
@@ -4821,7 +4967,6 @@ SOFTWARE.</pre>
       elements.watermarkButton.title = watermarkLabel;
 
       const selectedStatus = t("selectedStatusRest", { total: pageCount });
-      elements.selectionStatus.classList.toggle("large-count", pageCount >= 100);
       // Reserve space for the full selection count so editing controls stay in place.
       elements.selectionStatus.dataset.selectionSample = `${pageCount} ${selectedStatus}`;
       elements.selectionStatus.innerHTML = hasSelection
@@ -4886,6 +5031,31 @@ SOFTWARE.</pre>
       updateOutputPasswordUi();
       for (const control of [elements.addButton, elements.initialAddButton, elements.emptyAddButton,
         elements.fileInput, elements.filenameInput]) control.disabled = locked;
+    }
+
+    function updateLossNotice() {
+      const sources = [...new Set(state.pages.map(page => page.docId))]
+        .map(id => state.documents.get(id)).filter(source => source?.unsavedFeatures?.length);
+      const notice = elements.lossNotice;
+      notice.hidden = !sources.length;
+      if (!sources.length) {
+        notice.dataset.content = "";
+        elements.lossNoticeStatus.textContent = "";
+        return;
+      }
+      const names = { forms: t("lossForms"), signatures: t("lossSignatures"), attachments: t("lossAttachments") };
+      const describe = features => features.map(feature => names[feature]).join(t("lossSeparator"));
+      const files = sources.map(source => t("lossFile", { name: source.name, features: describe(source.unsavedFeatures) }));
+      const content = JSON.stringify([currentLanguage, files]);
+      if (notice.dataset.content === content) return;
+      notice.dataset.content = content;
+      const present = Object.keys(names).filter(feature => sources.some(source => source.unsavedFeatures.includes(feature)));
+      const title = t("lossNotice", { features: describe(present) });
+      const line = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+      $("#lossNoticeSummary").textContent = elements.lossNoticeStatus.textContent = title;
+      $("#lossNoticeFiles").replaceChildren(...files.map(text => line("li", text)));
+      const effects = { forms: "lossFormsEffect", signatures: "lossSignaturesEffect", attachments: "lossAttachmentsEffect" };
+      $("#lossNoticeEffects").replaceChildren(...present.map(feature => line("p", t(effects[feature]))), line("p", t("lossKeepOriginal")));
     }
 
     function updatePasswordVisibilityButton(input, button, iconId) {
@@ -5024,6 +5194,40 @@ SOFTWARE.</pre>
       elements.pagesGrid.querySelectorAll('.thumb-frame[data-rendered="true"]').forEach(updateThumbnailPageNumber);
       updateUiState();
     });
+    elements.compressionLevel.addEventListener("change", () => {
+      if (!state.isBusy) state.compressionLevel = elements.compressionLevel.value;
+    });
+    elements.busyCancel.addEventListener("click", cancelTask);
+    {
+      const dialog = $("#pageNumberDialog");
+      const form = $("#pageNumberForm");
+      const inputs = { position: $("#pageNumberPosition"), format: $("#pageNumberFormat"), start: $("#pageNumberStart") };
+      const skipFirst = $("#pageNumberSkipFirst");
+      const read = () => ({ position: inputs.position.value, format: inputs.format.value, start: Number(inputs.start.value), skipFirst: skipFirst.checked });
+      const showSample = () => {
+        const total = state.pages.length;
+        const label = index => getPageNumberLabel(index, total, read()) ?? t("pageNumberNone");
+        $("#pageNumberSample").textContent = inputs.start.checkValidity() ? t("pageNumberSample", { first: label(0), last: label(total - 1) }) : "";
+      };
+      elements.pageNumberSettingsButton.addEventListener("click", () => {
+        if (!state.pages.length || state.isBusy || dialog.open) return;
+        closeSaveOptions(true);
+        for (const [key, input] of Object.entries(inputs)) input.value = String(state.pageNumberOptions[key]);
+        skipFirst.checked = state.pageNumberOptions.skipFirst;
+        showSample();
+        dialog.showModal();
+      });
+      form.addEventListener("input", showSample);
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (state.isBusy || !dialog.open) return;
+        state.pageNumberOptions = read();
+        elements.pagesGrid.querySelectorAll('.thumb-frame[data-rendered="true"]').forEach(updateThumbnailPageNumber);
+        dialog.close();
+        updateUiState();
+      });
+      $("#pageNumberCancel").addEventListener("click", () => dialog.close());
+    }
     elements.watermarkForm.addEventListener("input", () => {
       updateWatermarkFields();
       updateWatermarkPreview();
@@ -5182,7 +5386,7 @@ SOFTWARE.</pre>
       const pptx = await ensurePptxRenderer();
       const slide = source.presentation?.slides?.[pageIndex];
       if (!slide) throw new Error(t("pptxLoadFailed"));
-      const handle = pptx.renderSlide(source.presentation, slide, { pdfjs: false });
+      const handle = pptx.renderSlide(source.presentation, slide, { pdfjs: false, externalMedia: "block" });
       return handle;
     }
 
@@ -5931,7 +6135,8 @@ SOFTWARE.</pre>
       if (!state.pageNumbers) return;
       const page = frame.firstElementChild;
       const layer = createPageNumberLayer(parseFloat(page.style.width), parseFloat(page.style.height),
-        Math.min(window.devicePixelRatio || 1, 2), Number(frame.dataset.pageNumber), 8);
+        Math.min(window.devicePixelRatio || 1, 2), Number(frame.dataset.pageNumber) - 1, 8);
+      if (!layer) return;
       layer.className = "thumbnail-page-number-layer";
       layer.style.width = page.style.width;
       layer.style.height = page.style.height;
@@ -6041,9 +6246,11 @@ SOFTWARE.</pre>
       }
       if (!state.exportPreview && state.pageNumbers) {
         const index = state.pages.findIndex(page => page.id === state.previewPageId);
-        const layer = createPageNumberLayer(width, height, pixelRatio, index + 1);
-        layer.className = "preview-page-number-layer";
-        frame.append(layer);
+        const layer = createPageNumberLayer(width, height, pixelRatio, index);
+        if (layer) {
+          layer.className = "preview-page-number-layer";
+          frame.append(layer);
+        }
       }
       host.replaceChildren(frame);
       resizePreviewContent();
@@ -6522,11 +6729,44 @@ SOFTWARE.</pre>
       }
     }
 
-    async function loadPdfForEditing(buffer, fileName) {
+    // Lists what a saved copy cannot keep. An unreadable part is treated as absent, so it cannot block the import.
+    async function detectUnsavedFeatures(pdfjsDoc) {
+      const read = async method => { try { return await pdfjsDoc[method](); } catch { return null; } };
+      const [fields, signatures, attachments] = await Promise.all(["getFieldObjects", "getSignatures", "getAttachments"].map(read));
+      const types = [...(fields?.values() ?? [])].flat().map(field => field?.type).filter(Boolean);
+      const signed = !!signatures?.length;
+      const features = [];
+      // An empty signature box is still a field to fill in.
+      if (types.some(type => type !== "signature") || (types.length && !signed)) features.push("forms");
+      if (signed) features.push("signatures");
+      if (attachments?.size) features.push("attachments");
+      return features;
+    }
+
+    async function loadPdfForEditing(buffer, fileName, signal) {
       await ensurePdfWorker();
+      signal.throwIfAborted();
+      const tasks = [];
+      const stop = () => { for (const task of tasks) task.destroy().catch(() => {}); };
+      const open = data => {
+        const task = createPdfLoadingTask(data);
+        tasks.push(task);
+        return task;
+      };
+      signal.addEventListener("abort", stop);
+      try {
+        const loaded = await openPdfForEditing(buffer, fileName, open);
+        signal.throwIfAborted();
+        return loaded;
+      } finally {
+        signal.removeEventListener("abort", stop);
+      }
+    }
+
+    async function openPdfForEditing(buffer, fileName, openTask) {
       let passwordWasRequested = false;
       let passwordPromptError = null;
-      const loadingTask = createPdfLoadingTask(buffer);
+      const loadingTask = openTask(buffer);
       loadingTask.onPassword = (updatePassword, reason) => {
         passwordWasRequested = true;
         requestPdfPassword(fileName, reason)
@@ -6545,9 +6785,11 @@ SOFTWARE.</pre>
         throw error;
       }
 
+      // Check before removing a password, which rebuilds the file.
+      const unsavedFeatures = await detectUnsavedFeatures(pdfjsDoc);
       const encryptedWithoutPrompt = !passwordWasRequested && await isPdfEncrypted(buffer);
       if (!passwordWasRequested && !encryptedWithoutPrompt) {
-        return { buffer, pdfjsDoc };
+        return { buffer, pdfjsDoc, unsavedFeatures };
       }
 
       elements.busyTitle.textContent = t("unlockingPdf");
@@ -6559,9 +6801,9 @@ SOFTWARE.</pre>
           unlockedBytes.byteOffset,
           unlockedBytes.byteOffset + unlockedBytes.byteLength
         );
-        const unlockedTask = createPdfLoadingTask(unlockedBuffer);
+        const unlockedTask = openTask(unlockedBuffer);
         const unlockedDoc = await unlockedTask.promise;
-        return { buffer: unlockedBuffer, pdfjsDoc: unlockedDoc };
+        return { buffer: unlockedBuffer, pdfjsDoc: unlockedDoc, unsavedFeatures };
       } catch (error) {
         try { await loadingTask.destroy(); } catch {}
         if (error?.message === t("unlockFailed")) throw error;
@@ -6647,10 +6889,12 @@ SOFTWARE.</pre>
       let addedFiles = 0;
       const errors = [];
       const cancelled = [];
-      setBusy(true, t("readingPdf"), t("fileCount", { count: files.length }));
+      const signal = beginTask(t("readingPdf"), t("fileCount", { count: files.length }));
 
-      for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
+      for (let fileIndex = 0; fileIndex < files.length && !signal.aborted; fileIndex++) {
         const file = files[fileIndex];
+        // A single file has no meaningful intermediate value. Leave just the spinner.
+        if (files.length > 1) setBusyProgress(fileIndex / files.length);
         elements.busyDetail.textContent = t("fileProgress", { current: fileIndex + 1, total: files.length, name: file.name });
         try {
           if (file.size > 250 * 1024 * 1024) {
@@ -6668,7 +6912,7 @@ SOFTWARE.</pre>
             addedFiles += 1;
             continue;
           }
-          const { buffer, pdfjsDoc } = await loadPdfForEditing(originalBuffer, file.name);
+          const { buffer, pdfjsDoc, unsavedFeatures } = await loadPdfForEditing(originalBuffer, file.name, signal);
 
           const docId = makeId();
           state.documents.set(docId, {
@@ -6678,6 +6922,7 @@ SOFTWARE.</pre>
             size: file.size,
             buffer,
             pdfjsDoc,
+            unsavedFeatures,
             pageCount: pdfjsDoc.numPages
           });
 
@@ -6687,6 +6932,7 @@ SOFTWARE.</pre>
           addedPages += pdfjsDoc.numPages;
           addedFiles += 1;
         } catch (error) {
+          if (signal.aborted) break;
           if (error instanceof PasswordPromptCancelledError) {
             cancelled.push(file.name);
             continue;
@@ -6695,6 +6941,15 @@ SOFTWARE.</pre>
           const message = error?.message || t("loadFailed");
           errors.push(t("errorJoin", { name: file.name, message }));
         }
+      }
+
+      if (signal.aborted) {
+        restoreEdit(before);
+        releaseUnusedDocuments();
+        setBusy(false);
+        elements.fileInput.value = "";
+        showToast(t("importStopped"));
+        return 0;
       }
 
       if (addedPages > 0) {
@@ -7227,44 +7482,64 @@ SOFTWARE.</pre>
       });
     }
 
-    function createPageNumberLayer(width, height, pixelRatio, number, minSize = 0) {
+    function createPageNumberLayer(width, height, pixelRatio, index, minSize = 0) {
+      const { position } = state.pageNumberOptions;
+      const label = getPageNumberLabel(index, state.pages.length, state.pageNumberOptions);
+      if (label === null) return null;
       const layer = document.createElement("canvas");
       layer.setAttribute("aria-hidden", "true");
       layer.width = Math.max(1, Math.round(width * pixelRatio));
       layer.height = Math.max(1, Math.round(height * pixelRatio));
       const ctx = layer.getContext("2d");
-      const { label, size, baseline } = getPageNumberLayout(layer.width, layer.height, number, state.pages.length, minSize * pixelRatio);
+      const { size, baseline, textX } = getPageNumberLayout(layer.width, layer.height, label, position, minSize * pixelRatio);
       ctx.font = size + "px Arial, sans-serif";
-      ctx.textAlign = "center";
       const textWidth = ctx.measureText(label).width;
-      const center = layer.width / 2;
+      const x = textX(textWidth);
       const y = layer.height - baseline;
       ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-      ctx.fillRect(center - textWidth / 2 - size * 0.4, y - size, textWidth + size * 0.8, size * 1.25);
+      ctx.fillRect(x - size * 0.4, y - size, textWidth + size * 0.8, size * 1.25);
       ctx.fillStyle = "#262626";
-      ctx.fillText(label, center, y);
+      ctx.fillText(label, x, y);
       return layer;
     }
 
-    function getPageNumberLayout(width, height, number, total, minSize = 0) {
-      const label = `${number} / ${total}`;
-      const shortSide = Math.min(width, height);
-      const size = Math.min(Math.max(shortSide * 0.022, minSize), width / (label.length + 2), height / 4);
-      return { label, size, baseline: Math.max(shortSide * 0.04, size * 0.45) };
+    // Returns null for an unnumbered cover. The total is the last number shown, not the page count.
+    function getPageNumberLabel(index, pageCount, { format, start, skipFirst }) {
+      const skipped = skipFirst ? 1 : 0;
+      if (index < skipped) return null;
+      const number = start + index - skipped;
+      if (format === "number") return String(number);
+      if (format === "dash") return `- ${number} -`;
+      if (format === "page") return `p. ${number}`;
+      return `${number} / ${start + pageCount - skipped - 1}`;
     }
 
-    function drawPdfPageNumber(page, font, number, total) {
+    function getPageNumberLayout(width, height, label, position, minSize = 0) {
+      const shortSide = Math.min(width, height);
+      const size = Math.min(Math.max(shortSide * 0.022, minSize), width / (label.length + 2), height / 4);
+      const margin = Math.max(shortSide * 0.04, size * 0.45);
+      return {
+        size,
+        // Distance from the bottom edge. The label background spans 0.25 below to 1 above it.
+        baseline: position.startsWith("top") ? height - margin - size * 0.75 : margin,
+        textX: textWidth => position.endsWith("Left") ? margin
+          : position.endsWith("Right") ? width - margin - textWidth
+          : (width - textWidth) / 2
+      };
+    }
+
+    function drawPdfPageNumber(page, font, label, position) {
       const view = getPdfPageView(page);
-      const { label, size, baseline } = getPageNumberLayout(view.width, view.height, number, total);
+      const { size, baseline, textX } = getPageNumberLayout(view.width, view.height, label, position);
       const textWidth = font.widthOfTextAtSize(label, size);
-      const textX = (view.width - textWidth) / 2;
+      const x = textX(textWidth);
       const rotate = degrees(view.rotation);
       page.drawRectangle({
-        ...view.toPdfPoint(textX - size * 0.4, baseline - size * 0.25),
+        ...view.toPdfPoint(x - size * 0.4, baseline - size * 0.25),
         width: textWidth + size * 0.8, height: size * 1.25, rotate, color: rgb(1, 1, 1), opacity: 0.9
       });
       page.drawText(label, {
-        ...view.toPdfPoint(textX, baseline), font, size, rotate, color: rgb(0.15, 0.15, 0.15)
+        ...view.toPdfPoint(x, baseline), font, size, rotate, color: rgb(0.15, 0.15, 0.15)
       });
     }
 
@@ -7273,8 +7548,13 @@ SOFTWARE.</pre>
       if (!(stream instanceof PDFRawStream)) return null;
       const dict = stream.dict;
       const get = key => dict.lookup(PDFName.of(key));
-      if (get("Subtype") !== PDFName.of("Image") || get("ColorSpace") !== PDFName.of("DeviceRGB") ||
-          get("BitsPerComponent")?.toString() !== "8") return null;
+      if (get("Subtype") !== PDFName.of("Image") || get("BitsPerComponent")?.toString() !== "8") return null;
+      const colorSpace = get("ColorSpace");
+      let components = colorSpace === PDFName.of("DeviceRGB") ? 3 : colorSpace === PDFName.of("DeviceGray") ? 1 : 0;
+      // An ICCBased color space overrides any profile inside the JPEG, so only the sample values matter.
+      const managed = colorSpace instanceof PDFArray && colorSpace.size() === 2 && colorSpace.lookup(0) === PDFName.of("ICCBased");
+      if (managed) components = Number(colorSpace.lookup(1)?.dict?.lookup(PDFName.of("N"))?.toString());
+      if (components !== 1 && components !== 3) return null;
       let filter = get("Filter");
       if (filter instanceof PDFArray && filter.size() === 1) filter = filter.lookup(0);
       if (filter !== PDFName.of("DCTDecode")) return null;
@@ -7284,10 +7564,10 @@ SOFTWARE.</pre>
       if (dict.keys().some(key => !ordinaryKeys.includes(key.decodeText()))) return null;
       const width = get("Width")?.asNumber?.(), height = get("Height")?.asNumber?.();
       if (!Number.isInteger(width) || width <= 0 || !Number.isInteger(height) || height <= 0) return null;
-      return { width, height };
+      return { width, height, components, managed };
     }
 
-    function inspectPdfJpeg(bytes, width, height) {
+    function inspectPdfJpeg(bytes, width, height, components = 3, managed = false) {
       // Bound native decoder memory before handing it any bytes. Verify against the JPEG frame itself.
       if (width > 16384 || height > 16384 || width * height > 32_000_000 ||
           bytes.length > 48 * 1024 * 1024 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
@@ -7308,14 +7588,15 @@ SOFTWARE.</pre>
           return { parts, colorProfile };
         }
         if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
-          if (foundFrame || length !== 17 || bytes[offset + 2] !== 8 || bytes[offset + 7] !== 3 ||
+          if (foundFrame || length !== 8 + 3 * components || bytes[offset + 2] !== 8 || bytes[offset + 7] !== components ||
               bytes[offset + 3] * 256 + bytes[offset + 4] !== height ||
               bytes[offset + 5] * 256 + bytes[offset + 6] !== width) return null;
           foundFrame = true;
-        } else if (marker === 0xe1 && length >= 8 &&
-            String.fromCharCode(...bytes.subarray(offset + 2, offset + 8)) === "Exif\0\0") {
-          // A PDF paints the stored scanlines and applies its own page/drawing transform.
-          // Omit EXIF when decoding, so browser auto-orientation cannot rotate them a second time.
+        } else if (marker === 0xed ||
+            (marker === 0xe1 && /^(Exif\0\0|http:\/\/ns\.adobe\.com\/)/.test(String.fromCharCode(...bytes.subarray(offset + 2, Math.min(end, offset + 24))))) ||
+            (managed && marker === 0xe2 && String.fromCharCode(...bytes.subarray(offset + 2, offset + 14)) === "ICC_PROFILE\0")) {
+          // A PDF paints the stored scanlines and applies its own page/drawing transform and ICCBased profile.
+          // Omit EXIF, editing metadata and overridden profiles, so the browser cannot rotate or convert them a second time.
           if (parts.length >= 32) return null;
           parts.push(bytes.subarray(start, segmentStart));
           start = end;
@@ -7325,8 +7606,11 @@ SOFTWARE.</pre>
           // A single complete ICC profile can be kept if the browser emits identical profile bytes.
           if (colorProfile) return null;
           colorProfile = bytes.subarray(offset + 16, end);
+        } else if (marker === 0xee && length === 14 && String.fromCharCode(...bytes.subarray(offset + 2, offset + 7)) === "Adobe" &&
+            bytes[offset + 13] === (components === 3 ? 1 : 0)) {
+          // Adobe's usual YCbCr or grayscale encoding decodes like a plain JPEG.
         } else if (![0xe0, 0xdb, 0xc4, 0xdd, 0xfe].includes(marker)) {
-          // Includes split profiles, Adobe color transforms, multi-picture files and uncommon encodings.
+          // Includes split profiles, other Adobe color transforms, multi-picture files and uncommon encodings.
           return null;
         }
         offset = end;
@@ -7334,8 +7618,107 @@ SOFTWARE.</pre>
       return null;
     }
 
-    async function reencodePdfJpeg(blob, width, height) {
-      const scale = Math.min(1, 2000 / Math.max(width, height));
+    // Baseline grayscale JPEG. Canvas can only write color JPEGs, which would no longer match
+    // the PDF's one-component color space.
+    function encodeGrayJpeg(pixels, width, height, quality) {
+      const zigzag = [0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,
+        35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63];
+      // The standard luminance tables from ITU-T T.81, Annex K.
+      const quantBase = [16,11,10,16,24,40,51,61,12,12,14,19,26,58,60,55,14,13,16,24,40,57,69,56,14,17,22,29,51,87,80,62,
+        18,22,37,56,68,109,103,77,24,35,55,64,81,104,113,92,49,64,78,87,103,121,120,101,72,92,95,98,112,100,103,99];
+      const hex = text => text.match(/../g).map(pair => parseInt(pair, 16));
+      const dcCounts = hex("00010501010101010100000000000000"), dcValues = hex("000102030405060708090a0b");
+      const acCounts = hex("0002010303020403050504040000017d");
+      const acValues = hex("01020300041105122131410613516107227114328191a1082342b1c11552d1f02433627282090a161718191a25262728292a3435363738393a434445464748494a" +
+        "535455565758595a636465666768696a737475767778797a838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9da" +
+        "e1e2e3e4e5e6e7e8e9eaf1f2f3f4f5f6f7f8f9fa");
+      const codes = (counts, values) => {
+        const table = [];
+        let code = 0, next = 0;
+        counts.forEach((count, i) => {
+          for (let k = 0; k < count; k++) table[values[next++]] = [code++, i + 1];
+          code <<= 1;
+        });
+        return table;
+      };
+      const dcCodes = codes(dcCounts, dcValues), acCodes = codes(acCounts, acValues);
+      const percent = Math.round(quality * 100);
+      const scale = percent < 50 ? 5000 / percent : 200 - percent * 2;
+      const quant = quantBase.map(value => Math.min(255, Math.max(1, Math.floor((value * scale + 50) / 100))));
+      const cosine = new Float32Array(64);
+      for (let u = 0; u < 8; u++) for (let x = 0; x < 8; x++) {
+        cosine[u * 8 + x] = Math.cos((2 * x + 1) * u * Math.PI / 16) * (u ? 0.5 : Math.SQRT1_2 / 2);
+      }
+
+      let out = new Uint8Array(Math.max(4096, width * height >> 2)), length = 0;
+      const byte = value => {
+        if (length === out.length) { const grown = new Uint8Array(length * 2); grown.set(out); out = grown; }
+        out[length++] = value;
+      };
+      const segment = (marker, data) => [0xff, marker, (data.length + 2) >> 8, (data.length + 2) & 255, ...data].forEach(byte);
+      byte(0xff); byte(0xd8);
+      segment(0xe0, [0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0]);
+      segment(0xdb, [0, ...zigzag.map(i => quant[i])]);
+      segment(0xc0, [8, height >> 8, height & 255, width >> 8, width & 255, 1, 1, 0x11, 0]);
+      segment(0xc4, [0, ...dcCounts, ...dcValues]);
+      segment(0xc4, [0x10, ...acCounts, ...acValues]);
+      segment(0xda, [1, 1, 0, 0, 63, 0]);
+
+      let bits = 0, bitCount = 0;
+      const write = (value, size) => {
+        bits = (bits << size) | value;
+        bitCount += size;
+        while (bitCount >= 8) {
+          const next = (bits >> (bitCount - 8)) & 255;
+          byte(next);
+          if (next === 255) byte(0);
+          bitCount -= 8;
+        }
+        bits &= (1 << bitCount) - 1;
+      };
+      const writeValue = (value, size) => { if (size) write(value < 0 ? value + (1 << size) - 1 : value, size); };
+      const sizeOf = value => 32 - Math.clz32(Math.abs(value));
+      const rows = new Float32Array(64), block = new Int32Array(64);
+      let previousDc = 0;
+      for (let top = 0; top < height; top += 8) {
+        for (let left = 0; left < width; left += 8) {
+          for (let y = 0; y < 8; y++) {
+            const line = Math.min(height - 1, top + y) * width;
+            for (let u = 0; u < 8; u++) {
+              let sum = 0;
+              for (let x = 0; x < 8; x++) sum += (pixels[line + Math.min(width - 1, left + x)] - 128) * cosine[u * 8 + x];
+              rows[y * 8 + u] = sum;
+            }
+          }
+          for (let k = 0; k < 64; k++) {
+            const i = zigzag[k], u = i & 7, v = i >> 3;
+            let sum = 0;
+            for (let y = 0; y < 8; y++) sum += rows[y * 8 + u] * cosine[v * 8 + y];
+            block[k] = Math.round(sum / quant[i]);
+          }
+          const difference = block[0] - previousDc, dcSize = sizeOf(difference);
+          previousDc = block[0];
+          write(...dcCodes[dcSize]);
+          writeValue(difference, dcSize);
+          let run = 0;
+          for (let k = 1; k < 64; k++) {
+            if (!block[k]) { run++; continue; }
+            for (; run > 15; run -= 16) write(...acCodes[0xf0]);
+            const size = sizeOf(block[k]);
+            write(...acCodes[run * 16 + size]);
+            writeValue(block[k], size);
+            run = 0;
+          }
+          if (run) write(...acCodes[0]);
+        }
+      }
+      if (bitCount) write((1 << (8 - bitCount)) - 1, 8 - bitCount);
+      byte(0xff); byte(0xd9);
+      return out.slice(0, length);
+    }
+
+    async function reencodePdfJpeg(blob, width, height, { quality, maxSide, components }) {
+      const scale = Math.min(1, maxSide / Math.max(width, height));
       const canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(width * scale));
       canvas.height = Math.max(1, Math.round(height * scale));
@@ -7345,7 +7728,13 @@ SOFTWARE.</pre>
         const ctx = canvas.getContext("2d", { alpha: false });
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const encoded = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.80));
+        if (components === 1) {
+          const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const gray = new Uint8Array(canvas.width * canvas.height);
+          for (let i = 0; i < gray.length; i++) gray[i] = data[i * 4];
+          return { bytes: encodeGrayJpeg(gray, canvas.width, canvas.height, quality), width: canvas.width, height: canvas.height };
+        }
+        const encoded = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
         if (encoded?.type !== "image/jpeg" || !encoded.size) return null;
         return { bytes: new Uint8Array(await encoded.arrayBuffer()), width: canvas.width, height: canvas.height };
       } finally {
@@ -7354,7 +7743,7 @@ SOFTWARE.</pre>
       }
     }
 
-    async function compressPdfImages(output, originalBytes) {
+    async function compressPdfImages(output, originalBytes, level, checkpoint) {
       const { PDFName, PDFNumber, PDFRawStream } = PDFLib;
       const candidates = [];
       for (const [ref, stream] of output.context.enumerateIndirectObjects()) {
@@ -7362,17 +7751,18 @@ SOFTWARE.</pre>
         if (size) candidates.push({ ref, ...size });
       }
       let changed = false;
-      for (const [index, { ref, width, height }] of candidates.entries()) {
+      for (const [index, { ref, width, height, components, managed }] of candidates.entries()) {
+        await checkpoint(index / candidates.length);
         elements.busyDetail.textContent = t("compressionProgress", { current: index + 1, total: candidates.length });
         try {
           const stream = output.context.lookup(ref);
           const original = stream.getContents();
-          const jpeg = inspectPdfJpeg(original, width, height);
+          const jpeg = inspectPdfJpeg(original, width, height, components, managed);
           if (!jpeg) continue;
-          const result = await reencodePdfJpeg(new Blob(jpeg.parts, { type: "image/jpeg" }), width, height);
+          const result = await reencodePdfJpeg(new Blob(jpeg.parts, { type: "image/jpeg" }), width, height, { ...level, components });
           if (!result || result.bytes.length >= original.length) continue;
           if (jpeg.colorProfile) {
-            const profile = inspectPdfJpeg(result.bytes, result.width, result.height)?.colorProfile;
+            const profile = inspectPdfJpeg(result.bytes, result.width, result.height, components)?.colorProfile;
             if (profile?.length !== jpeg.colorProfile.length || jpeg.colorProfile.some((byte, i) => byte !== profile[i])) continue;
           }
           const dict = stream.dict.clone();
@@ -7674,8 +8064,11 @@ SOFTWARE.</pre>
       for (let i = 0; i < originals.length; i++) output.removePage(0);
     }
 
-    async function buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, sourceCache, paperSize, pdfMetadata }) {
+    async function buildPdfBytes(targetPages, { watermark, compressImages, compressionLevel, pageNumbers, pageNumberOptions, exportPassword, sourceCache, paperSize, pdfMetadata, checkpoint = async () => {} }) {
         const protectOutput = !!exportPassword;
+        const pagesEnd = compressImages ? 0.5 : 0.85;
+        let completedSteps = 0;
+        const completeStep = () => checkpoint(pagesEnd * ++completedSteps / (groupedPdfs.size + targetPages.length));
         const output = await PDFDocument.create();
         const copiedByPageId = new Map();
         const navigation = createPdfNavigation();
@@ -7719,6 +8112,7 @@ SOFTWARE.</pre>
             copiedPage.setRotation(degrees(normalizeRotation(baseRotation + item.rotation)));
             copiedByPageId.set(item.id, copiedPage);
           });
+          await completeStep();
         }
 
         let processed = 0;
@@ -7750,6 +8144,7 @@ SOFTWARE.</pre>
           }
           processed += 1;
           elements.busyDetail.textContent = t("pageProgress", { current: processed, total: targetPages.length });
+          await completeStep();
         }
 
         await normalizeOutputPaper(output, paperSize);
@@ -7762,7 +8157,11 @@ SOFTWARE.</pre>
         if (pageNumbers) {
           const font = await output.embedFont(PDFLib.StandardFonts.Helvetica);
           const pages = output.getPages();
-          pages.forEach((page, index) => drawPdfPageNumber(page, font, index + 1, pages.length));
+          const options = { ...DEFAULT_PAGE_NUMBER_OPTIONS, ...pageNumberOptions };
+          pages.forEach((page, index) => {
+            const label = getPageNumberLabel(index, pages.length, options);
+            if (label !== null) drawPdfPageNumber(page, font, label, options.position);
+          });
         }
         if (pdfMetadata?.mode === "strip") {
           const info = output.context.trailerInfo.Info;
@@ -7786,6 +8185,7 @@ SOFTWARE.</pre>
         }
 
         let bytes = await output.save({ useObjectStreams: true });
+        await checkpoint(pagesEnd);
         let compressionMessage = "";
         const compressionBefore = bytes.length;
         if (compressImages) {
@@ -7793,8 +8193,12 @@ SOFTWARE.</pre>
           const before = bytes.length;
           elements.busyTitle.textContent = t("compressingImages");
           elements.busyDetail.textContent = "";
-          try { bytes = await compressPdfImages(output, bytes); }
-          catch (error) { console.warn("Optional image compression skipped", error); }
+          try {
+            bytes = await compressPdfImages(output, bytes, COMPRESSION_LEVELS[compressionLevel] || COMPRESSION_LEVELS.standard,
+              fraction => checkpoint(pagesEnd + (0.95 - pagesEnd) * fraction));
+          } catch (error) { console.warn("Optional image compression skipped", error); }
+          // Stopping also ends the optional step above. Do not continue with the uncompressed PDF.
+          await checkpoint(0.95);
           if (bytes.length < before) {
             const precise = formatBytes(before) === formatBytes(bytes.length);
             const sizeLabel = size => precise ? size.toLocaleString() + " B" : formatBytes(size);
@@ -7816,6 +8220,7 @@ SOFTWARE.</pre>
             throw new Error(`${t("outputPasswordProtectionFailed")}: ${error?.message || ""}`.replace(/:\s*$/, ""));
           }
         }
+        await checkpoint(1);
         return { bytes, compressionMessage, compressionBefore, compressionAfter };
     }
 
@@ -7833,12 +8238,13 @@ SOFTWARE.</pre>
       showToast(compressionMessage ? saved + "\n" + compressionMessage : saved);
     }
 
-    async function showGeneratedPdf(output, password) {
+    async function showGeneratedPdf(output, password, signal) {
       await ensurePdfWorker();
       // PDF.js receives a copy. Keep the original bytes for the download, including encryption.
       const task = createPdfLoadingTask(output.bytes, password);
       try {
         const pdfjsDoc = await task.promise;
+        signal.throwIfAborted();
         state.exportPreview = { ...output, pdfjsDoc, task };
         openPreview(output.pages[0].id);
       } catch (error) {
@@ -7859,21 +8265,22 @@ SOFTWARE.</pre>
       }
 
       const outputFilename = sanitizeFilename(elements.filenameInput.value);
-      const watermark = state.watermark;
-      const compressImages = state.compressImages;
-      const pageNumbers = state.pageNumbers;
+      const { watermark, compressImages, compressionLevel, pageNumbers, pageNumberOptions, paperSize, pdfMetadata } = state;
       const exportPassword = outputProtection.enabled ? outputProtection.password : "";
       const protectOutput = !!exportPassword;
-      setBusy(true, t("generatingPdf"), t("pageCount", { count: targetPages.length }));
+      const signal = beginTask(t("generatingPdf"), t("pageCount", { count: targetPages.length }));
       try {
-        const { bytes, compressionMessage } = await buildPdfBytes(targetPages, { watermark, compressImages, pageNumbers, exportPassword, paperSize: state.paperSize, pdfMetadata: state.pdfMetadata });
+        const { bytes, compressionMessage } = await buildPdfBytes(targetPages, { watermark, compressImages, compressionLevel, pageNumbers, pageNumberOptions, exportPassword, paperSize, pdfMetadata, checkpoint: createCheckpoint(signal) });
         const output = { bytes, filename: outputFilename, pages: targetPages, selectedOnly, protectedPdf: protectOutput, compressionMessage };
-        if (preview) await showGeneratedPdf(output, exportPassword);
+        if (preview) await showGeneratedPdf(output, exportPassword, signal);
         else downloadGeneratedPdf(output);
       } catch (error) {
-        console.error(error);
-        const message = error?.message || t("generationFailed");
-        showToast(message, "error", 0);
+        if (signal.aborted) {
+          showToast(t("exportStopped"));
+        } else {
+          console.error(error);
+          showToast(error?.message || t("generationFailed"), "error", 0);
+        }
       } finally {
         setBusy(false);
       }
@@ -8223,10 +8630,10 @@ SOFTWARE.</pre>
       if (state.isBusy || !splitDialog.open || splitPlan.length < 2) return;
       const parts = splitPlan;
       const names = uniqueSplitNames([...$("#splitParts").querySelectorAll("input")].map(input => input.value));
-      const settings = { watermark: state.watermark, compressImages: state.compressImages, pageNumbers: state.pageNumbers, paperSize: state.paperSize, pdfMetadata: state.pdfMetadata, exportPassword: outputProtection.enabled ? outputProtection.password : "" };
+      const settings = { watermark: state.watermark, compressImages: state.compressImages, compressionLevel: state.compressionLevel, pageNumbers: state.pageNumbers, pageNumberOptions: state.pageNumberOptions, paperSize: state.paperSize, pdfMetadata: state.pdfMetadata, exportPassword: outputProtection.enabled ? outputProtection.password : "" };
       const zipName = sanitizeFilename(elements.filenameInput.value, "-split", ".zip");
       $("#splitDialog").close();
-      setBusy(true, t("generatingPdf"));
+      const signal = beginTask(t("generatingPdf"));
       try {
         const entries = [];
         const sourceCache = new Map(), lastUse = new Map();
@@ -8237,7 +8644,7 @@ SOFTWARE.</pre>
         for (let i = 0; i < parts.length; i++) {
           elements.busyTitle.textContent = t("splitProgress", { current: i + 1, total: parts.length });
           const part = parts[i];
-          const result = await buildPdfBytes(part, { ...settings, sourceCache });
+          const result = await buildPdfBytes(part, { ...settings, sourceCache, checkpoint: createCheckpoint(signal, i / parts.length, 1 / parts.length) });
           const { bytes } = result;
           compressionBefore += result.compressionBefore;
           compressionAfter += result.compressionAfter;
@@ -8262,7 +8669,8 @@ SOFTWARE.</pre>
         }
         showToast(message);
       } catch (error) {
-        console.error(error); showToast(error?.message || t("generationFailed"), "error", 0);
+        if (signal.aborted) showToast(t("exportStopped"));
+        else { console.error(error); showToast(error?.message || t("generationFailed"), "error", 0); }
       } finally { setBusy(false); }
     }
     $("#splitButton").addEventListener("click", openSplitDialog);
@@ -9249,7 +9657,7 @@ SOFTWARE.</pre>
       updateUiState();
     });
     $("#paperSizeCancel").addEventListener("click", () => $("#paperSizeDialog").close());
-    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog"), $("#interleavePagesDialog"), batchDialog, newWorkspaceDialog]) {
+    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog"), $("#pageNumberDialog"), $("#interleavePagesDialog"), batchDialog, newWorkspaceDialog]) {
       dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;
         const {left,right,top,bottom} = dialog.getBoundingClientRect();
@@ -9461,6 +9869,11 @@ SOFTWARE.</pre>
     document.addEventListener("keydown", (event) => {
       const target = event.target;
       const isEditing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target?.isContentEditable;
+      if (event.key === "Escape" && state.task && !document.querySelector("dialog[open]")) {
+        event.preventDefault();
+        cancelTask();
+        return;
+      }
       if (isEditing || state.isBusy) return;
 
       if (elements.previewDialog.open) {
@@ -9903,13 +10316,10 @@ SOFTWARE.</pre>
 
       const compactMoreButton = $("#compactMoreButton");
       compactMoreButton.innerHTML = mobileIcon.more;
-      for (const [button, key] of [[elements.undoButton,"undo"], [elements.redoButton,"redo"],
-        [elements.pageSearchButton,"shortSearch"], [compactMoreButton,"shortMore"]]) {
-        const caption = document.createElement("span");
-        caption.className = "button-label optional";
-        caption.dataset.i18n = key;
-        button.append(caption);
-      }
+      const moreCaption = document.createElement("span");
+      moreCaption.className = "button-label optional";
+      moreCaption.dataset.i18n = "shortMore";
+      compactMoreButton.append(moreCaption);
       mobileMoreButton.setAttribute("aria-haspopup", "dialog");
       mobileMoreButton.setAttribute("aria-controls", mobileToolsDialog.id);
       function openExtraActions(desktop) {

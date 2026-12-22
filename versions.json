@@ -6,7 +6,7 @@
   },
   "pdfJs": {
     "package": "pdfjs-dist",
-    "version": "6.2.108",
+    "version": "6.5.438",
     "entry": "build/pdf.min.mjs",
     "worker": "build/pdf.worker.min.mjs",
     "assetDirectories": [
@@ -27,7 +27,7 @@
   },
   "pptxRenderer": {
     "package": "@aiden0z/pptx-renderer",
-    "version": "1.2.4",
+    "version": "1.4.0",
     "entry": "dist/aiden0z-pptx-renderer.browser.es.js"
   }
 }
