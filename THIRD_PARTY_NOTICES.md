@@ -12,7 +12,7 @@ Pinned versions are defined in `versions.json`. The offline builder downloads th
 - Used only when output password protection is enabled.
 
 
-## @aiden0z/pptx-renderer 1.2.4
+## @aiden0z/pptx-renderer 1.4.0
 
 - License: Apache License 2.0
 - Project: https://github.com/aiden0z/pptx-renderer

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.0 - 2026-12-22
+
+- Show which form fields, digital signatures and attachments will be lost before saving, with the affected files.
+- Stop imports, saves, output previews and splits with the Stop button or Esc. Show progress for work with several steps.
+- Compress grayscale and ICC-based JPEG images as well as RGB, including JPEGs written by Adobe apps. Choose from three compression levels.
+- Set the position, format and start number for page numbers, and leave the cover unnumbered.
+- Simplify the desktop toolbar. Rotate, delete, undo, redo and search are icons with tooltips. Remove the vertical scrollbar that appeared in wide windows.
+- Update PDF.js to 6.5.438 and @aiden0z/pptx-renderer to 1.4.0. PowerPoint slides no longer try to load linked external media.
+
 ## 1.14.0 - 2026-12-20
 
 - Start merging, splitting, extracting text matches or compressing a PDF directly from the file picker screen.

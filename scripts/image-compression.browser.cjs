@@ -167,11 +167,97 @@ async function exerciseMobile(browser) {
   }
 }
 
+async function exerciseGrayscale(browser) {
+  const source = await fs.readFile(path.resolve(__dirname, '../dist/index.html'), 'utf8');
+  const start = source.indexOf('    function encodeGrayJpeg(');
+  const encoder = source.slice(start, source.indexOf('\n    }', start) + 6);
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 800 }, offline: true });
+  try {
+    const page = await context.newPage();
+    await page.goto(app);
+    await page.locator('#initialDropIcon svg').waitFor();
+    await page.evaluate(`window.encodeGrayJpeg = ${encoder.trim()}`);
+    const input = await page.evaluate(async () => {
+      const draw = (width, height) => Uint8Array.from({ length: width * height }, (_, i) => {
+        const x = i % width, y = Math.floor(i / width);
+        return Math.min(255, 128 + 90 * Math.sin(x / 40) * Math.cos(y / 55) + ((i * 7919) % 31));
+      });
+      window.decodeGray = async bytes => {
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        return { width: canvas.width, height: canvas.height, pixels: Uint8Array.from({ length: data.length / 4 }, (_, i) => data[i * 4]) };
+      };
+      // Odd sizes also exercise the partial blocks at the right and bottom edges.
+      const errors = [];
+      for (const [width, height] of [[64, 48], [101, 67], [1, 1]]) {
+        const pixels = draw(width, height);
+        const decoded = await decodeGray(encodeGrayJpeg(pixels, width, height, 0.95));
+        errors.push([decoded.width === width && decoded.height === height, Math.max(...pixels.map((value, i) => Math.abs(value - decoded.pixels[i])))]);
+      }
+      const { PDFDocument, PDFRawStream, PDFName } = PDFLib;
+      const jpeg = encodeGrayJpeg(draw(2600, 1800), 2600, 1800, 0.95);
+      const doc = await PDFDocument.create();
+      const profile = doc.context.register(doc.context.stream(new Uint8Array(8), { N: 1, Alternate: 'DeviceGray' }));
+      for (const space of ['DeviceGray', ['ICCBased', profile]]) {
+        const ref = doc.context.register(PDFRawStream.of(doc.context.obj({ Type: 'XObject', Subtype: 'Image', Width: 2600, Height: 1800,
+          BitsPerComponent: 8, Filter: 'DCTDecode', ColorSpace: space, Length: jpeg.length }), jpeg));
+        const target = doc.addPage([520, 360]);
+        target.node.setXObject(PDFName.of('Scan'), ref);
+        target.node.set(PDFName.of('Contents'), doc.context.register(doc.context.stream('q 520 0 0 360 0 0 cm /Scan Do Q')));
+      }
+      return { errors, pdf: await doc.saveAsBase64() };
+    });
+    for (const [sameSize, error] of input.errors) assert.ok(sameSize && error <= 12, 'Encoded samples decode to the original values: ' + error);
+
+    await page.locator('#fileInput').setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(input.pdf, 'base64') });
+    await page.waitForFunction(() => document.querySelectorAll('.page-card').length === 2 && document.querySelector('#busyOverlay').hidden);
+    await page.locator('#saveOptionsButton').click();
+    await page.locator('#imageCompressionButton').click();
+    const sizes = [];
+    for (const [level, longest] of [['high', 2600], ['standard', 2000], ['small', 1400]]) {
+      if (await page.locator('#saveOptionsPanel').isHidden()) await page.locator('#saveOptionsButton').click();
+      await page.locator('#compressionLevel').selectOption(level);
+      const bytes = await downloadPdf(page, '#saveAllButton');
+      sizes.push(bytes.length);
+      const images = await page.evaluate(async data => {
+        const { PDFDocument, PDFName, PDFRawStream } = PDFLib;
+        const pdf = await PDFDocument.load(data), found = [];
+        for (const [, object] of pdf.context.enumerateIndirectObjects()) {
+          if (!(object instanceof PDFRawStream) || object.dict.get(PDFName.of('Subtype')) !== PDFName.of('Image')) continue;
+          const { width, height, pixels } = await decodeGray(object.getContents());
+          let error = 0;
+          for (let y = 0; y < height; y += 9) for (let x = 0; x < width; x += 9) {
+            const sx = (x + .5) * 2600 / width, sy = (y + .5) * 1800 / height;
+            error = Math.max(error, Math.abs(pixels[y * width + x] - (143 + 90 * Math.sin(sx / 40) * Math.cos(sy / 55))));
+          }
+          const space = object.dict.lookup(PDFName.of('ColorSpace'));
+          found.push({ space: space.asArray ? space.lookup(0).toString() : space.toString(), width, declared: Number(object.dict.get(PDFName.of('Width')).toString()), error });
+        }
+        return found;
+      }, bytes.toString('base64'));
+      assert.deepEqual(images.map(image => image.space).sort(), ['/DeviceGray', '/ICCBased']);
+      for (const image of images) {
+        assert.equal(image.width, longest);
+        assert.equal(image.declared, longest);
+        assert.ok(image.error < 32, level + ' keeps the scan brightness: ' + image.error);
+      }
+    }
+    assert.ok(sizes[0] < input.pdf.length * .75 && sizes[1] < sizes[0] && sizes[2] < sizes[1], 'Each level is smaller than the last: ' + sizes);
+    console.log('PASS grayscale and ICCBased scans at each compression level, ' + sizes.join(' / ') + ' bytes');
+  } finally {
+    await context.close();
+  }
+}
 (async () => {
   const browser = await chromium.launch();
   try {
     await exerciseDesktop(browser);
     await exerciseMobile(browser);
+    await exerciseGrayscale(browser);
   } finally {
     await browser.close();
   }

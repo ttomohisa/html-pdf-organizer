@@ -41,7 +41,7 @@ function harness(filename) {
   const document = { body: element(), documentElement: element(), hidden: false, createElement: element,
     querySelector: selector => selector === 'dialog[open]' ? Object.values(elements).find(e => e.open) || null : null,
     querySelectorAll: () => [], addEventListener: (name, fn) => { listeners[name] = fn; } };
-  const ctx = vm.createContext({ console, Uint8Array, ArrayBuffer, Blob, Map, Set, Date, crypto: crypto.webcrypto,
+  const ctx = vm.createContext({ console, Uint8Array, ArrayBuffer, Blob, Map, Set, Date, AbortController, crypto: crypto.webcrypto, yieldToBrowser: async () => {},
     HTMLInputElement: Input, HTMLTextAreaElement: Textarea, HTMLSelectElement: class {}, document, elements,
     window: { PDFLib, matchMedia: () => ({ matches: false }), addEventListener: (name, fn) => { windowListeners[name] = fn; } },
     URL: { createObjectURL: b => { blobs.push(b); return 'blob:synthetic'; }, revokeObjectURL: noop },
@@ -53,7 +53,7 @@ function harness(filename) {
   });
   const names = ['setBusy', 'pushHistory', 'performEdit', 'reconcileSelection', 'restoreEdit', 'undo', 'redo', 'selectPage', 'ensureTargetSelected', 'rotateSelected', 'deleteSelected', 'selectAll', 'clearSelection', 'addFiles', 'beginPointerDrag', 'finishPointerDrag', 'exportPdf', 'sanitizeFilename', 'updateUiState'];
   const optional = ['cancelPointerDrag', 'getSelectionEdgeOrder', 'canMoveSelectionToEdge', 'moveSelectionToEdge', 'askToDeleteAll', 'commitDeleteSelected', 'getWatermarkPlacement', 'drawPdfWatermark'];
-  optional.push('downloadGeneratedPdf');
+  optional.push('downloadGeneratedPdf', 'setBusyProgress', 'beginTask', 'cancelTask', 'createCheckpoint', 'updateLossNotice', 'getPageNumberLabel');
   optional.push('defaultToSelection', 'updateEditLabels', 'saveLabel');
   optional.push('getPdfJpegSize', 'inspectPdfJpeg', 'reencodePdfJpeg', 'compressPdfImages', 'formatBytes', 'closeSaveOptions');
   optional.push('getPdfPageView', 'getPageNumberLayout', 'drawPdfPageNumber', 'buildPdfBytes', 'createPdfNavigation', 'normalizeOutputPaper', 'paperDimensions', 'paperSizeLabel', 'duplicateSelectedPages');
@@ -69,7 +69,7 @@ function harness(filename) {
   const controls = source.slice(controlsStart, source.indexOf('    elements.saveSelectedButton.addEventListener', controlsStart));
   vm.runInContext(pdfLibSource, ctx);
   vm.runInContext('const { PDFDocument, degrees, rgb } = PDFLib;\n' + [initial, helpers, 'let pointerDrag = null;', ...(source.includes('let pendingDeleteAction = null;') ? ['let pendingDeleteAction = null;'] : []), 'const A4_WIDTH = 595.28, A4_HEIGHT = 841.89;', ...names.map(n => extract(source, n)), keyboard, layout, cancellations, controls, revisions,
-    `globalThis.app = { state, setBusy, updateUiState, addFiles, selectPage, selectAll, clearSelection, rotateSelected, deleteSelected, undo, redo, exportPdf, beginPointerDrag, finishPointerDrag, performEdit, pushHistory,
+    `globalThis.app = { state, setBusy, updateUiState, addFiles, selectPage, selectAll, clearSelection, rotateSelected, deleteSelected, undo, redo, exportPdf, beginPointerDrag, finishPointerDrag, performEdit, pushHistory, cancelTask,
       moveSelectionToEdge: typeof moveSelectionToEdge === 'function' ? moveSelectionToEdge : null,
       drag: () => pointerDrag,
       restoreDrag: drag => { pointerDrag = drag; },
@@ -113,6 +113,93 @@ for (const filename of targets) {
     h.app.selectPage(h.app.state.pages.at(-1).id);
     h.blobs.length = 0;
     assert.deepEqual(labels(await output(h, 'numbers-single', true)), [['1 / 1']]);
+  });
+  test(prefix + 'page number options skip the cover, continue from the start number and stay inside rotated pages', async () => {
+    const h = await setup(filename, []);
+    const run = async options => {
+      h.blobs.length = 0;
+      h.app.state.pageNumbers = true;
+      h.app.state.pageNumberOptions = options;
+      const pdf = await output(h, 'number-options');
+      return Array.from(pdf.getPages(), page => {
+        const text = Array.from(page.node.Contents().asArray()).map(ref => Buffer.from(PDFLib.decodePDFRawStream(pdf.context.lookup(ref)).decode()).toString()).join('\n');
+        const label = text.match(/<([0-9A-F]+)> Tj/g)?.map(op => Buffer.from(op.slice(1, -4), 'hex').toString('ascii')).at(-1);
+        return /^(- )?(p\. )?\d+( \/ \d+| -)?$/.test(label) ? label : null;
+      });
+    };
+    assert.deepEqual(await run({ position: 'topRight', format: 'total', start: 5, skipFirst: true }), [null, '5 / 7', '6 / 7', '7 / 7']);
+    assert.deepEqual(await run({ position: 'bottomLeft', format: 'dash', start: 9, skipFirst: false }), ['- 9 -', '- 10 -', '- 11 -', '- 12 -']);
+    assert.deepEqual(await run({ position: 'bottomLeft', format: 'page', start: 1, skipFirst: true }), [null, 'p. 1', 'p. 2', 'p. 3']);
+
+    const font = { widthOfTextAtSize: (label, size) => label.length * size * 0.5 };
+    for (const angle of [0, 90, 180, 270]) for (const position of ['topLeft', 'topCenter', 'topRight', 'bottomLeft', 'bottomCenter', 'bottomRight']) {
+      const drawn = {};
+      const box = { x: 10, y: 20, width: 400, height: 600 };
+      h.ctx.drawPdfPageNumber({ getMediaBox: () => box, getCropBox: () => box, getRotation: () => ({ angle }),
+        drawRectangle: o => { drawn.box = o; }, drawText: (label, o) => { drawn.text = o; } }, font, '12 / 34', position);
+      const radians = angle * Math.PI / 180;
+      const corners = [[0, 0], [drawn.box.width, 0], [0, drawn.box.height], [drawn.box.width, drawn.box.height]].map(([x, y]) =>
+        [drawn.box.x + x * Math.cos(radians) - y * Math.sin(radians), drawn.box.y + x * Math.sin(radians) + y * Math.cos(radians)]);
+      for (const [x, y] of corners) assert.ok(x > 10 && x < 410 && y > 20 && y < 620, `${position} at ${angle}: ${x}, ${y}`);
+    }
+  });
+  test(prefix + 'stopping an import restores the previous pages and releases new files', async () => {
+    const h = await setup(filename, [1]);
+    const { state } = h.app;
+    const pages = JSON.stringify(state.pages), documents = state.documents.size, history = state.history.length;
+    const doc = await PDFLib.PDFDocument.create();
+    doc.addPage();
+    const bytes = await doc.save();
+    const file = (name, arrayBuffer) => ({ name, type: 'application/pdf', size: bytes.length, arrayBuffer });
+    const added = await h.app.addFiles([
+      file('first.pdf', async () => bytes.buffer),
+      file('second.pdf', async () => { assert.equal(state.pages.length, 5); h.app.cancelTask(); return bytes.buffer; }),
+      file('third.pdf', async () => assert.fail('No further file is read'))
+    ]);
+    assert.equal(added, 0);
+    assert.equal(JSON.stringify(state.pages), pages);
+    assert.equal(state.documents.size, documents);
+    assert.equal(state.history.length, history);
+    assert.equal(state.isBusy, false);
+    assert.equal(h.logs.at(-1)[0], 'importStopped');
+  });
+  test(prefix + 'stopping during image compression saves nothing and keeps the pages', async () => {
+    const h = harness(filename), doc = await PDFLib.PDFDocument.create();
+    doc.addPage([320, 240]).drawImage(await doc.embedJpg(Uint8Array.from(jpegWithComment)));
+    const source = await doc.save();
+    await h.app.addFiles([{ name: 'photo.pdf', type: 'application/pdf', size: source.length, arrayBuffer: async () => source.buffer }]);
+    h.app.state.compressImages = true;
+    h.ctx.reencodePdfJpeg = async () => { h.app.cancelTask(); throw new Error('Interrupted'); };
+    await h.app.exportPdf();
+    assert.equal(h.blobs.length, 0);
+    assert.equal(h.app.state.pages.length, 1);
+    assert.equal(h.app.state.isBusy, false);
+    assert.equal(h.logs.at(-1)[0], 'exportStopped');
+  });
+  test(prefix + 'compression accepts grayscale, ICCBased and Adobe JPEGs without changing their color space', () => {
+    const { ctx } = harness(filename);
+    const image = (ColorSpace, extra = {}) => ctx.getPdfJpegSize(vmStream(ColorSpace, extra));
+    const vmStream = (ColorSpace, extra) => {
+      const context = ctx.PDFLib.PDFContext.create();
+      const space = Array.isArray(ColorSpace)
+        ? [ColorSpace[0], context.register(context.stream(new Uint8Array(4), { N: ColorSpace[1] }))] : ColorSpace;
+      return ctx.PDFLib.PDFRawStream.of(context.obj({ Subtype: 'Image', Width: 3, Height: 2, BitsPerComponent: 8, Filter: 'DCTDecode', ColorSpace: space, ...extra }), new Uint8Array());
+    };
+    const kind = result => result && [result.components, result.managed];
+    assert.deepEqual(kind(image('DeviceGray')), [1, false]);
+    assert.deepEqual(kind(image(['ICCBased', 1])), [1, true]);
+    assert.deepEqual(kind(image(['ICCBased', 3])), [3, true]);
+    assert.equal(image(['ICCBased', 4]), null, 'CMYK stays untouched');
+    assert.equal(image('DeviceCMYK'), null);
+    assert.equal(image('DeviceGray', { Decode: [1, 0] }), null);
+
+    const segment = (marker, data) => Buffer.concat([compactJpeg.subarray(0, 2), Buffer.from([255, marker, 0, data.length + 2]), data, compactJpeg.subarray(2)]);
+    const adobe = transform => segment(0xee, Buffer.from([...Buffer.from('Adobe'), 0, 100, 0, 0, 0, 0, transform]));
+    assert.ok(ctx.inspectPdfJpeg(adobe(1), 3, 2));
+    assert.equal(ctx.inspectPdfJpeg(adobe(0), 3, 2), null, 'Unconverted RGB samples stay untouched');
+    const splitProfile = segment(0xe2, Buffer.from('ICC_PROFILE\0\x01\x02profile', 'latin1'));
+    assert.deepEqual(Buffer.concat(ctx.inspectPdfJpeg(splitProfile, 3, 2, 3, true).parts), compactJpeg, 'The PDF profile replaces the embedded one');
+    assert.equal(ctx.inspectPdfJpeg(compactJpeg, 3, 2, 1), null, 'Component count must match the color space');
   });
   test(prefix + 'compression preserves shared JPEG references, text, drawing commands and special image streams', async () => {
     const h = harness(filename), doc = await PDFLib.PDFDocument.create();

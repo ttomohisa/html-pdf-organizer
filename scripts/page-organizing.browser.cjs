@@ -704,10 +704,10 @@ async function runWorkspace(browser) {
       const action = mobile ? '.mobile-dock-button.danger' : '#deleteButton';
       const deleteName = mobile ? 'Delete 3 selected pages' : '選択した3ページを削除';
       assert.equal(await page.getAttribute(action,'aria-label'),deleteName);
-      assert.match(await page.innerText(action), /3/);
-      if (!mobile) {
+      if (mobile) assert.match(await page.innerText(action), /3/);
+      else {
+        assert.equal(await page.getAttribute(action,'title'),deleteName);
         await page.setViewportSize({width:1480,height:780});
-        await page.waitForFunction(name => document.querySelector('#deleteButton').innerText.trim() === name, deleteName);
         assert.ok(await page.locator('.toolbar').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
         await page.setViewportSize({width,height:780});
       }

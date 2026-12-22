@@ -101,6 +101,7 @@ async function exercise(browser, buffer, width, height, mobile) {
             return [bar.scrollWidth, bar.clientWidth];
           });
           assert.ok(used <= available + 1, `Editing actions fit at ${width}px (${language}): ${used}/${available}`);
+          assert.ok(await editingBar.evaluate(bar => bar.scrollHeight <= bar.clientHeight), `No vertical overflow at ${width}px (${language})`);
           for (const id of ['selectAllButton','clearSelectionButton','rotateLeftButton','rotateRightButton','pageSearchButton','compactMoreButton']) {
             assert.ok(await page.locator('#'+id).isVisible(), id+' stays in the desktop toolbar at '+width+'px');
           }
@@ -122,8 +123,13 @@ async function exercise(browser, buffer, width, height, mobile) {
       await page.setViewportSize(originalViewport);
       // Wait for the same responsive layout update as in the width sweep above.
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      for (const id of ['rotateLeftButton','rotateRightButton','deleteButton','undoButton','redoButton','pageSearchButton','compactMoreButton']) {
+      for (const id of ['selectAllButton','clearSelectionButton','addButton','compactMoreButton']) {
         assert.ok(await page.locator('#'+id+' .button-label').isVisible(), id+' has a visible desktop caption');
+      }
+      for (const id of ['rotateLeftButton','rotateRightButton','deleteButton','undoButton','redoButton','pageSearchButton']) {
+        const button = page.locator('#'+id);
+        assert.equal((await button.innerText()).trim(), '', id+' is icon-only');
+        assert.ok(await button.getAttribute('title') && await button.getAttribute('aria-label'), id+' has a tooltip and an accessible name');
       }
       const selectAll = page.locator('#selectAllButton');
       const beforeSelection = await selectAll.boundingBox();

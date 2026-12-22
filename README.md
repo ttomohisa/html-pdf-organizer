@@ -75,7 +75,7 @@ Review the output filenames and page positions before saving. Click a pencil to 
 
 Closing the dialog preserves separate settings for all pages and selected pages in memory. Reopening a scope after changing its pages or order resets its settings. **Reset** clears the current scope. Reloading clears both.
 
-**Save ZIP** applies the current settings to each PDF. Page numbers restart at 1 in each part. Password protection encrypts each PDF with AES-256. The ZIP itself is unencrypted. With compression enabled, the notification reports the combined sizes before and after compression, before encryption if applicable.
+**Save ZIP** applies the current settings to each PDF. Page numbers restart at the start number in each part. Password protection encrypts each PDF with AES-256. The ZIP itself is unencrypted. With compression enabled, the notification reports the combined sizes before and after compression, before encryption if applicable.
 
 ### Add and reorder pages
 
@@ -101,11 +101,23 @@ Open **Save settings** to see total and selected page counts, current paper size
 
 **PDF information** lets you set the exported title, author, subject and keywords. Blank fields are not saved. By default, the source PDF’s title and author are not carried over. Choose **Remove information** to omit document-level metadata. This does not redact text or images on the pages.
 
+When you open a PDF with form fields, digital signatures or attachments, a notice above the page list shows what the saved PDF will lose. Open it to see the affected files and what changes.
+
+Press **Stop** or `Esc` while files are loading or while a PDF is being saved, previewed or split. Stopping an import adds none of the files you just chose. Stopping a save downloads nothing and leaves the page list unchanged. With large files, the current step may need to finish first.
+
 **Paper size** defaults to keeping the original sizes. Choose A4 or Letter with automatic, portrait, or landscape orientation to fit and center pages without stretching them on export. Cards and individual page previews retain the original sizes. Fitting pages preserves supported links and removes forms and other annotations. This setting also applies to selected-page and split exports.
 
-Turn on **Page numbers** to add a number such as `1 / 24` at the bottom center. The page cards and preview show numbers for the full list. Saving selected pages numbers just those pages, starting at 1.
+Turn on **Page numbers** to add a number such as `1 / 24` at the bottom center. Under **Position and format**, choose top or bottom, left, center or right, a format (`1 / 24`, `1`, `- 1 -` or `p. 1`) and a start number from 1 to 9999. **Leave the first page (cover) unnumbered** gives the start number to the second page. In the `1 / 24` format, the second value is the last number used, not the page count. The page cards and preview show numbers for the full list. Selected-page and split exports restart at the start number in each PDF and apply the cover setting to each PDF.
 
-**Compress images** starts off unless you opened the file with **Compress PDF**. Enable it to recompress eligible RGB JPEG images and reduce their longest side to at most 2,000 pixels. Existing searchable text and other image streams, such as PNG-derived graphics, are preserved. The app uses the compressed PDF only when it is smaller, and shows the sizes before and after the reduction. For password-protected output, both sizes are measured before encryption.
+**Compress images** starts off unless you opened the file with **Compress PDF**. Enable it to recompress color and grayscale JPEG images, including those with an ICC profile. Choose a **Compression** level:
+
+| Level | JPEG quality | Longest side |
+| --- | ---: | ---: |
+| High quality | 88% | 3,000 px |
+| Standard (default) | 80% | 2,000 px |
+| Smallest size | 60% | 1,400 px |
+
+Existing searchable text and other image streams are preserved, including PNG-derived graphics, black-and-white (1-bit) scans, CMYK images and images with masks. Images above about 32 million pixels are also left unchanged. The app uses the compressed PDF only when it is smaller, and shows the sizes before and after the reduction. For password-protected output, both sizes are measured before encryption.
 
 In **Watermark**, enter a line of text or choose a preset, then check its position, color and opacity on an actual page. Apply the settings and save all pages or your selection. Clearing the workspace or reloading the app clears the text.
 Once applied, the watermark also appears on page cards and in the regular page preview.
@@ -141,7 +153,7 @@ Open the magnifying glass in the toolbar, or choose **More → Search page text*
 | `Ctrl` / `⌘` + `Z` | Undo |
 | `Ctrl` / `⌘` + `Shift` + `Z`, or `Ctrl` / `⌘` + `Y` | Redo |
 | `Delete` / `Backspace` | Delete selected pages |
-| `Esc` | Clear the selection or close the preview |
+| `Esc` | Clear the selection, close the preview, or stop the current task |
 | `←` / `→` | Move through pages in the preview |
 
 ## Publish with GitHub Pages
@@ -209,7 +221,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 - Password-protected PDFs can be opened with the correct password. The input password is not automatically carried over to the output, so set an output password at export time if protection is still required.
 - PDF has no standard native WebP image filter, so WebP is converted locally before embedding. Alpha/lossless WebP uses PNG; opaque lossy WebP uses high-quality JPEG.
 - Editing a digitally signed PDF invalidates its signature.
-- Bookmarks and links that use unsupported actions are not carried over. Attachments, forms and other document features may not be preserved.
+- Bookmarks and links that use unsupported actions are not carried over. Attachments are not saved. Form fields can no longer be filled in, and existing entries disappear if you standardize the paper size.
 - When more than 120 pages are loaded, offscreen PDF/image thumbnails are discarded and regenerated as needed. Source data and undo history are still retained when needed; large PDFs, high-resolution images, and complex PowerPoint decks can consume substantial device memory.
 - Complex PowerPoint effects, charts, and unsupported content are rasterized for visual fidelity. Supported basic shapes are overlaid as vectors where possible, and a Unicode text layer is added for search/copy.
 - Word (DOCX) input is not supported yet.
@@ -220,8 +232,8 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 
 | Library | Version | License | Purpose |
 | --- | ---: | --- | --- |
-| PDF.js | 6.2.108 | Apache-2.0 | Loading, thumbnails, and preview |
-| @aiden0z/pptx-renderer | 1.2.4 | Apache-2.0 | PPTX parsing and DOM/SVG preview |
+| PDF.js | 6.5.438 | Apache-2.0 | Loading, thumbnails, and preview |
+| @aiden0z/pptx-renderer | 1.4.0 | Apache-2.0 | PPTX parsing and DOM/SVG preview |
 | pdf-lib | 1.17.1 | MIT | Page copying, rotation, and export |
 | @pdfsmaller/pdf-encrypt | 1.2.0 | MIT | AES-256 password protection for exported PDFs |
 

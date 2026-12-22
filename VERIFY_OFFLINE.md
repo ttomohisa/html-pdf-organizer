@@ -22,5 +22,8 @@
 20. Select two images with different placements and one PDF page. Change the two images together, undo once, and redo. Check that the PDF page and unselected images are unchanged.
 21. Compare the selected and total page counts on the save buttons with the actual PDFs. Check the default scopes for preview and splitting, including the one-page exception for splitting.
 22. Remove all pages. Dismiss the notification and use Undo on the empty screen. Set a custom output name and password, cancel New workspace, then confirm it. Import a different file and verify that no previous page, draft, setting or password returns, including after Undo.
+23. Open a fillable PDF, a digitally signed PDF and a PDF with an attachment. Check that the notice above the page list names each file and what it loses, and disappears when those pages are deleted.
+24. Import several large files and press **Stop**. Confirm none were added. Start a save with image compression, press `Esc`, and confirm that nothing is downloaded and a second save works.
+25. Compress a grayscale scan at each level and compare the size and brightness with the original. Set page numbers to another position and format with a start number and an unnumbered cover, then compare the cards, **Preview PDF** and the saved PDF.
 
 The offline artifact keeps dependency libraries gzip-compressed. PDF.js support assets required by this app remain embedded and are decompressed only when requested. CMaps, standard fonts, WASM image decoders/fallbacks, and ICC profiles must remain available; size reduction must not trade away PDF rendering compatibility.
