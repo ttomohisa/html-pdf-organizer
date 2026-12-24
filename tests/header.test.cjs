@@ -37,7 +37,7 @@ for (const filename of targets) {
       const japanese = language === 'ja';
       assert.equal(document.documentElement.lang, language);
       assert.equal(languageButton.textContent, japanese ? 'EN' : 'JA');
-      assert.equal(languageButton.attributes['aria-label'], japanese ? 'Switch to English' : '日本語に切り替え');
+      assert.equal(languageButton.attributes['aria-label'], japanese ? '英語に切り替え' : 'Switch to Japanese');
       assert.equal(languageButton.title, languageButton.attributes['aria-label']);
       assert.equal(help.attributes['aria-label'], japanese ? '使い方と注意事項' : 'How to use & notes');
       assert.equal(help.title, help.attributes['aria-label']);
