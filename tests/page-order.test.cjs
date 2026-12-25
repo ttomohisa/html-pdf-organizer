@@ -54,7 +54,7 @@ function harness(filename) {
   const names = ['setBusy', 'pushHistory', 'performEdit', 'reconcileSelection', 'restoreEdit', 'undo', 'redo', 'selectPage', 'ensureTargetSelected', 'rotateSelected', 'deleteSelected', 'selectAll', 'clearSelection', 'addFiles', 'beginPointerDrag', 'finishPointerDrag', 'exportPdf', 'sanitizeFilename', 'updateUiState'];
   const optional = ['cancelPointerDrag', 'getSelectionEdgeOrder', 'canMoveSelectionToEdge', 'moveSelectionToEdge', 'askToDeleteAll', 'commitDeleteSelected', 'getWatermarkPlacement', 'drawPdfWatermark'];
   optional.push('downloadGeneratedPdf', 'setBusyProgress', 'beginTask', 'cancelTask', 'createCheckpoint', 'updateLossNotice', 'getPageNumberLabel');
-  optional.push('defaultToSelection', 'updateEditLabels', 'saveLabel');
+  optional.push('defaultToSelection', 'updateEditLabels', 'saveLabel', 'stepHistory');
   optional.push('getPdfJpegSize', 'inspectPdfJpeg', 'reencodePdfJpeg', 'compressPdfImages', 'formatBytes', 'closeSaveOptions');
   optional.push('getPdfPageView', 'getPageNumberLayout', 'drawPdfPageNumber', 'buildPdfBytes', 'createPdfNavigation', 'normalizeOutputPaper', 'paperDimensions', 'paperSizeLabel', 'duplicateSelectedPages');
   for (const name of optional) if (source.includes('function ' + name + '(')) names.push(name);
@@ -91,6 +91,11 @@ function harness(filename) {
 const sourceHasConfirmation = h => h.source.includes('let pendingDeleteAction = null;');
 const order = h => Array.from(h.app.state.pages, p => p.pageIndex);
 const selected = h => Array.from(h.app.state.selected);
+// Browser text rasterization ends at this boundary. The actual PDF writer embeds the PNG.
+const mockWatermarkCanvas = () => ({
+  width: 12, height: 16,
+  toDataURL: () => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAQCAIAAACtAwlQAAAAG0lEQVR4nGP8//8/AyHARFqKJRRQwMDAwMAArPAx3ZYoM8AAAAAElFTkSuQmCC'
+});
 // A 3-by-2 baseline RGB JPEG. A legal JPEG comment gives the source an extra 4 KiB.
 const compactJpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAACAAMDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABf/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJEAsJf/2Q==', 'base64');
 const jpegWithComment = Buffer.concat([compactJpeg.subarray(0, 2), Buffer.from([255, 254, 16, 2]), Buffer.alloc(4096), compactJpeg.subarray(2)]);
@@ -289,11 +294,7 @@ for (const filename of targets) {
 
   test(prefix + 'all and selected exports each add one shared watermark without accumulating marks', async () => {
     const h = await setup(filename, [1, 3]);
-    // Browser text rasterization ends at this boundary. The actual PDF writer embeds the PNG.
-    h.ctx.createWatermarkCanvas = () => ({
-      width: 12, height: 16,
-      toDataURL: () => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAQCAIAAACtAwlQAAAAG0lEQVR4nGP8//8/AyHARFqKJRRQwMDAwMAArPAx3ZYoM8AAAAAElFTkSuQmCC'
-    });
+    h.ctx.createWatermarkCanvas = mockWatermarkCanvas;
     const settings = { text: 'Draft', placement: 'diagonal', color: '#555555', opacity: 35 };
     for (const [selectedOnly, mark, pageCount] of [[false, settings, 4], [true, settings, 2], [false, null, 4]]) {
       h.app.state.watermark = mark;
@@ -519,6 +520,93 @@ for (const filename of targets) {
 // Source records must remain restorable for Undo/Redo, but must not accumulate forever.
 for (const filename of targets) {
   const prefix = path.relative(root, filename) + ': ';
+  test(prefix + 'undo restores the settings reset by removing the last page', async () => {
+    const h = await setup(filename, []);
+    const { state } = h.app;
+    const settings = {
+      watermark: { text: 'Internal', placement: 'diagonal', color: '#555555', opacity: 35 },
+      compressImages: true, compressionLevel: 'small',
+      pageNumbers: true, pageNumberOptions: { position: 'topRight', format: 'page', start: 5, skipFirst: true },
+      paperSize: 'a4p', pdfMetadata: { mode: 'custom', title: 'Report', keywords: 'review' }
+    };
+    const readSettings = () => Object.fromEntries(Object.keys(settings).map(key => [key, state[key]]));
+    const defaults = readSettings();
+    Object.assign(state, settings);
+    vm.runInContext("outputProtection.enabled = true; outputProtection.password = 'private-test-password'", h.ctx);
+    h.app.selectAll();
+    h.app.deleteSelected();
+    h.confirmDelete();
+    assert.deepEqual(readSettings(), defaults);
+    assert.doesNotMatch(JSON.stringify(state.history), /private-test-password/);
+    h.app.undo();
+    assert.deepEqual(readSettings(), settings);
+    assert.equal(state.selected.size, 4);
+    vm.runInContext('outputProtection.enabled = false', h.ctx);
+    h.ctx.createWatermarkCanvas = mockWatermarkCanvas;
+    const restored = await output(h, 'restored-settings');
+    assert.equal(restored.getTitle(), 'Report');
+    assert.equal(restored.getPageCount(), 4);
+    const name = PDFLib.PDFName.of;
+    for (const page of restored.getPages()) {
+      assert.equal(page.getWidth(), 595.28);
+      assert.equal(page.getHeight(), 841.89);
+      const objects = page.node.Resources().lookup(name('XObject')).entries();
+      const images = objects.filter(([, ref]) => restored.context.lookup(ref).dict.get(name('Subtype')) === name('Image'));
+      assert.equal(images.length, 1, 'Each restored page has a watermark');
+    }
+
+    state.compressionLevel = 'high';
+    h.app.redo();
+    assert.deepEqual(readSettings(), defaults);
+    h.app.undo();
+    assert.deepEqual(readSettings(), { ...settings, compressionLevel: 'high' });
+    h.app.undo(); // Undo the initial import, then restore it from the empty screen.
+    assert.deepEqual(readSettings(), defaults);
+    h.app.redo();
+    assert.deepEqual(readSettings(), { ...settings, compressionLevel: 'high' });
+    assert.doesNotMatch(JSON.stringify([state.history, state.future]), /private-test-password/);
+  });
+
+  test(prefix + 'ordinary edits do not rewind later save settings', async () => {
+    const h = await setup(filename, [1]);
+    const { state } = h.app;
+    state.paperSize = 'letterp';
+    h.app.rotateSelected(90);
+    state.paperSize = 'a4p';
+    h.app.undo();
+    assert.equal(state.paperSize, 'a4p');
+    state.pdfMetadata = { mode: 'strip' };
+    h.app.redo();
+    assert.equal(state.pdfMetadata.mode, 'strip');
+    h.app.deleteSelected();
+    state.pageNumbers = true;
+    h.app.undo();
+    assert.ok(state.pageNumbers);
+    assert.equal(state.pages[1].rotation, 90);
+  });
+
+  test(prefix + 'rotation and placement share only unchanged page records with history', async () => {
+    const h = await setup(filename, [1]);
+    const { state } = h.app;
+    const [unchanged, original] = state.pages;
+    h.app.rotateSelected(90);
+    const rotated = state.pages[1];
+    h.layout(rotated.id, 'original');
+    for (const entry of state.history.slice(-2)) assert.equal(entry.pages[0], unchanged);
+    assert.equal(state.pages[0], unchanged);
+    assert.equal(original.rotation, 0);
+    assert.equal(rotated.rotation, 90);
+    assert.equal(rotated.imageLayout, undefined);
+    assert.equal(state.pages[1].imageLayout, 'original');
+    h.app.undo();
+    assert.equal(state.pages[1], rotated);
+    h.app.undo();
+    assert.equal(state.pages[1], original);
+    h.app.redo();
+    h.app.redo();
+    assert.equal(state.pages[1].imageLayout, 'original');
+  });
+
   test(prefix + 'reclaims source data only after the last history reference expires', async () => {
     const h = await setup(filename, []);
     const state = h.app.state;

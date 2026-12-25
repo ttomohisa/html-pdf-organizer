@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.15.1 - 2026-12-25
 
+- Restore watermarks, page numbers, image compression, paper size and PDF metadata when undoing removal of the last page or redoing the initial import.
+- Keep unchanged cards and thumbnails when rotating pages, changing image placement or undoing those edits. Share unchanged pages across history entries and animate only thumbnails being rendered.
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 
