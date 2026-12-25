@@ -11,6 +11,29 @@ function gunzip(value) {
   assert.deepEqual(zlib.gunzipSync(bytes), result.buffer, 'Valid gzip checksum and size');
   return result.buffer;
 }
+// Only normalize build-dependent metadata after cross-checking it. The saved
+// alias may have been built before a commit, when no revision was available.
+function normalizeAbout(html, timestamp) {
+  const tags = [...html.matchAll(/<div data-bk-info\b[^>]*>/g)];
+  assert.equal(tags.length, 1, 'Exactly one About section');
+  const tag = tags[0][0];
+  const fields = tag.match(/ data-built="([^"]+)" data-revision="([^"]*)"/);
+  assert.ok(fields, 'About build fields');
+  const minute = new Date(timestamp).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  assert.equal(fields[1], minute, 'About build time matches the manifest');
+  const revision = fields[2];
+  assert.match(revision, /^(?:[a-f0-9]{40})?$/, 'Git revision or unversioned build');
+  const root = 'https://github.com/ttomohisa/html-pdf-organizer';
+  const url = revision ? root + '/tree/' + revision : root;
+  const links = [...html.matchAll(/<a data-bk-source href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  assert.equal(links.length, 1, 'Exactly one About source link');
+  const link = links[0];
+  assert.equal(link[1], url, 'Source link points at the displayed revision');
+  assert.equal(link[2], url, 'Visible source URL matches the link');
+  return html.replace(tag, tag.replace(fields[0], ' data-built="{minute}" data-revision="{revision}"'))
+    .replace(link[0], link[0].replace('href="' + url + '"', 'href="' + root + '"')
+      .replace('>' + url + '</a>', '>' + root + '</a>'));
+}
 function normalizeRelease(html) {
   html = html.replace(/\r\n/g, '\n');
   const fields = new Map();
@@ -44,6 +67,7 @@ function normalizeRelease(html) {
   assert.ok(Number.isFinite(Date.parse(manifest.generatedAtUtc)), 'Valid build timestamp');
   assert.equal(manifest.dependencies.pdfJs.embeddedAssetCount,Object.keys(entries).length);
   assert.equal(manifest.dependencies.pdfJs.embeddedAssetBundleCount,bundles.length);
+  html = normalizeAbout(html, manifest.generatedAtUtc);
   manifest.generatedAtUtc = '<build-time>';
   replacements.set('vendorPdfAssetEntriesJson', JSON.stringify(decoded));
   replacements.set('vendorPdfAssetBundlesJson', '[]');

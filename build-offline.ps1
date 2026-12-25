@@ -266,6 +266,11 @@ $manifestJson = $manifest | ConvertTo-Json -Compress -Depth 8
 Write-Step "Generating standalone HTML"
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
 $template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
+# The standalone About panel must identify the same build as the embedded manifest.
+$aboutMinute = [DateTimeOffset]::Parse($manifest.generatedAtUtc, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime.ToString("yyyy-MM-dd HH:mm", [Globalization.CultureInfo]::InvariantCulture)
+if (!$template.Contains('data-built="' + $aboutMinute + ' UTC"')) {
+  throw "The displayed build time does not match the PDF dependency manifest."
+}
 $replacements = [ordered]@{
   "__PDF_ENCRYPT_GZIP_BASE64__" = Get-GzipBase64FromUtf8 $pdfEncryptSource
   "__PDF_LIB_GZIP_BASE64__" = Get-GzipBase64FromUtf8 $pdfLibSource
