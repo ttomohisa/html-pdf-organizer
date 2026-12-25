@@ -265,6 +265,7 @@ $manifestJson = $manifest | ConvertTo-Json -Compress -Depth 8
 
 Write-Step "Generating standalone HTML"
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
 $replacements = [ordered]@{
   "__PDF_ENCRYPT_GZIP_BASE64__" = Get-GzipBase64FromUtf8 $pdfEncryptSource
   "__PDF_LIB_GZIP_BASE64__" = Get-GzipBase64FromUtf8 $pdfLibSource

@@ -1,0 +1,112 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 ttomohisa",
+  "repository": "ttomohisa/html-pdf-organizer",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "@aiden0z/pptx-renderer 1.4.0",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-LICENSE.txt",
+      "sha256": "283ea6cc2997a1a70da0049e09adf9317bb60ca1b51279b65196b83a69e1996b"
+    },
+    {
+      "name": "@aiden0z/pptx-renderer 1.4.0 · THIRD_PARTY_NOTICES.md",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-THIRD_PARTY_NOTICES.md",
+      "sha256": "b05f4526ec7cfe0ae73cc2be5b93ffc086170e40ba986ba3d9f21d88a66ebcc5"
+    },
+    {
+      "name": "@aiden0z/pptx-renderer 1.4.0 · licenses/ECMA-text-copyright-notice.txt",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-licenses-ECMA-text-copyright-notice.txt",
+      "sha256": "8912b473a2d772797695abcd79b369e9e3d30c7209b7d7306a3b9769a3556425"
+    },
+    {
+      "name": "@aiden0z/pptx-renderer 1.4.0 · licenses/mtx-decompressor-MPL-2.0.txt",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-licenses-mtx-decompressor-MPL-2.0.txt",
+      "sha256": "4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1"
+    },
+    {
+      "name": "@pdfsmaller/pdf-encrypt 1.2.0",
+      "file": "licenses/bundled/-pdfsmaller-pdf-encrypt-LICENSE.txt",
+      "sha256": "461a6ef53b130d22623d3db7a8d28d68cc55c86b1e6bfa1becce803d5331a3a0"
+    },
+    {
+      "name": "pdf-lib 1.17.1",
+      "file": "licenses/bundled/pdf-lib-LICENSE.md",
+      "sha256": "d27c33d1aef0584515b54f3ca9bda600bfddb036bcd84e34d0f552518e328439"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · cmaps/LICENSE",
+      "file": "licenses/bundled/pdfjs-dist-cmaps-LICENSE.txt",
+      "sha256": "8f49ad6978ee143a3f754a3e1c0804a7af54da8a5279f171be19dd124a444d72"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · iccs/LICENSE",
+      "file": "licenses/bundled/pdfjs-dist-iccs-LICENSE.txt",
+      "sha256": "469d87b5fa48f8aaf69e25f4fcac3a309c97dbb7d561b917638abdb640e004d9"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438",
+      "file": "licenses/bundled/pdfjs-dist-LICENSE.txt",
+      "sha256": "4bf96504d6e83ce5c6fc7167f1795d9ceaa68e70ab86bc5d08ab93184262bbbe"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · standard_fonts/LICENSE_FOXIT",
+      "file": "licenses/bundled/pdfjs-dist-standard_fonts-LICENSE_FOXIT.txt",
+      "sha256": "3d5ba113337fdca0cc5805f78dc41e5dd700aafb77e68bb37e54a1c0b16f4e00"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · wasm/LICENSE_JBIG2",
+      "file": "licenses/bundled/pdfjs-dist-wasm-LICENSE_JBIG2.txt",
+      "sha256": "a09def2a0a251705320a5eaf16ea8fc0ea4fc2a654d6a3eeac01c5c5ce97afd1"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · standard_fonts/LICENSE_LIBERATION",
+      "file": "licenses/bundled/pdfjs-dist-standard_fonts-LICENSE_LIBERATION.txt",
+      "sha256": "baaac5562d66bafe791dd71207447a721a6f2eddd44a8622f7eabdd3dbac864a"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · wasm/LICENSE_OPENJPEG",
+      "file": "licenses/bundled/pdfjs-dist-wasm-LICENSE_OPENJPEG.txt",
+      "sha256": "c6eabdaa28c0bf5e77d7b6cce35bff0a1a0397448a8facbe33e6297bbf4a0c05"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · wasm/LICENSE_PDFJS_JBIG2",
+      "file": "licenses/bundled/pdfjs-dist-wasm-LICENSE_PDFJS_JBIG2.txt",
+      "sha256": "e56959853f2b7763bc22e521184717965e7164ffb439ca63c2b0689a3eaf76bd"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · wasm/LICENSE_PDFJS_OPENJPEG",
+      "file": "licenses/bundled/pdfjs-dist-wasm-LICENSE_PDFJS_OPENJPEG.txt",
+      "sha256": "5b8278280548d21c84c86195843a1dee213884e72e9be62649ec60d28f239f9a"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · wasm/LICENSE_PDFJS_QCMS",
+      "file": "licenses/bundled/pdfjs-dist-wasm-LICENSE_PDFJS_QCMS.txt",
+      "sha256": "1847e0e0698142ed4347c1441a9fa81c8fbddd44b1d8bbcd5e3647f991759d7f"
+    },
+    {
+      "name": "pdfjs-dist 6.5.438 · wasm/LICENSE_QCMS",
+      "file": "licenses/bundled/pdfjs-dist-wasm-LICENSE_QCMS.txt",
+      "sha256": "15ded6b861790e9ebffe2092617ef711e08ebaead94232394dbd972546beabe4"
+    }
+  ],
+  "sources": [
+    {
+      "component": "@aiden0z/pptx-renderer 1.4.0",
+      "sha256": "3c10129958f16d8b2a97b9d3afc28600189ace99a01930dd53e8067d6b2662a3"
+    },
+    {
+      "component": "@pdfsmaller/pdf-encrypt 1.2.0",
+      "sha256": "756a19bcae2ee13dec0ad50581c02b91958ccdc149b45a632694f17840c1f288"
+    },
+    {
+      "component": "pdf-lib 1.17.1",
+      "sha256": "a7cc1eaf12e41e612a7be581162a63b18118aefc01e90f6a1f35347b1f324a1c"
+    },
+    {
+      "component": "pdfjs-dist 6.5.438",
+      "sha256": "7461aefcd27c4ef0dd76f9ca5760f09466eb6b3f934432670c12132e7b3d6faa"
+    }
+  ]
+}

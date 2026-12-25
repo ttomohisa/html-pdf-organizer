@@ -255,3 +255,7 @@ Licensed under the [MIT License](LICENSE).
 `app.config.json` describes the existing standalone artifact and its network-blocking CSP. Metadata does not add runtime network permissions.
 
 `build.output` identifies the generated `dist/index.html` and `build.aliases` lists the checked-in download, `pdf-organizer.html`. After rebuilding, run `Copy-Item dist/index.html pdf-organizer.html` in PowerShell. The metadata tests compare the application code and decoded dependencies in both files.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
