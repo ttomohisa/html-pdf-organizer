@@ -291,11 +291,45 @@ async function run(browser) {
     await large.locator('#fileInput').setInputFiles({name:'large.pdf',mimeType:'application/pdf',buffer:Buffer.from(bigPdf,'base64')});
     await count(large,140,0);
     const first = large.locator('.thumb-frame').first();
-    await first.locator('canvas').waitFor();
+    const last = large.locator('.thumb-frame').last();
+    await large.locator('.thumb-frame').nth(1).locator('canvas').waitFor();
+    assert.equal(await last.locator('.thumb-placeholder').evaluate(el =>
+      getComputedStyle(el, '::after').animationName), 'none', 'Offscreen placeholders stay idle');
+    // Keep the cards, keyboard focus and unrelated raster intact across edits.
+    const original = await large.evaluateHandle(() => {
+      const cards = [...document.querySelectorAll('.page-card')];
+      const sibling = cards[1].querySelector('canvas');
+      const button = cards[0].querySelector('[data-action="rotate-right"]');
+      button.focus();
+      button.click();
+      return {cards, sibling, button};
+    });
+    await count(large,140,1);
+    assert.ok(await original.evaluate(({button}) => document.activeElement === button));
+    assert.match(await large.locator('.source-page').first().textContent(), /90°/);
+    const landscape = frame => frame.locator('canvas').evaluate(canvas => canvas.width > canvas.height);
+    assert.ok(await landscape(first));
+    await large.locator('#undoButton').click();
+    assert.equal(await landscape(first), false);
+    await large.locator('#redoButton').click();
+    assert.ok(await landscape(first));
+    assert.ok(await original.evaluate(({cards, sibling}) =>
+      cards.every(card => card.isConnected) && sibling === cards[1].querySelector('canvas')));
+    await original.dispose();
+    // Rotate an offscreen page twice before its first render, then undo once.
+    await large.locator('.select-indicator').last().evaluate(button => button.click());
+    await count(large,140,2);
+    await large.evaluate(() => {
+      document.querySelector('#rotateRightButton').click();
+      document.querySelector('#rotateRightButton').click();
+      document.querySelector('#undoButton').click();
+    });
+    assert.equal(await last.locator('canvas').count(), 0);
     await large.evaluate(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
     await first.locator('canvas').waitFor({state:'detached'});
+    assert.ok(await landscape(last));
     await large.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
-    await first.locator('canvas').waitFor();
+    assert.equal(await landscape(first), false);
     // Switch rapidly during rendering; cancelled jobs must not leave visible pages blank.
     for (let i=0;i<3;i++) {
       await large.locator('#workspaceViewToggle').click();
@@ -749,6 +783,8 @@ async function runWorkspace(browser) {
       await page.locator('.toast-close').evaluateAll(buttons => buttons.forEach(button => button.click()));
       await page.click('#emptyUndoButton');
       await count(page,5,3);
+      assert.equal(await page.getAttribute('#pageNumbersButton','aria-checked'),'true');
+      await page.locator('.thumbnail-page-number-layer').first().waitFor();
       await page.keyboard.press('Control+Shift+z');
       await page.click('#newWorkspaceButton');
       await page.click('#newWorkspaceApply');

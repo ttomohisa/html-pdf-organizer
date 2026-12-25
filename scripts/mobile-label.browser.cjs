@@ -69,7 +69,7 @@ async function main(){
  const bounds=await page.locator(cfg.end).evaluate(el=>{const r=el.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
  assert.ok(bounds.top>=bounds.clipTop-1&&bounds.bottom<=bounds.clipBottom+1,label+': Help end reachable '+JSON.stringify(bounds));
  const header=await page.locator(cfg.header).boundingBox();assert.ok(header&&header.y>=0&&header.y+header.height<=height,label+': Help header visible');
- assert.equal((await page.locator(cfg.end).textContent()).trim(),language==='ja'?'アプリ情報':'App information');
+ assert.equal((await page.locator(cfg.end).textContent()).trim(),language==='ja'?'アプリ情報':'About this app');
  assert.equal(await page.locator('#buildVersion').isVisible(),false,label+': app information starts collapsed');
  await page.locator(cfg.end).click();
  const version=await page.locator('#buildVersion').textContent();

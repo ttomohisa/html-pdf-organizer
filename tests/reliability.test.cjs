@@ -88,7 +88,6 @@ for (const filename of targets) {
   });
 
   test(title + 'failed thumbnails display a retry control without modifying page data', () => {
-    const children = [];
     function element() {
       return {
         children: [], dataset: {}, style: {}, textContent: '', isConnected: true, handlers: {},
@@ -103,15 +102,13 @@ for (const filename of targets) {
     const queue = [];
     const context = vm.createContext({
       state,
-      elements: { pagesGrid: { querySelector: () => frame } },
-      CSS: { escape: (value) => value },
       document: { createElement: element },
-      enqueueThumbnail: (id) => queue.push(id),
+      enqueueThumbnail: (target) => queue.push(target),
       t: (key) => key,
       console: { warn() {} },
     });
     vm.runInContext(functionSource(source, 'showThumbnailError'), context);
-    vm.runInContext('showThumbnailError("test-page", new Error("render failed"));', context);
+    context.showThumbnailError(frame, new Error('render failed'));
     assert.equal(frame.dataset.rendered, 'error');
     const wrapper = frame.children[0];
     const retry = wrapper.children[1];
@@ -122,8 +119,11 @@ for (const filename of targets) {
     assert.deepEqual(queue, [], 'retry is blocked during export');
     state.isBusy = false;
     retry.handlers.click(event);
-    assert.deepEqual(queue, ['test-page']);
+    assert.deepEqual(queue, [frame]);
     assert.equal(frame.dataset.rendered, '');
     assert.equal(state.pages.length, 1);
+    frame.isConnected = false;
+    context.showThumbnailError(frame, new Error('late failure'));
+    assert.equal(frame.children.length, 0, 'Ignore errors from a replaced frame');
   });
 }
