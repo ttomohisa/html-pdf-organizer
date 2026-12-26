@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.2 - 2026-12-26
+
+- Explain empty files, keep the initial picker on one tab stop and expose page selection through the checkbox.
+
 ## 1.15.1 - 2026-12-25
 
 - Restore watermarks, page numbers, image compression, paper size and PDF metadata when undoing removal of the last page or redoing the initial import.

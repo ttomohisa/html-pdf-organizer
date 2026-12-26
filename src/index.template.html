@@ -2462,7 +2462,7 @@ body.is-sorting .page-card.drag-source {
       <div class="privacy-promise"><span id="shieldIcon" aria-hidden="true"></span><span data-i18n="privacyNote">完全ローカル処理</span></div>
     </div>
 
-    <section class="drop-zone" id="initialDropZone" tabindex="-1" role="button" aria-disabled="true" data-i18n-aria-label="addPdfAria" aria-label="PDF・JPG・PNG・WebP・PowerPointファイルを追加">
+    <section class="drop-zone" id="initialDropZone" aria-disabled="true">
       <div class="drop-content">
         <div class="drop-icon" id="initialDropIcon" aria-hidden="true"></div>
         <button class="button primary" id="initialAddButton" type="button" disabled>
@@ -2504,7 +2504,7 @@ body.is-sorting .page-card.drag-source {
           notice.hidden = true;
           const zone = document.getElementById("initialDropZone");
           zone.removeAttribute("aria-disabled");
-          zone.tabIndex = 0;
+
           for (const id of ["languageButton", "helpButton", "initialAddButton"]) {
             document.getElementById(id).disabled = false;
           }
@@ -2593,7 +2593,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.1</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.2</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2645,7 +2645,7 @@ body.is-sorting .page-card.drag-source {
 
   <div id="pptxExportSandbox" aria-hidden="true"></div>
 
-  <input class="sr-only" id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pdf,.jpg,.jpeg,.png,.webp,.pptx" multiple>
+  <input class="sr-only" id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pdf,.jpg,.jpeg,.png,.webp,.pptx" multiple hidden>
 
   <div class="busy-overlay" id="busyOverlay" hidden role="status" aria-live="assertive">
     <div class="busy-card">
@@ -3190,7 +3190,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.1</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.2</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">本体ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -4126,6 +4126,7 @@ SOFTWARE.</pre>
         pptxExportFailed: "PowerPointスライドのPDF変換に失敗しました",
         fileCount: "{count}ファイル",
         fileProgress: "{current} / {total}：{name}",
+        emptyInput: "空のファイルです（0バイト）。内容のあるファイルを選び直してください。",
         fileTooLarge: "ファイルサイズが大きすぎます（250MB超）",
         passwordDialogTitle: "PDFのパスワードを入力",
         passwordFilePrompt: "「{name}」はパスワードで保護されています。",
@@ -4520,6 +4521,7 @@ SOFTWARE.</pre>
         pptxExportFailed: "Failed to convert the PowerPoint slide to PDF",
         fileCount: "{count} files",
         fileProgress: "{current} / {total}: {name}",
+        emptyInput: "This file is empty (0 bytes). Choose a file with content.",
         fileTooLarge: "The file is too large (over 250 MB)",
         passwordDialogTitle: "Enter PDF password",
         passwordFilePrompt: "{name} is password-protected.",
@@ -5590,8 +5592,7 @@ SOFTWARE.</pre>
       card.dataset.pageId = item.id;
       card.tabIndex = 0;
       card.title = t("cardDragTitle");
-      card.setAttribute("role", "option");
-      card.setAttribute("aria-selected", String(state.selected.has(item.id)));
+      card.setAttribute("role", "group");
       const sourceDescriptor = doc?.kind === "image" ? t("sourceImage", { rotation: "" }) : doc?.kind === "pptx" ? t("sourceSlide", { slide: item.pageIndex + 1, rotation: "" }) : String(item.pageIndex + 1);
       card.setAttribute("aria-label", t("cardAria", { position: index + 1, name: doc?.name || "PDF", sourcePage: sourceDescriptor }));
 
@@ -5753,7 +5754,6 @@ SOFTWARE.</pre>
         const selected = state.selected.has(card.dataset.pageId);
         if (!selected && !card.classList.contains("selected")) return;
         card.classList.toggle("selected", selected);
-        card.setAttribute("aria-selected", String(selected));
         const indicator = card.querySelector(".select-indicator");
         if (indicator) indicator.setAttribute("aria-checked", String(selected));
         syncCardTargets(card, index + 1, imageCount);
@@ -7050,6 +7050,7 @@ SOFTWARE.</pre>
         if (files.length > 1) setBusyProgress(fileIndex / files.length);
         elements.busyDetail.textContent = t("fileProgress", { current: fileIndex + 1, total: files.length, name: file.name });
         try {
+          if (file.size === 0) throw new Error(t("emptyInput"));
           if (file.size > 250 * 1024 * 1024) {
             throw new Error(t("fileTooLarge"));
           }
@@ -9416,12 +9417,6 @@ SOFTWARE.</pre>
     });
     elements.initialDropZone.addEventListener("click", (event) => {
       if (!event.target.closest("button")) pickFiles();
-    });
-    elements.initialDropZone.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        pickFiles();
-      }
     });
     elements.initialAddButton.addEventListener("click", (event) => { event.stopPropagation(); pickFiles(); });
     elements.addButton.addEventListener("click", () => pickFiles());
