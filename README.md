@@ -263,3 +263,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.15.2
 
 Explain empty files, keep the initial picker on one tab stop and expose page selection through the checkbox.
+
+## v1.15.3
+
+A named region makes it easier to navigate to the filename and save options with assistive technology.

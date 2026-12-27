@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.3 - 2026-12-27
+
+- A named region makes it easier to navigate to the filename and save options with assistive technology.
+
 ## 1.15.2 - 2026-12-26
 
 - Explain empty files, keep the initial picker on one tab stop and expose page selection through the checkbox.
