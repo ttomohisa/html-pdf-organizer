@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const functionSource = require('./helpers/function-source.cjs');
 const zlib = require('node:zlib');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -17,11 +18,7 @@ const read = (doc, dict, key) => doc.context.lookup(dict?.get(n(key)));
 
 function runtime(filename) {
   const html = fs.readFileSync(filename, 'utf8');
-  const extract = name => {
-    const start = html.search(new RegExp('^    (?:async )?function ' + name + '\\(', 'm'));
-    assert.ok(start >= 0, 'Missing controller function ' + name);
-    return html.slice(start, html.indexOf('\n    }', start) + 6);
-  };
+  const extract = name => functionSource(html, name);
   const state = { documents: new Map() };
   const ctx = vm.createContext({
     state, URL, Uint8Array, ArrayBuffer, Map, Set, Date, console,
@@ -144,6 +141,7 @@ for (const filename of paths) {
     const [link] = getLinks(output,0);
     assert.deepEqual(getDest(output,link),{target:1,mode:'Fit',details:[]});
     const rect = read(output,link,'Rect').asArray().map(v=>v.asNumber());
+    assert.equal(rect.length,4,'A link rectangle contains four coordinates');
     const width=output.getPage(0).getWidth(), height=output.getPage(0).getHeight();
     const scale=Math.min(width/400,height/250), bottom=(height-250*scale)/2;
     const expected=[30*scale,bottom+170*scale,60*scale,bottom+230*scale];

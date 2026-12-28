@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const functionSource = require('./helpers/function-source.cjs');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
@@ -10,11 +11,7 @@ for (const file of ['src/index.template.html', 'pdf-organizer.html']) {
   const source = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
   function harness() {
     const scope = vm.createContext({});
-    const code = ['getReversePageOrder','getInterleavedPageOrder'].map(name => {
-      const start = source.indexOf('    function '+name+'(');
-      assert.ok(start >= 0, 'Missing '+name);
-      return source.slice(start, source.indexOf('\n    }',start)+6);
-    }).join('\n');
+    const code = ['getReversePageOrder','getInterleavedPageOrder'].map(name => functionSource(source, name)).join('\n');
     vm.runInContext(code, scope);
     return scope;
   }

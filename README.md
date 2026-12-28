@@ -165,7 +165,7 @@ The repository includes a workflow that builds the fully embedded HTML and deplo
 3. Push to `main`, or run **Deploy GitHub Pages** from the Actions tab.
 4. Open the site URL shown by the successful deploy job.
 
-Each push to `main` rebuilds `dist/index.html` from pinned dependencies, verifies that no external runtime script references remain, and then publishes the result.
+Each push to `main` rebuilds `dist/index.html` from pinned dependencies, checks the runtime and the checked-in download against the fresh build, and then publishes the result.
 
 See the [GitHub Pages deployment guide](docs/GITHUB_PAGES.md) for detailed setup and troubleshooting.
 
@@ -223,7 +223,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 - Editing a digitally signed PDF invalidates its signature.
 - Bookmarks and links that use unsupported actions are not carried over. Attachments are not saved. Form fields can no longer be filled in, and existing entries disappear if you standardize the paper size.
 - When more than 120 pages are loaded, offscreen PDF/image thumbnails are discarded and regenerated as needed. Source data and undo history are still retained when needed; large PDFs, high-resolution images, and complex PowerPoint decks can consume substantial device memory.
-- Complex PowerPoint effects, charts, and unsupported content are rasterized for visual fidelity. Supported basic shapes are overlaid as vectors where possible, and a Unicode text layer is added for search/copy.
+- Complex PowerPoint effects, charts, and unsupported content are rasterized for visual fidelity. Isolated supported basic shapes are retained as vectors when they can be overlaid without covering other content. Overlapping shapes and effects stay in the composited raster to preserve their stacking order. A Unicode text layer is added for search/copy.
 - Word (DOCX) input is not supported yet.
 - The file size limit is 250 MiB per input file.
 - Split downloads use ZIP32 (up to 65,535 entries and less than 4 GiB total, including archive headers). Available device memory may impose a much lower limit. Filenames may be shortened to fit common filesystem limits.
@@ -258,12 +258,6 @@ Licensed under the [MIT License](LICENSE).
 
 ## Version and licensing
 
-In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. When building from modified or unversioned sources, the source link identifies the repository rather than claiming an exact Git revision. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
 
-## v1.15.2
-
-Explain empty files, keep the initial picker on one tab stop and expose page selection through the checkbox.
-
-## v1.15.3
-
-A named region makes it easier to navigate to the filename and save options with assistive technology.
+See the [changelog](CHANGELOG.md) for changes in each release.

@@ -14,11 +14,7 @@ const pdfLibSource = zlib.gunzipSync(Buffer.from(artifact.match(/id="vendorPdfLi
 const library = vm.createContext({ Uint8Array, ArrayBuffer, Array, Date, setTimeout });
 vm.runInContext(pdfLibSource, library);
 const PDFLib = library.PDFLib;
-function extract(source, name) {
-  const start = source.search(new RegExp('^    (?:async )?function ' + name + '\\(', 'm'));
-  assert(start >= 0, 'Missing controller function: ' + name);
-  return source.slice(start, source.indexOf('\n    }', start) + 6);
-}
+const extract = require('./helpers/function-source.cjs');
 function eventBlock(source, marker) {
   const start = source.indexOf(marker);
   assert(start >= 0, marker);
@@ -52,25 +48,24 @@ function harness(filename) {
     loadPdfForEditing: async buffer => ({ buffer, pdfjsDoc: { numPages: (await PDFLib.PDFDocument.load(new Uint8Array(buffer))).getPageCount() } })
   });
   const names = ['setBusy', 'pushHistory', 'performEdit', 'reconcileSelection', 'restoreEdit', 'undo', 'redo', 'selectPage', 'ensureTargetSelected', 'rotateSelected', 'deleteSelected', 'selectAll', 'clearSelection', 'addFiles', 'beginPointerDrag', 'finishPointerDrag', 'exportPdf', 'sanitizeFilename', 'updateUiState'];
-  const optional = ['cancelPointerDrag', 'getSelectionEdgeOrder', 'canMoveSelectionToEdge', 'moveSelectionToEdge', 'askToDeleteAll', 'commitDeleteSelected', 'getWatermarkPlacement', 'drawPdfWatermark'];
-  optional.push('downloadGeneratedPdf', 'setBusyProgress', 'beginTask', 'cancelTask', 'createCheckpoint', 'updateLossNotice', 'getPageNumberLabel');
-  optional.push('defaultToSelection', 'updateEditLabels', 'saveLabel', 'stepHistory');
-  optional.push('getPdfJpegSize', 'inspectPdfJpeg', 'reencodePdfJpeg', 'compressPdfImages', 'formatBytes', 'closeSaveOptions');
-  optional.push('getPdfPageView', 'getPageNumberLayout', 'drawPdfPageNumber', 'buildPdfBytes', 'createPdfNavigation', 'normalizeOutputPaper', 'paperDimensions', 'paperSizeLabel', 'duplicateSelectedPages');
-  for (const name of optional) if (source.includes('function ' + name + '(')) names.push(name);
+  const required = ['cancelPointerDrag', 'getSelectionEdgeOrder', 'canMoveSelectionToEdge', 'moveSelectionToEdge', 'askToDeleteAll', 'commitDeleteSelected', 'getWatermarkPlacement', 'drawPdfWatermark'];
+  required.push('downloadGeneratedPdf', 'setBusyProgress', 'beginTask', 'cancelTask', 'createCheckpoint', 'updateLossNotice', 'getPageNumberLabel');
+  required.push('defaultToSelection', 'updateEditLabels', 'saveLabel', 'stepHistory');
+  required.push('getPdfJpegSize', 'inspectPdfJpeg', 'reencodePdfJpeg', 'compressPdfImages', 'formatBytes', 'closeSaveOptions');
+  required.push('getPdfPageView', 'getPageNumberLayout', 'drawPdfPageNumber', 'buildPdfBytes', 'createPdfNavigation', 'normalizeOutputPaper', 'paperDimensions', 'paperSizeLabel', 'duplicateSelectedPages');
+  names.push(...required);
   const initial = source.slice(source.indexOf('    const state = {'), source.indexOf('    function setIcon'));
   const helpers = source.slice(source.indexOf('    const makeId = '), source.indexOf('    const A4_WIDTH = '));
   const keyboard = eventBlock(source, '    document.addEventListener("keydown", (event) => {');
   const layout = eventBlock(source, '    elements.pagesGrid.addEventListener("change", (event) => {');
   const cancellations = source.slice(source.indexOf('    window.addEventListener("pointercancel"'), source.indexOf('    elements.pagesGrid.addEventListener("mousedown"'));
-  const revisionStart = source.indexOf('      // Keep a monotonic edit revision');
-  const revisions = '{\n' + source.slice(revisionStart, source.indexOf('      const originalShowToast', revisionStart)) + '\n}';
   const controlsStart = source.indexOf('    elements.selectAllButton.addEventListener("click"');
   const controls = source.slice(controlsStart, source.indexOf('    elements.saveSelectedButton.addEventListener', controlsStart));
+  const deleteControls = ['deleteConfirmApplyButton', 'deleteConfirmCancelButton'].map(id => eventBlock(source, '    elements.' + id + '.addEventListener("click",')).join('\n');
   vm.runInContext(pdfLibSource, ctx);
-  vm.runInContext('const { PDFDocument, degrees, rgb } = PDFLib;\n' + [initial, helpers, 'let pointerDrag = null;', ...(source.includes('let pendingDeleteAction = null;') ? ['let pendingDeleteAction = null;'] : []), 'const A4_WIDTH = 595.28, A4_HEIGHT = 841.89;', ...names.map(n => extract(source, n)), keyboard, layout, cancellations, controls, revisions,
+  vm.runInContext('const { PDFDocument, degrees, rgb } = PDFLib;\n' + [initial, helpers, 'let pointerDrag = null;', 'let pendingDeleteAction = null;', 'const A4_WIDTH = 595.28, A4_HEIGHT = 841.89;', ...names.map(n => extract(source, n)), keyboard, layout, cancellations, controls, deleteControls,
     `globalThis.app = { state, setBusy, updateUiState, addFiles, selectPage, selectAll, clearSelection, rotateSelected, deleteSelected, undo, redo, exportPdf, beginPointerDrag, finishPointerDrag, performEdit, pushHistory, cancelTask,
-      moveSelectionToEdge: typeof moveSelectionToEdge === 'function' ? moveSelectionToEdge : null,
+      moveSelectionToEdge,
       drag: () => pointerDrag,
       restoreDrag: drag => { pointerDrag = drag; },
       startDrag(id, dropIndex, active = true) {
@@ -81,14 +76,13 @@ function harness(filename) {
     };`].join('\n'), ctx);
   ctx.renderGrid = () => { vm.runInContext('releaseUnusedDocuments()', ctx); ctx.app.updateUiState(); };
   ctx.refreshSelectionUi = () => ctx.app.updateUiState();
-  return { source, app: ctx.app, elements, logs, blobs, cleanup, document, Input, ctx,
-    confirmDelete: () => { if (source.includes('let pendingDeleteAction = null;')) vm.runInContext('if (pendingDeleteAction) { const action = pendingDeleteAction; pendingDeleteAction = null; action(); }', ctx); },
-    cancelDelete: () => { if (source.includes('let pendingDeleteAction = null;')) { vm.runInContext('pendingDeleteAction = null;', ctx); elements.deleteConfirmDialog.close(); } },
+  return { source, filename, app: ctx.app, elements, logs, blobs, cleanup, document, Input, ctx,
+    confirmDelete: () => elements.deleteConfirmApplyButton.click(),
+    cancelDelete: () => elements.deleteConfirmCancelButton.click(),
     key: e => listeners.keydown({ target: {}, preventDefault() {}, ctrlKey: false, metaKey: false, shiftKey: false, ...e }),
     cancel: name => name === 'visibilitychange' ? (document.hidden = true, listeners[name]()) : windowListeners[name]({ pointerId: 1, key: 'Escape', preventDefault() {} }),
     layout: (id, value) => elements.pagesGrid.handlers.change[0]({ target: { closest: () => ({ dataset: { imageLayout: id }, value }) } }) };
 }
-const sourceHasConfirmation = h => h.source.includes('let pendingDeleteAction = null;');
 const order = h => Array.from(h.app.state.pages, p => p.pageIndex);
 const selected = h => Array.from(h.app.state.selected);
 // Browser text rasterization ends at this boundary. The actual PDF writer embeds the PNG.
@@ -99,25 +93,25 @@ const mockWatermarkCanvas = () => ({
 // A 3-by-2 baseline RGB JPEG. A legal JPEG comment gives the source an extra 4 KiB.
 const compactJpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAACAAMDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABf/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJEAsJf/2Q==', 'base64');
 const jpegWithComment = Buffer.concat([compactJpeg.subarray(0, 2), Buffer.from([255, 254, 16, 2]), Buffer.alloc(4096), compactJpeg.subarray(2)]);
+const pageNumberLabels = pdf => Array.from(pdf.getPages(), page => Array.from(page.node.Contents().asArray())
+  .flatMap(ref => Buffer.from(PDFLib.decodePDFRawStream(pdf.context.lookup(ref)).decode())
+    .toString().match(/<[0-9A-F]+> Tj/g) || [])
+  .map(operator => Buffer.from(operator.slice(1, -4), 'hex').toString('ascii'))
+  .filter(text => /^\d+ \/ \d+$/.test(text)));
 for (const filename of targets) {
   const prefix = path.relative(root, filename) + ': ';
   test(prefix + 'output numbers start at one and use the actual output page count', async () => {
     const h = await setup(filename, [1, 3]);
-    const labels = pdf => Array.from(pdf.getPages(), page => Array.from(page.node.Contents().asArray())
-      .flatMap(ref => Buffer.from(PDFLib.decodePDFRawStream(pdf.context.lookup(ref)).decode())
-        .toString().match(/<[0-9A-F]+> Tj/g) || [])
-      .map(operator => Buffer.from(operator.slice(1, -4), 'hex').toString('ascii'))
-      .filter(text => /^\d+ \/ \d+$/.test(text)));
-    assert.deepEqual(labels(await output(h, 'numbers-off')), [[], [], [], []]);
+    assert.deepEqual(pageNumberLabels(await output(h, 'numbers-off')), [[], [], [], []]);
     h.blobs.length = 0;
     h.app.state.pageNumbers = true;
-    assert.deepEqual(labels(await output(h, 'numbers-all')), [['1 / 4'], ['2 / 4'], ['3 / 4'], ['4 / 4']]);
+    assert.deepEqual(pageNumberLabels(await output(h, 'numbers-all')), [['1 / 4'], ['2 / 4'], ['3 / 4'], ['4 / 4']]);
     h.blobs.length = 0;
-    assert.deepEqual(labels(await output(h, 'numbers-selected', true)), [['1 / 2'], ['2 / 2']]);
+    assert.deepEqual(pageNumberLabels(await output(h, 'numbers-selected', true)), [['1 / 2'], ['2 / 2']]);
     h.app.clearSelection();
     h.app.selectPage(h.app.state.pages.at(-1).id);
     h.blobs.length = 0;
-    assert.deepEqual(labels(await output(h, 'numbers-single', true)), [['1 / 1']]);
+    assert.deepEqual(pageNumberLabels(await output(h, 'numbers-single', true)), [['1 / 1']]);
   });
   test(prefix + 'page number options skip the cover, continue from the start number and stay inside rotated pages', async () => {
     const h = await setup(filename, []);
@@ -369,13 +363,15 @@ async function setup(filename, indexes = [1]) {
   for (const i of indexes) h.app.selectPage(h.app.state.pages[i].id, { ctrlKey: true });
   return h;
 }
+let evidenceDir, evidenceIndex = 0;
 async function output(h, label, selectedOnly = false) {
   await h.app.exportPdf(selectedOnly);
   assert.equal(h.blobs.length, 1, JSON.stringify(h.logs));
   const bytes = Buffer.from(await h.blobs[0].arrayBuffer());
   if (process.env.PDF_ORGANIZER_EXPORT_DIR) {
     fs.mkdirSync(process.env.PDF_ORGANIZER_EXPORT_DIR, { recursive: true });
-    fs.writeFileSync(path.join(process.env.PDF_ORGANIZER_EXPORT_DIR, path.basename(h.filename || 'source') + '-' + label + '.pdf'), bytes);
+    evidenceDir ||= fs.mkdtempSync(path.join(process.env.PDF_ORGANIZER_EXPORT_DIR, 'pdf-organizer-run-'));
+    fs.writeFileSync(path.join(evidenceDir, path.basename(h.filename) + '-' + (++evidenceIndex) + '-' + label + '.pdf'), bytes, { flag: 'wx' });
   }
   return PDFLib.PDFDocument.load(bytes);
 }
@@ -391,7 +387,6 @@ for (const filename of targets) {
     h.app.undo(); assert.deepEqual(order(h), [0, 1, 2, 3]);
     h.app.redo(); assert.deepEqual(order(h), [0, 2, 3, 1]);
     h.key({ key: 'Delete' }); assert.deepEqual(order(h), [0, 2, 3]);
-    h.filename = filename;
     const pdf = await output(h, 'delete-control'); assert.equal(pdf.getPageCount(), 3);
   });
   test(prefix + 'baseline editing fields and busy state exclude Delete shortcut', async () => {
@@ -420,7 +415,6 @@ for (const filename of targets) {
     h.elements.moveEndButton.click(); assert.deepEqual(order(h), [0, 2, 1, 3]);
     assert.deepEqual(selected(h), ids); assert.equal(state.lastSelectedId, anchor);
     assert.equal(h.elements.moveEndButton.disabled, true);
-    h.filename = filename;
     const pdf = await output(h, 'move-end');
     assert.equal(pdf.getPageCount(), 4); assert.equal(pdf.getPages()[2].getRotation().angle, 90);
   });
@@ -455,7 +449,6 @@ for (const filename of targets) {
     assert.deepEqual(order(h), [0, 2]); assert.equal(h.app.state.history.length, history + 1);
     assert.deepEqual(selected(h), []); assert.equal(h.app.state.lastSelectedId, null);
     assert(h.cleanup.some(x => x[0] === 'timer')); assert(h.cleanup.some(x => x[0] === 'visuals'));
-    h.filename = filename;
     const pdf = await output(h, 'drag-delete'); assert.equal(pdf.getPageCount(), 2);
     h.app.undo(); assert.deepEqual(order(h), [0, 1, 2, 3]);
     h.app.redo(); assert.deepEqual(order(h), [0, 2]);
@@ -615,10 +608,8 @@ for (const filename of targets) {
     state.documents.get(docId).pdfjsDoc.destroy = () => { disposed += 1; };
     h.app.selectAll();
     h.app.deleteSelected();
-    if (sourceHasConfirmation(h)) {
-      assert.equal(state.pages.length, 4, 'All selected pages require confirmation');
-      h.confirmDelete();
-    }
+    assert.equal(state.pages.length, 4, 'All selected pages require confirmation');
+    h.confirmDelete();
     assert.equal(state.pages.length, 0);
     assert.equal(state.documents.has(docId), true, 'Undo still requires the source');
     h.app.undo();
@@ -669,7 +660,6 @@ for (const filename of targets) {
 }
 
 for (const filename of targets) {
-  if (!fs.readFileSync(filename, 'utf8').includes('let pendingDeleteAction = null;')) continue;
   test(path.relative(root, filename) + ': deleting all selected pages is cancelable and undoable', async () => {
     const h = await setup(filename, []);
     h.app.selectAll();
@@ -677,9 +667,11 @@ for (const filename of targets) {
     assert.equal(h.app.state.pages.length, 4, 'Nothing is removed before confirmation');
     assert.equal(h.elements.deleteConfirmDialog.open, true, 'Confirmation dialog is displayed');
     h.cancelDelete();
+    assert.equal(h.elements.deleteConfirmDialog.open, false);
     assert.equal(h.app.state.pages.length, 4, 'Cancel preserves all pages');
     h.app.deleteSelected();
     h.confirmDelete();
+    assert.equal(h.elements.deleteConfirmDialog.open, false);
     assert.equal(h.app.state.pages.length, 0);
     h.app.undo();
     assert.equal(h.app.state.pages.length, 4, 'Deletion can be undone');
@@ -718,11 +710,7 @@ for (const filename of targets) {
     for (const [result, count] of [[a,1],[b,3]]) {
       const pdf = await PDFLib.PDFDocument.load(result.bytes);
       assert.equal(pdf.getPageCount(), count);
-      const labels = Array.from(pdf.getPages(), page => Array.from(page.node.Contents().asArray())
-        .flatMap(ref => Buffer.from(PDFLib.decodePDFRawStream(pdf.context.lookup(ref)).decode()).toString().match(/<[0-9A-F]+> Tj/g) || [])
-        .map(operator => Buffer.from(operator.slice(1, -4), 'hex').toString('ascii'))
-        .filter(text => /^\d+ \/ \d+$/.test(text)));
-      assert.deepEqual(labels, Array.from({length: count}, (_,i) => [(i+1) + ' / ' + count]));
+      assert.deepEqual(pageNumberLabels(pdf), Array.from({length: count}, (_,i) => [(i+1) + ' / ' + count]));
       assert.equal(result.compressionBefore, result.compressionAfter);
     }
   });

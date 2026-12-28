@@ -7,14 +7,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const targets = process.env.PDF_ORGANIZER_HTML ? [process.env.PDF_ORGANIZER_HTML] : ['src/index.template.html', 'pdf-organizer.html'].map(p => path.join(root, p));
-function extract(source, name) {
-  const start = source.indexOf('    function ' + name + '(');
-  assert.ok(start >= 0, name);
-  return source.slice(start, source.indexOf('\n    }', start) + 6);
-}
+const extract = require('./helpers/function-source.cjs');
 function harness(filename) {
   const source = fs.readFileSync(filename, 'utf8');
-  const listeners = [], timers = new Map(), trace = [], history = [];
+  const listeners = [], timers = new Map(), history = [];
   let timerId = 0, time = 1000, previewCount = 0;
   const classList=()=>{const values=new Set();return{add(...xs){xs.forEach(x=>values.add(x));},remove(...xs){xs.forEach(x=>values.delete(x));},toggle(x,on){if(on)values.add(x);else values.delete(x);},contains:x=>values.has(x)}};
   const target = name => ({ addEventListener(type, fn, options) { listeners.push({ name, type, fn, options }); }, classList: classList() });
@@ -25,8 +21,8 @@ function harness(filename) {
     dataset: { pageId: id }, classList: classList(),
     getBoundingClientRect: () => ({ left: 0, top: 0 }),
     closest: selector => selector === '.page-card' ? cards.find(c => c.dataset.pageId === id) : null,
-    setPointerCapture(id) { trace.push(['capture', id]); },
-    releasePointerCapture(id) { trace.push(['release', id]); }
+    setPointerCapture() {},
+    releasePointerCapture() {}
   }));
   grid.querySelectorAll = () => cards;
   const state = { pages: cards.map(c => ({ id: c.dataset.pageId, rotation: 0 })), selected: new Set(['B','C']), pageRevision: 0, isBusy: false, suppressClickUntil: 0 };
@@ -37,11 +33,11 @@ function harness(filename) {
     clearTimeout: id => timers.delete(id),
     clonePages: () => state.pages.map(p => ({ ...p })),
     captureEdit: pages => ({ pages, selected: [...state.selected], lastSelectedId: state.lastSelectedId }),
-    refreshSelectionUi() {}, renderGrid() { trace.push(['render']); },
+    refreshSelectionUi() {}, renderGrid() {},
     pushHistory: snapshot => history.push(snapshot),
     createPointerDragPreview() { previewCount++; return { style: {},remove(){previewCount=Math.max(0,previewCount-1)} }; },
     getDropIndex: x => x > 200 ? 4 : 0,
-    requestPointerDragFrame() { vm.runInContext('if(pointerDrag?.active) pointerDrag.dropIndex = getDropIndex(pointerDrag.latestPoint.clientX);', ctx); }
+    requestPointerDragFrame() { vm.runInContext('if(pointerDrag?.active && pointerDrag.moved) pointerDrag.dropIndex = getDropIndex(pointerDrag.latestPoint.clientX);', ctx); }
   });
   const names = ['cancelPointerDrag','cleanupDragVisuals','beginPointerDrag','finishPointerDrag'];
   if(source.includes('function preparePointerDrag(')) names.push('preparePointerDrag');
@@ -53,7 +49,6 @@ function harness(filename) {
   function emit(name, type, extra = {}) {
     const event = { target: cards[1], pointerId: 7, pointerType: 'touch', button: 0, isPrimary: true, clientX: 10, clientY: 10, cancelable: true, prevented: false, preventDefault() { if(this.cancelable) this.prevented = true; }, ...extra };
     if(type.startsWith('touch')) delete event.pointerType;
-    trace.push([type, event.cancelable]);
     const match = listeners.filter(l => l.name === name && l.type === type).sort((a,b)=>Number(!!(b.options===true||b.options?.capture))-Number(!!(a.options===true||a.options?.capture)));
     for(const l of match) l.fn(event);
     return event;
@@ -64,7 +59,7 @@ function harness(filename) {
     const e = { touches:[touch()], changedTouches:[touch()], ...extra };
     emit('window','touchstart',e); emit('grid','touchstart',e);
   }
-  return { source,state, cards, listeners, history, trace, doc, touch, emit, fingerDown,advance,
+  return { source,state, cards, listeners, history, doc, touch, emit, fingerDown,advance,
     hold() { advance(210); },
     nextGesture() { advance(500); },
     move(x=300,y=40,extra={}) { emit('grid','pointermove',{clientX:x,clientY:y}); return emit('grid','touchmove',{ touches:[touch(41,x,y)], changedTouches:[touch(41,x,y)], ...extra }); },
@@ -142,7 +137,7 @@ for(const filename of targets) {
     h.emit('grid','pointerdown',{pointerType:'mouse',pointerId:1}); assert.equal(h.drag(),null);
     h.nextGesture(); h.emit('grid','pointerdown',{pointerType:'mouse',pointerId:1});
     h.emit('grid','pointermove',{pointerType:'mouse',pointerId:1,clientX:300}); assert.ok(h.drag()?.active);
-    h.emit('window','pointerup',{pointerType:'mouse',pointerId:1}); assert.equal(h.drag(),null);
+    h.emit('window','pointerup',{pointerType:'mouse',pointerId:1,clientX:300}); assert.equal(h.drag(),null);
   });
   test(prefix+'active touch layout is not replaced by compatibility pointer events',()=>{
     const h=harness(filename); h.fingerDown(); h.hold(); const layout=h.layout(); assert.ok(layout);
@@ -183,9 +178,38 @@ for(const filename of targets) {
     h.nextGesture();h.emit('grid','pointerdown',{pointerType:'mouse'});h.emit('grid','pointermove',{pointerType:'mouse',clientX:300});
     assert.equal(h.emit('document','contextmenu',{target:outside}).prevented,false);
   });
+  test(prefix+'mouse and pen use the final pointerup coordinate',()=>{
+    for(const pointerType of ['mouse','pen']) {
+      const h=harness(filename);
+      h.emit('grid','pointerdown',{pointerType});
+      h.emit('grid','pointermove',{pointerType,clientX:55});
+      assert.ok(h.drag()?.active);
+      h.emit('window','pointerup',{pointerType,clientX:300});
+      assert.deepEqual(h.order(),['A','D','E','F','B','C']);
+      assert.equal(h.history.length,1);
+    }
+  });
+  test(prefix+'stationary hold does not gather nonadjacent selected pages',()=>{
+    const h=harness(filename);
+    h.state.selected=new Set(['B','E']);
+    h.fingerDown(); h.hold();
+    assert.ok(h.drag()?.active);
+    h.end(41,10);
+    assert.deepEqual(h.order(),['A','B','C','D','E','F']);
+    assert.equal(h.history.length,0);
+    assert.equal(h.ghosts(),0);
+  });
+  test(prefix+'touch release displacement is enough to reorder after a stationary hold',()=>{
+    const h=harness(filename); h.fingerDown(); h.hold();
+    assert.ok(h.drag()?.active);
+    h.end(41,300);
+    assert.deepEqual(h.order(),['A','D','E','F','B','C']);
+    assert.equal(h.history.length,1);
+    assert.equal(h.ghosts(),0);
+  });
   test(prefix+'mouse and pen still reorder through Pointer Events',()=>{
     for(const pointerType of ['mouse','pen']) { const h=harness(filename);
       h.emit('grid','pointerdown',{pointerType}); h.emit('grid','pointermove',{pointerType,clientX:300});
-      assert.ok(h.drag()?.active); h.emit('window','pointerup',{pointerType}); assert.equal(h.drag(),null); assert.equal(h.history.length,1); }
+      assert.ok(h.drag()?.active); h.emit('window','pointerup',{pointerType,clientX:300}); assert.equal(h.drag(),null); assert.equal(h.history.length,1); }
   });
 }

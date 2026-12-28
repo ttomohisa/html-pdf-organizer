@@ -6,18 +6,18 @@ const { test } = require('node:test');
 
 const root = path.join(__dirname, '..');
 const version = require(path.join(root, 'app.config.json')).version;
-const targets = process.env.PDF_ORGANIZER_HTML ? [process.env.PDF_ORGANIZER_HTML] : ['src/index.template.html', 'pdf-organizer.html'];
+const targets = [...new Set(['src/index.template.html', 'pdf-organizer.html', process.env.PDF_ORGANIZER_HTML].filter(Boolean).map(file => path.resolve(root, file)))];
 
 for (const filename of targets) {
   const source = fs.readFileSync(path.resolve(root, filename), 'utf8');
-  test(`${filename}: header has no version badge and Help and footer use the canonical version`, () => {
+  test(`${path.relative(root, filename)}: header has no version badge and Help and footer use the canonical version`, () => {
     assert.match(source, /<h1>PDF Organizer<\/h1>/);
     assert.doesNotMatch(source, /version-badge/);
     assert.ok(source.includes(`id="buildVersion">${version}</dd>`));
     assert.ok(source.includes(`id="footerVersion">v${version}</span>`));
     assert.match(source, /data-i18n="privacyNote">完全ローカル処理<\/span>/);
   });
-  test(`${filename}: repeated language changes preserve privacy and accessible header controls`, () => {
+  test(`${path.relative(root, filename)}: repeated language changes preserve privacy and accessible header controls`, () => {
     const element = (dataset = {}) => ({ dataset, attributes: {}, setAttribute(key, value) { this.attributes[key] = value; } });
     const privacy = element({ i18n: 'privacyNote' });
     const help = element({ i18nTitle: 'helpTitle', i18nAriaLabel: 'helpTitle' });

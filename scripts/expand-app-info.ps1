@@ -45,7 +45,7 @@ if ($repo) {
     if ((Test-Path -LiteralPath (Join-Path $base '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
         $head = git -C $base rev-parse --verify HEAD 2>$null
         if ($LASTEXITCODE -eq 0 -and $head -match '^[0-9a-f]{40}$') {
-            $paths = @('src', 'scripts', 'tools', 'LICENSE', 'LICENSE-MIT', 'THIRD_PARTY_NOTICES.md', 'licenses', 'app.config.json', 'dependencies.json', 'dependencies.lock.json', 'build-standalone.ps1', 'build-offline.ps1', 'vendor', 'assets', 'experiments/insertion-poc', '*.lock.json')
+            $paths = @('src', 'scripts', 'tools', 'LICENSE', 'LICENSE-MIT', 'THIRD_PARTY_NOTICES.md', 'licenses', 'app.config.json', 'versions.json', 'dependencies.json', 'dependencies.lock.json', 'build-standalone.ps1', 'build-offline.ps1', 'vendor', 'assets', 'experiments/insertion-poc', '*.lock.json')
             $changes = git -C $base diff --numstat --ignore-cr-at-eol HEAD -- @paths
             if ($LASTEXITCODE -eq 0 -and !$changes) {
                 $untracked = git -C $base ls-files --others --exclude-standard -- @paths

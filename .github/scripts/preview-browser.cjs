@@ -36,8 +36,6 @@ async function checkAbout(page, dialog, language) {
   const ja = language === 'ja';
   const footer = page.locator('[data-bk-footer]');
   const info = dialog.locator('[data-bk-about]');
-  // A PR opened before this migration may still be waiting for review.
-  if (!await info.count() && !await footer.count()) return;
   assert.equal(await info.count(), 1, 'Missing About section');
   assert.equal(await footer.count(), 1, 'Expected exactly one footer');
   const summary = info.locator(':scope > summary');
@@ -78,8 +76,7 @@ async function checkAbout(page, dialog, language) {
 
 
 async function checkHeader(page, lang, language, help, dialog) {
-  // Older PRs can still use the previous header. Their interaction tests run below.
-  if (!await page.locator('[data-bk-actions]').count()) return;
+  assert.equal(await page.locator('[data-bk-actions]').count(), 1, 'Expected one header action group');
   const target = lang === 'ja' ? 'EN' : 'JA';
   const switchLabel = lang === 'ja' ? '英語に切り替え' : 'Switch to Japanese';
   const helpLabel = lang === 'ja' ? '使い方と注意事項' : 'How to use & notes';

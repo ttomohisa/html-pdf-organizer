@@ -21,14 +21,34 @@ async function select(page, selector) {
   await desktopMore(page,/ページ番号で選択|Select by page number/i);
   await page.locator(selector).click();
 }
-async function save(page, selector) {
+async function save(page, selector, includeText = false) {
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator(selector).click()]);
   const bytes = await fs.readFile(await download.path());
   await page.locator('#busyOverlay').waitFor({state:'hidden'});
-  return page.evaluate(async data => {
-    const pdf = await PDFLib.PDFDocument.load(data);
-    return pdf.getPages().map(p => [p.getWidth(), p.getHeight(), p.getRotation().angle]);
-  }, bytes.toString('base64'));
+  return page.evaluate(async ({data, includeText}) => {
+    const {PDFDocument, PDFName, PDFRawStream, decodePDFRawStream} = PDFLib;
+    const pdf = await PDFDocument.load(data);
+    const name = value => PDFName.of(value);
+    // Paper normalization adds a Form XObject around the original page.
+    const textIn = stream => (new TextDecoder().decode(decodePDFRawStream(stream).decode()).match(/<[0-9A-F]+> Tj/g) || [])
+      .map(op => op.slice(1,-4).match(/../g).map(hex=>String.fromCharCode(parseInt(hex,16))).join(''));
+    const forms = resources => {
+      const texts = [];
+      for (const [,ref] of resources?.lookup(name('XObject'))?.entries() || []) {
+        const form = pdf.context.lookup(ref);
+        if (!(form instanceof PDFRawStream) || form.dict.get(name('Subtype')) !== name('Form')) continue;
+        texts.push(...textIn(form), ...forms(form.dict.lookup(name('Resources'))));
+      }
+      return texts;
+    };
+    return pdf.getPages().map(p => {
+      const size = [p.getWidth(), p.getHeight(), p.getRotation().angle];
+      if (!includeText) return size;
+      const content = p.node.Contents();
+      const direct = (content?.asArray() || []).flatMap(ref => textIn(pdf.context.lookup(ref)));
+      return {size, text: [...direct, ...forms(p.node.Resources())]};
+    });
+  }, {data: bytes.toString('base64'), includeText});
 }
 async function run(browser) {
   const context = await browser.newContext({locale:'ja-JP', viewport:{width:1440,height:900},offline:true});
@@ -132,9 +152,13 @@ async function run(browser) {
     }
     await desktopMore(page,/ページ番号で選択|Select by page number/i);
     await page.locator('#selectOddButton').click();
-    const selected = await save(page,'#saveSelectedButton');
-    assert.equal(selected.length,3);
-    assert.deepEqual(selected,standardized.slice(0,3));
+    assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), ['1','3','5']);
+    const selected = await save(page,'#saveSelectedButton',true);
+    assert.deepEqual(selected,[
+      {size:standardized[0],text:['First']},
+      {size:standardized[2],text:['Second']},
+      {size:standardized[4],text:[]}
+    ]);
     await page.setViewportSize({width:390,height:844});
     await page.locator('.mobile-edit-dock[data-selection="true"]').waitFor({state:'visible'});
     const mobileToggle = page.locator('#mobileWorkspaceViewToggle');

@@ -14,11 +14,6 @@ if (!/^[a-f0-9]{32}$/i.test(account)) throw new Error('Invalid Cloudflare accoun
 const name = process.env.PREVIEW_NAME;
 if (!/^r[0-9]+-pr-[1-9][0-9]*$/.test(name)) throw new Error('Invalid preview name');
 const config = { name: 'bk-previews', compatibility_date: '2026-09-29', preview_urls: true, assets: { directory: path.join(temp, 'preview-site') }, previews: {} };
-if (process.env.TRUSTED_MT_WORKER === 'true') {
-  config.main = path.join(__dirname, 'preview-mt-worker.mjs');
-  config.assets.binding = 'ASSETS';
-  config.assets.run_worker_first = true;
-}
 const configPath = path.join(control, 'wrangler.json');
 fs.writeFileSync(configPath, JSON.stringify(config));
 const cli = path.join(control, 'node_modules/wrangler/bin/wrangler.js');

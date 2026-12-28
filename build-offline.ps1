@@ -76,7 +76,6 @@ function Expand-NpmPackage([string]$PackageName, [string]$Version) {
   if ($actualVersion -ne $Version) { throw "Expected $PackageName@$Version but the archive contains version $actualVersion" }
   return @{
     Root = $packageDir
-    Archive = $archivePath
     ArchiveSha256 = (Get-FileHash -Algorithm SHA256 -Path $archivePath).Hash.ToLowerInvariant()
   }
 }

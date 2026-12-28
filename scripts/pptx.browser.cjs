@@ -49,6 +49,10 @@ function presentation() {
   const shape = (id, color, text) => `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
     box(id, 914400, 914400, 7315200, 1828800) + `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill></p:spPr>` +
     `<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="ja-JP" sz="3200"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp>`;
+  // A transparent text box paints above an earlier opaque SVG shape.
+  const foreground = `<p:sp><p:nvSpPr><p:cNvPr id="8" name="Foreground"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
+    `<p:spPr><a:xfrm><a:off x="4572000" y="1371600"/><a:ext cx="1828800" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>` +
+    `<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="3600" b="1"><a:solidFill><a:srgbClr val="0000FF"/></a:solidFill></a:rPr><a:t>MMMM</a:t></a:r></a:p></p:txBody></p:sp>`;
   const linked = `<p:pic><p:nvPicPr><p:cNvPr id="9" name="Linked"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:link="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
     box(9, 914400, 3657600, 914400, 914400) + '</p:spPr></p:pic>';
   const slide = body => xml(`<p:sld ${ns}><p:cSld><p:spTree>${group}${body}</p:spTree></p:cSld></p:sld>`);
@@ -69,7 +73,7 @@ function presentation() {
     'ppt/slideMasters/_rels/slideMaster1.xml.rels': rels([['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml'], ['rId2', 'theme', '../theme/theme1.xml']]),
     'ppt/slideLayouts/slideLayout1.xml': xml(`<p:sldLayout ${ns} type="blank"><p:cSld name="Blank"><p:spTree>${group}</p:spTree></p:cSld></p:sldLayout>`),
     'ppt/slideLayouts/_rels/slideLayout1.xml.rels': rels([['rId1', 'slideMaster', '../slideMasters/slideMaster1.xml']]),
-    'ppt/slides/slide1.xml': slide(shape(2, '16624F', '四半期報告 Alpha')),
+    'ppt/slides/slide1.xml': slide(shape(2, '16624F', '四半期報告 Alpha') + foreground),
     'ppt/slides/_rels/slide1.xml.rels': rels([['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml']]),
     'ppt/slides/slide2.xml': slide(shape(2, 'B3261E', 'Second slide') + linked),
     'ppt/slides/_rels/slide2.xml.rels': rels([['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml'], ['rId2', 'image', 'https://media.example.com/tracking.png', true]]),
@@ -107,6 +111,17 @@ function presentation() {
     // Reopen the result: PDF.js reads the text layer and paints the slide image.
     await page.locator('#fileInput').setInputFiles({ name: 'saved.pdf', mimeType: 'application/pdf', buffer: saved });
     await page.waitForFunction(() => document.querySelectorAll('.thumb-frame[data-rendered="true"]').length === 4 && document.querySelector('#busyOverlay').hidden);
+    const bluePixels = await page.locator('.page-card').nth(2).locator('.thumb-frame canvas').evaluate(canvas => {
+      const { data } = canvas.getContext('2d').getImageData(
+        Math.floor(canvas.width * .5), Math.floor(canvas.height * .26),
+        Math.floor(canvas.width * .2), Math.floor(canvas.height * .18));
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] < 70 && data[i + 1] < 70 && data[i + 2] > 170) count++;
+      }
+      return count;
+    });
+    assert.ok(bluePixels >= 10, `Foreground text must remain visible above the vector shape; blue pixels: ${bluePixels}`);
     const colors = await page.locator('.page-card').evaluateAll(cards => cards.slice(2).map(card => {
       const canvas = card.querySelector('.thumb-frame canvas');
       return [...canvas.getContext('2d').getImageData(canvas.width * .8, canvas.height * .28, 1, 1).data.slice(0, 3)];
