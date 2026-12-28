@@ -1,6 +1,5 @@
 """Extract an untrusted static artifact without links, traversal, or zip bombs."""
 import os
-import shutil
 import stat
 import zipfile
 from pathlib import Path, PurePosixPath

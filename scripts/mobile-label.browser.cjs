@@ -85,7 +85,8 @@ async function main(){
  ]);
  const license=page.locator('.license-details > summary');
  await license.click();
- assert.match(await page.locator('#appLicenseText').textContent(),/MIT License\s+Copyright/);
+ const rootLicense = fs.readFileSync(path.resolve(__dirname,'../LICENSE'),'utf8').replace(/\r\n/g,'\n').trim();
+ assert.equal((await page.locator('#appLicenseText').textContent()).replace(/\r\n/g,'\n').trim(),rootLicense);
  await page.keyboard.press('Escape');assert.equal(await page.locator(cfg.modal).isVisible(),false,label+': Escape closes Help');
  assert.deepEqual(errors,[],label+': runtime errors');assert.deepEqual(requests,[],label+': external requests');console.log('PASS '+label);
  }catch(error){await page.screenshot({path:path.join(evidence,'failure-'+label+'.png')}).catch(()=>{});throw error;}finally{await context.close();}

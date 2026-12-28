@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.4 - 2026-12-29
+
+- Preserve PowerPoint slide stacking during PDF export, prevent stale previews from disposing the current slide, and position searchable text runs across font subsets correctly.
+- Respect reduced-motion preferences, use the final mouse/pen drop position, and keep stationary touch holds from reordering selected pages.
+- Keep Help open during keyboard interaction, clear outdated split results, indicate metadata-only save options, and release failed embedded-library resources.
+- Remove unused state, obsolete branches and duplicated rendering and gesture implementation while preserving offline behavior.
+- Strengthen regression tests so missing controls, incorrect export results and stale distribution HTML cannot be mistaken for a successful check.
+- Report an exact source revision only when the build inputs, including dependency pins, are unchanged.
+
 ## 1.15.3 - 2026-12-27
 
 - A named region makes it easier to navigate to the filename and save options with assistive technology.

@@ -324,14 +324,7 @@ async function exercise(browser, buffer, width, height, mobile) {
     const [zipDownload] = await Promise.all([page.waitForEvent('download'), page.locator('#splitApply').click()]);
     const zip = await fs.readFile(await zipDownload.path());
     const names = [], counts = [], localEntries = [];
-    const crc32 = bytes => {
-      let crc = 0xffffffff;
-      for (const byte of bytes) {
-        crc ^= byte;
-        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
-      }
-      return (crc ^ 0xffffffff) >>> 0;
-    };
+    const crc32 = bytes => require('node:zlib').crc32(Buffer.from(bytes));
     let offset = 0;
     while (zip.readUInt32LE(offset) === 0x04034b50) {
       const size = zip.readUInt32LE(offset + 18), nameLength = zip.readUInt16LE(offset + 26);
@@ -809,7 +802,8 @@ async function verifyDesktopFooter(browser) {
         height: innerHeight, cardsBottom: Math.max(0, ...rows.map(card => card.getBoundingClientRect().bottom))};
     });
     const empty = await geometry();
-    assert.ok(empty.height - empty.bottom <= 48, 'The desktop footer sits at the bottom before importing');
+    assert.ok(empty.top >= 0 && empty.bottom <= empty.height + 1 && empty.height - empty.bottom <= 48,
+      'The desktop footer is visible near the bottom before importing');
     const add = async (pages, name) => {
       const base64 = await page.evaluate(async count => {
         const doc = await PDFLib.PDFDocument.create();

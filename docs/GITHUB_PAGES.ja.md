@@ -42,7 +42,7 @@ GitHubで次のリポジトリを作成します。
 1. リポジトリをチェックアウト
 2. `versions.json` で固定した依存パッケージをキャッシュまたはnpmから取得
 3. `build-offline.ps1` で `dist/index.html` を生成
-4. 外部ランタイム参照と未置換文字列を検査し、生成したHTMLを配布用ファイル名にコピーしてNode.jsの回帰テストを実行
+4. 外部ランタイム参照と未置換文字列を検査し、Node.jsの回帰テストで生成したHTMLとコミット済みの `pdf-organizer.html` が同等であることを確認
 5. `dist` をGitHub Pages用成果物としてアップロード
 6. `github-pages` 環境へデプロイ
 

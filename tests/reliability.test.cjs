@@ -10,14 +10,7 @@ const targets = process.env.PDF_ORGANIZER_HTML
   ? [path.resolve(process.env.PDF_ORGANIZER_HTML)]
   : [path.join(root, 'src/index.template.html'), path.join(root, 'pdf-organizer.html')];
 
-function functionSource(source, name) {
-  const start = source.search(new RegExp('^    function ' + name + '\\(', 'm'));
-  assert(start >= 0, 'Missing application function ' + name);
-  const end = source.indexOf('\n    }', start);
-  assert(end > start, 'Unterminated application function ' + name);
-  return source.slice(start, end + 6);
-}
-
+const functionSource = require('./helpers/function-source.cjs');
 function pptxFixture(source) {
   const colorStart = source.indexOf('    const pptxCssColor = ');
   assert(colorStart >= 0);
@@ -37,21 +30,23 @@ function pptxFixture(source) {
   vm.runInContext(code, context);
 
   function makePath(color = 'rgb(255, 0, 0)', options = {}) {
+    const rect = (width, height) => ({ left: 0, top: 0, right: width, bottom: height, width, height });
     const slide = { style: { opacity: '1', filter: 'none', mixBlendMode: 'normal' },
-      parentElement: null, getBoundingClientRect: () => ({ left: 0, top: 0 }) };
+      parentElement: null, getBoundingClientRect: () => rect(100, 100), closest: () => null, childNodes: [] };
     const svg = { style: { opacity: options.parentOpacity || '1', filter: 'none', mixBlendMode: 'normal' },
       parentElement: slide, viewBox: { baseVal: { x: 0, y: 0, width: 100, height: 100 } },
-      getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
-      querySelector: () => null };
+      getBoundingClientRect: () => rect(100, 100), closest: () => null, querySelector: () => null };
     const element = {
       parentElement: svg,
       style: { fill: color, stroke: 'none', opacity: '1', fillOpacity: options.fillOpacity || '1',
         strokeOpacity: '1', mixBlendMode: 'normal', filter: 'none', strokeWidth: '0' },
       closest: (selector) => selector === 'svg' ? svg : null,
+      getBoundingClientRect: () => rect(10, 10), childNodes: [],
       hasAttribute: () => false,
       getAttribute: () => 'M0 0 L10 0 L10 10 Z',
     };
-    slide.querySelectorAll = () => [element];
+    svg.children = svg.childNodes = [element];
+    slide.querySelectorAll = selector => selector === '*' ? [svg, element] : [element];
     return { slide, path: element };
   }
   return { overlay: context.overlay, makePath };

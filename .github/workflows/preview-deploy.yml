@@ -103,7 +103,6 @@ jobs:
         CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         PREVIEW_NAME: ${{ steps.source.outputs.preview_name }}
-        TRUSTED_MT_WORKER: 'false'
     - name: Comment preview URL
       uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
       with:

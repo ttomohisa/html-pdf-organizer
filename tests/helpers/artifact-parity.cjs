@@ -36,11 +36,10 @@ function normalizeAbout(html, timestamp) {
 }
 function normalizeRelease(html) {
   html = html.replace(/\r\n/g, '\n');
-  const fields = new Map();
   const read = id => {
     const matches = [...html.matchAll(new RegExp(`<script[^>]*id="${id}"[^>]*>([\\s\\S]*?)<\\/script>`, 'g'))];
     assert.equal(matches.length, 1, `Exactly one ${id}`);
-    fields.set(id, matches[0][1]); return matches[0][1];
+    return matches[0][1];
   };
   const replacements = new Map();
   for (const id of ['vendorPdfEncryptGzipBase64','vendorPdfLibGzipBase64','vendorPdfJsGzipBase64','vendorPptxRendererGzipBase64','vendorPdfWorkerGzipBase64']) replacements.set(id, gunzip(read(id)).toString('base64'));

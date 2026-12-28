@@ -2,7 +2,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { gunzipSync } = require('node:zlib');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const asset = read('assets/favicon.svg');
@@ -14,7 +13,7 @@ const favicon = html => {
  const tag = html.match(/<link\b[^>]*rel=["']icon["'][^>]*>/);
  assert.ok(tag, 'favicon exists');
  const uri = attrs(tag[0]).href;
- if (uri === '__FAVICON_DATA_URL__') return;
+ assert.match(uri, /^data:image\/svg\+xml(?:;base64)?,/);
  assert.equal(inner(decode(uri)), inner(asset), 'embedded favicon matches asset');
 };
 test('canonical icon has exact brand color and quarter-side corner radii', () => {
@@ -36,11 +35,4 @@ for (const file of files) test(`${file} keeps canonical header and favicon artwo
  favicon(html);
  const assetBox = attrs(asset.match(/<svg\b[^>]*>/)[0]).viewBox;
  assert.equal(attrs(mark[1].match(/<svg\b[^>]*>/)[0]).viewBox, assetBox, 'header preserves viewBox');
-});
-if (config.build?.selfExtract?.enabled) test('self-extract loader keeps favicon and restores readable HTML exactly', () => {
- const html = read(config.build.selfExtract.output);
- favicon(html);
- const payload = html.match(/<script id="self-extract-payload"[^>]*>([A-Za-z0-9+/=\s]+)<\/script>/);
- assert.ok(payload);
- assert.equal(gunzipSync(Buffer.from(payload[1], 'base64')).toString(), read(config.build.output));
 });

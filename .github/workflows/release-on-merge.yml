@@ -37,10 +37,9 @@ jobs:
         shell: pwsh
         run: ./build-offline.ps1
 
-      - name: Run regressions against the built release
+      - name: Run regressions and verify the checked-in distribution against the fresh build
         shell: pwsh
         run: |
-          Copy-Item -LiteralPath dist/index.html -Destination pdf-organizer.html -Force
           node --test
           if ($LASTEXITCODE -ne 0) { throw "Regression tests failed. No release created." }
 

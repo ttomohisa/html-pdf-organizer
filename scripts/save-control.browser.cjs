@@ -167,12 +167,12 @@ async function pageNumbers(browser, options, label) {
       const layer = card.querySelector('.thumbnail-page-number-layer');
       if (!layer) return null;
       const { data, width, height } = layer.getContext('2d').getImageData(0, 0, layer.width, layer.height);
-      let left = width, bottom = 0;
+      let left = width, bottom = -1;
       for (let i = 3; i < data.length; i += 4) if (data[i]) {
         const pixel = i >> 2;
         left = Math.min(left, pixel % width); bottom = Math.max(bottom, Math.floor(pixel / width));
       }
-      return left > width / 2 && bottom < height / 2;
+      return bottom >= 0 && left > width / 2 && bottom < height / 2;
     }));
     assert.deepEqual(layers, [null, true, true], 'Cards skip the cover and paint numbers at the top right');
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#saveAllButton').click()]);

@@ -56,14 +56,23 @@ async function inspectPdf(page, bytes) {
     const { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } = PDFLib;
     const pdf = await PDFDocument.load(data);
     const name = value => PDFName.of(value);
+    const samples = stream => ({
+      colorSpace: stream.dict.get(name('ColorSpace'))?.toString(),
+      bits: stream.dict.get(name('BitsPerComponent'))?.toString(),
+      decode: stream.dict.get(name('Decode'))?.toString(),
+      samples: Array.from(decodePDFRawStream(stream).decode())
+    });
     const images = [];
     for (const [, object] of pdf.context.enumerateIndirectObjects()) {
       if (!(object instanceof PDFRawStream) || object.dict.get(name('Subtype')) !== name('Image')) continue;
+      const filter = object.dict.get(name('Filter'))?.toString();
+      const mask = object.dict.get(name('SMask'));
       images.push({
-        filter: object.dict.get(name('Filter'))?.toString(),
+        filter,
         width: Number(object.dict.get(name('Width')).toString()),
         height: Number(object.dict.get(name('Height')).toString()),
-        bytes: object.getContentsSize()
+        bytes: object.getContentsSize(),
+        ...(filter !== '/DCTDecode' ? { pixels: samples(object), softMask: mask ? samples(pdf.context.lookup(mask)) : null } : {})
       });
     }
     const pages = pdf.getPages().map(p => ({
@@ -117,7 +126,8 @@ async function exerciseDesktop(browser) {
     assert.equal(jpgs(before).length, 2);
     assert.equal(jpgs(after).length, 2);
     assert.ok(jpgs(after).every(img => img.width < 2560 && img.bytes < jpgs(before)[0].bytes));
-    assert.deepEqual(otherImages(after), otherImages(before), 'Transparent PNG image data and mask remain intact');
+    assert.ok(otherImages(before).some(img=>img.softMask && img.softMask.samples.length > 0), 'The fixture includes a transparency mask');
+    assert.deepEqual(otherImages(after), otherImages(before), 'Transparent PNG samples and their attached alpha mask remain intact');
     assert.deepEqual(after.pages, before.pages, 'Page geometry and every text/image drawing instruction stay intact');
 
     await page.locator('.page-card').nth(1).locator('.thumb-frame').click();

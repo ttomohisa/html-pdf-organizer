@@ -40,7 +40,6 @@
       --focus: #4d8bc7;
       --shadow-sm: 0 1px 2px rgba(25, 28, 24, .08), 0 1px 6px rgba(25, 28, 24, .04);
       --shadow-md: 0 12px 34px rgba(25, 28, 24, .12);
-      --radius: 12px;
       --thumb-width: 174px;
       --page-card-padding: 8px;
       --page-card-thumb-ratio: 1 / 1.27;
@@ -148,14 +147,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .language-button {
-      min-width: 48px;
-      padding-inline: 11px;
-      font-size: 12px;
-      font-weight: 750;
-      letter-spacing: .02em;
     }
 
     .main {
@@ -1493,7 +1484,6 @@
     #splitDialog .dialog-actions .button { padding-inline: 8px; min-height: 42px; }
     #splitDialog .password-input { min-width: 0; width: 100%; }
     #splitDialog .split-names { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 12px; }
-    #splitDialog .split-names p { color: var(--text); font-weight: 650; }
     @media (max-width: 480px) {
       #splitDialog .dialog-body { padding: 12px; }
       #splitDialog .password-input { font-size: 16px; }
@@ -1605,7 +1595,6 @@
       .brand h1 { font-size: 15px; }
       .brand p { display: none; }
       .header-actions .button-label { display: none; }
-      .language-button { min-width: 43px; padding-inline: 8px; }
       .main { padding-top: 12px; }
       .initial-overview { gap: 8px; margin-bottom: 8px; }
       .overview-summary { font-size: 12px; text-wrap: balance; }
@@ -1629,13 +1618,9 @@
       .workspace-guide-mobile { display: block !important; }
       .toolbar .button-label.optional { display: none; }
       .toolbar-spacer { display: none; }
-      .pages-grid { gap: 10px; }
-      .page-card { border-radius: 12px; }
       .page-card:hover { transform: none; }
       .card-actions { opacity: 1; transform: none; right: 11px; bottom: 50px; }
-      .page-meta { padding-top: 7px; }
       .source-name { font-size: 11px; }
-      .export-bar { gap: 7px; padding: 8px; border-radius: 14px; }
       .preview-dialog { width: calc(100% - 12px); height: calc(100dvh - 12px); max-height: calc(100dvh - 12px); border-radius: 13px; }
       .preview-dialog .dialog-header { padding: 11px 12px; }
        .preview-subtitle, .preview-footer > span { display: none; }
@@ -1648,13 +1633,10 @@
     }
 
     @media (max-width: 430px) {
-      :root { --thumb-width: 130px; }
-      .pages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .toolbar { padding: 7px; }
       .selection-status { min-width: 72px; padding-inline: 4px; }
       .zoom-control { display: none; }
       .filename-wrap { min-width: 0; }
-      .export-bar .button { padding-inline: 10px; }
       .export-bar .primary .button-label { display: inline; }
     }
 
@@ -1662,13 +1644,12 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
   
-/* mobile-enhancements: integrated */
-/* Mobile UX and live-sort enhancements injected by build-offline.ps1. */
+/* Live sorting and mobile controls. */
 
 .page-card.sort-shifted {
   z-index: 2;
   will-change: transform;
-  transition: transform .16s cubic-bezier(.2, .75, .25, 1), border-color .15s ease, box-shadow .15s ease, background .15s ease !important;
+  transition: transform .16s cubic-bezier(.2, .75, .25, 1), border-color .15s ease, box-shadow .15s ease, background .15s ease;
 }
 
 body.is-sorting .page-card.drag-source {
@@ -2080,10 +2061,6 @@ body.is-sorting .page-card.drag-source {
   .pages-grid { gap: 5px !important; }
   .export-bar { gap: 4px; padding-inline: 5px; }
   .export-bar :is(#saveOptionsButton,#saveSelectedButton,#saveAllButton) { font-size: 11px; padding-inline: 5px; }
-  .mobile-edit-dock { margin-inline: -4px; padding: 6px; }
-  .mobile-dock-actions { gap: 1px; padding: 3px; }
-  .mobile-dock-button { min-height: 50px; }
-  .mobile-dock-button span { font-size: 8px; }
 }
 
 @media (max-width: 430px) {
@@ -2561,7 +2538,7 @@ body.is-sorting .page-card.drag-source {
         </div>
         <label class="zoom-control" data-i18n-title="thumbnailSize" title="サムネイルの大きさ">
           <span id="zoomSmallIcon" aria-hidden="true"></span>
-          <input id="zoomSlider" type="range" min="120" max="250" step="10" value="174" data-i18n-aria-label="thumbnailSize" aria-label="サムネイルの大きさ">
+          <input id="zoomSlider" type="range" min="120" max="250" step="2" value="174" data-i18n-aria-label="thumbnailSize" aria-label="サムネイルの大きさ">
           <span id="zoomLargeIcon" aria-hidden="true"></span>
         </label>
         <button class="button danger ghost" id="clearAllButton" type="button" data-i18n-title="clearAll" data-i18n-aria-label="clearAll"><span id="clearAllIcon"></span><span class="button-label optional" data-i18n="clearAll">すべて削除</span></button>
@@ -2593,7 +2570,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.3</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.4</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" role="region" aria-labelledby="saveActionsTitle" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -3190,7 +3167,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.3</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.4</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">本体ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -3205,27 +3182,7 @@ body.is-sorting .page-card.drag-source {
         </section>
         <details data-bk-license class="license-details">
           <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
-          <pre class="license-text" id="appLicenseText">MIT License
-
-Copyright (c) 2026 ttomohisa
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre>
+          <pre class="license-text" id="appLicenseText"><!--BK:ORIGINAL--></pre>
         </details>
         <div data-bk-info data-name="<!--BK:NAME-->" data-version="<!--BK:VERSION-->" data-built="<!--BK:TIME-->" data-revision="<!--BK:REV-->" data-variant="<!--BK:VARIANT-->">
           <p class="bk-credit"><!--BK:CREDIT--></p>
@@ -3261,36 +3218,39 @@ SOFTWARE.</pre>
   <script type="application/json" id="embeddedDependencyManifest">__DEPENDENCY_MANIFEST_JSON__</script>
   <script type="module">
     async function startPdfOrganizer() {
-    if (typeof Map.prototype.getOrInsertComputed !== "function") {
-      Object.defineProperty(Map.prototype, "getOrInsertComputed", {
-        configurable: true,
-        writable: true,
-        value(key, callback) {
-          if (this.has(key)) return this.get(key);
-          const value = callback(key);
-          this.set(key, value);
-          return value;
-        }
-      });
-    }
-    if (typeof Math.sumPrecise !== "function") {
-      Object.defineProperty(Math, "sumPrecise", {
-        configurable: true,
-        writable: true,
-        value(values) {
-          let sum = 0;
-          let compensation = 0;
-          for (const value of values) {
-            const next = sum + value;
-            compensation += Math.abs(sum) >= Math.abs(value)
-              ? (sum - next) + value
-              : (value - next) + sum;
-            sum = next;
+    function installPdfJsCompatibility() {
+      if (typeof Map.prototype.getOrInsertComputed !== "function") {
+        Object.defineProperty(Map.prototype, "getOrInsertComputed", {
+          configurable: true,
+          writable: true,
+          value(key, callback) {
+            if (this.has(key)) return this.get(key);
+            const value = callback(key);
+            this.set(key, value);
+            return value;
           }
-          return sum + compensation;
-        }
-      });
+        });
+      }
+      if (typeof Math.sumPrecise !== "function") {
+        Object.defineProperty(Math, "sumPrecise", {
+          configurable: true,
+          writable: true,
+          value(values) {
+            let sum = 0;
+            let compensation = 0;
+            for (const value of values) {
+              const next = sum + value;
+              compensation += Math.abs(sum) >= Math.abs(value)
+                ? (sum - next) + value
+                : (value - next) + sum;
+              sum = next;
+            }
+            return sum + compensation;
+          }
+        });
+      }
     }
+    installPdfJsCompatibility();
 
     const decodeBase64Bytes = (value) => {
       const compact = String(value || "").replace(/\s+/g, "");
@@ -3311,14 +3271,19 @@ SOFTWARE.</pre>
     const embeddedText = (id) => document.getElementById(id)?.textContent?.trim() || "";
 
     const pdfLibSource = await gunzipBase64Text(embeddedText("vendorPdfLibGzipBase64"));
+    const pdfLibScript = document.createElement("script");
     const pdfLibBlobUrl = URL.createObjectURL(new Blob([pdfLibSource], { type: "text/javascript" }));
-    await new Promise((resolve, reject) => {
-      const pdfLibScript = document.createElement("script");
-      pdfLibScript.src = pdfLibBlobUrl;
-      pdfLibScript.onload = () => { pdfLibScript.remove(); URL.revokeObjectURL(pdfLibBlobUrl); resolve(); };
-      pdfLibScript.onerror = () => reject(new Error("Failed to initialize the embedded pdf-lib module."));
-      document.head.append(pdfLibScript);
-    });
+    try {
+      await new Promise((resolve, reject) => {
+        pdfLibScript.src = pdfLibBlobUrl;
+        pdfLibScript.onload = resolve;
+        pdfLibScript.onerror = () => reject(new Error("Failed to initialize the embedded pdf-lib module."));
+        document.head.append(pdfLibScript);
+      });
+    } finally {
+      pdfLibScript.remove();
+      URL.revokeObjectURL(pdfLibBlobUrl);
+    }
     if (!window.PDFLib) throw new Error("The embedded pdf-lib module did not expose window.PDFLib.");
 
     let pdfEncryptLoadPromise = null;
@@ -3347,8 +3312,6 @@ SOFTWARE.</pre>
       return pdfEncryptLoadPromise;
     }
 
-
-    const nativeFetch = globalThis.fetch?.bind(globalThis);
     let pptxRendererLoadPromise = null;
     async function ensurePptxRenderer() {
       if (!pptxRendererLoadPromise) {
@@ -3418,37 +3381,9 @@ SOFTWARE.</pre>
       throw new TypeError("External network access is disabled in PDF Organizer.");
     };
 
+    // Serialize only self-contained helpers so both realms run the same implementation.
     const buildWorkerPrelude = () => `
-      if (typeof Map.prototype.getOrInsertComputed !== "function") {
-        Object.defineProperty(Map.prototype, "getOrInsertComputed", {
-          configurable: true,
-          writable: true,
-          value(key, callback) {
-            if (this.has(key)) return this.get(key);
-            const value = callback(key);
-            this.set(key, value);
-            return value;
-          }
-        });
-      }
-      if (typeof Math.sumPrecise !== "function") {
-        Object.defineProperty(Math, "sumPrecise", {
-          configurable: true,
-          writable: true,
-          value(values) {
-            let sum = 0;
-            let compensation = 0;
-            for (const value of values) {
-              const next = sum + value;
-              compensation += Math.abs(sum) >= Math.abs(value)
-                ? (sum - next) + value
-                : (value - next) + sum;
-              sum = next;
-            }
-            return sum + compensation;
-          }
-        });
-      }
+      (${installPdfJsCompatibility.toString()})();
       const __PDFJS_ASSET_BASE__ = ${JSON.stringify(PDFJS_BASE)};
       const __PDFJS_ASSET_ENTRIES__ = ${JSON.stringify(embeddedAssetEntries)};
       const __PDFJS_ASSET_BUNDLES__ = ${JSON.stringify(embeddedAssetBundles)};
@@ -3483,13 +3418,7 @@ SOFTWARE.</pre>
         }
         return null;
       };
-      const __assetMimeType__ = (path) => {
-        if (/\.wasm$/i.test(path)) return "application/wasm";
-        if (/\.(mjs|js)$/i.test(path)) return "text/javascript";
-        if (/\.json$/i.test(path)) return "application/json";
-        if (/\.(ttf|otf|pfb)$/i.test(path)) return "font/otf";
-        return "application/octet-stream";
-      };
+      const __assetMimeType__ = ${assetMimeType.toString()};
       globalThis.fetch = async (input, init) => {
         const url = typeof input === "string" ? input : input?.url;
         if (typeof url === "string" && url.startsWith(__PDFJS_ASSET_BASE__)) {
@@ -3567,7 +3496,6 @@ SOFTWARE.</pre>
       image: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5.5 17 4.2-4 3 2.7 2.7-2.4 3.1 3.7"/></svg>`,
       info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
       warning: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.5 2.8 18a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5L13.7 4.5a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16.5h.01"/></svg>`,
-      dragGroup: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="11" height="14" rx="2"/><path d="M9 2h9a2 2 0 0 1 2 2v12"/><path d="m8 10 2-2 2 2M10 8v7"/></svg>`
     };
 
     const $ = (selector) => document.querySelector(selector);
@@ -3739,7 +3667,7 @@ SOFTWARE.</pre>
     [
       ["initialDropIcon", "upload"], ["initialAddIcon", "addFile"], ["addIcon", "addFile"],
       ["selectPageRangesButton", "pageRanges"], ["moveTargetButton", "moveTarget"],
-      ["shieldIcon", "shield"], ["compactAddIcon", "addFile"], ["selectAllIcon", "selectAll"],
+      ["shieldIcon", "shield"], ["selectAllIcon", "selectAll"],
       ["clearSelectionIcon", "clearSelection"], ["rotateLeftIcon", "rotateLeft"], ["rotateRightIcon", "rotateRight"],
       ["moveStartIcon", "moveStart"], ["moveEndIcon", "moveEnd"],
       ["deleteIcon", "trash"], ["undoButton", "undo"], ["redoButton", "redo"], ["zoomSmallIcon", "zoomSmall"],
@@ -3764,7 +3692,6 @@ SOFTWARE.</pre>
         brandSubtitle: "PDF・画像ページの並び替え・回転・削除・結合",
         switchLanguage: "英語に切り替え",
         helpTitle: "使い方と注意事項",
-        addPdfAria: "PDF・JPG・PNG・WebP・PowerPointファイルを追加",
         overviewSummary: "PDF・画像・PowerPointを1つのPDFにまとめられます。",
         startTasks: "目的を選んでファイルを開く",
         startMerge: "ファイルを結合",
@@ -3783,7 +3710,6 @@ SOFTWARE.</pre>
         privacyNote: "完全ローカル処理",
         workspaceGuideBody: "カードをドラッグして並び替え。選択中のページはまとめて動かせます。",
         workspaceGuideBodyMobile: "長押しして並び替え",
-        dropMorePdf: "ここにPDF・画像・PowerPointを追加ドロップ",
         addPdf: "ファイルを追加",
         pageEditing: "ページ編集",
         selectAll: "すべて選択",
@@ -4037,7 +3963,6 @@ SOFTWARE.</pre>
         renderingPage: "ページを描画しています",
         thumbnailFailed: "プレビューを表示できませんでした",
         thumbnailRetry: "再試行",
-        previewFooterOpen: "カードの拡大ボタンまたはダブルクリックで表示",
         previewFooterKeys: "← → でページ移動・Escで閉じる",
         close: "閉じる",
         imageLayoutHeading: "画像の配置",
@@ -4159,7 +4084,6 @@ SOFTWARE.</pre>
         brandSubtitle: "Reorder, rotate, delete, and merge PDF, image & PowerPoint pages",
         switchLanguage: "Switch to Japanese",
         helpTitle: "How to use & notes",
-        addPdfAria: "Add PDF, JPG, PNG, WebP, or PowerPoint files",
         overviewSummary: "Combine PDFs, images, and PowerPoint slides into one PDF.",
         startTasks: "Choose a task and open files",
         startMerge: "Merge files",
@@ -4178,7 +4102,6 @@ SOFTWARE.</pre>
         privacyNote: "Fully local processing",
         workspaceGuideBody: "Drag to reorder. Selected pages can move together.",
         workspaceGuideBodyMobile: "Touch and hold to reorder",
-        dropMorePdf: "Drop more PDFs, images & PowerPoint here",
         addPdf: "Add files",
         pageEditing: "Page editing",
         selectAll: "Select all",
@@ -4432,7 +4355,6 @@ SOFTWARE.</pre>
         renderingPage: "Rendering page",
         thumbnailFailed: "Could not display preview",
         thumbnailRetry: "Retry",
-        previewFooterOpen: "Open with the preview button or double-click a card",
         previewFooterKeys: "Use ← → to move · Esc to close",
         close: "Close",
         imageLayoutHeading: "Image placement",
@@ -4664,7 +4586,6 @@ SOFTWARE.</pre>
           const marker = view.getUint8(offset + 1);
           offset += 2;
           if (marker === 0xd9 || marker === 0xda) break;
-          if (offset + 2 > view.byteLength) break;
           const length = view.getUint16(offset, false);
           if (length < 2 || offset + length > view.byteLength) break;
           if (marker === 0xe1 && length >= 10 &&
@@ -5385,7 +5306,7 @@ SOFTWARE.</pre>
       setIcon("saveOptionsPasswordIcon", active ? "lock" : "lockOpen");
       const label = t(active ? "outputPasswordButtonActive" : "outputPasswordButtonInactive");
       elements.saveOptionsPasswordButton.setAttribute("aria-label", label);
-      const optionsActive = !!(active || state.watermark || state.compressImages || state.pageNumbers || (state.paperSize && state.paperSize !== "original"));
+      const optionsActive = !!(active || state.watermark || state.compressImages || state.pageNumbers || state.pdfMetadata || (state.paperSize && state.paperSize !== "original"));
       elements.saveOptionsButton.classList.toggle("is-active", optionsActive);
       elements.saveOptionsButton.setAttribute("aria-label", t(optionsActive ? "saveOptionsActive" : "saveOptions"));
     }
@@ -5503,11 +5424,10 @@ SOFTWARE.</pre>
       const pptx = await ensurePptxRenderer();
       const slide = source.presentation?.slides?.[pageIndex];
       if (!slide) throw new Error(t("pptxLoadFailed"));
-      const handle = pptx.renderSlide(source.presentation, slide, { pdfjs: false, externalMedia: "block" });
-      return handle;
+      return pptx.renderSlide(source.presentation, slide, { pdfjs: false, externalMedia: "block" });
     }
 
-    async function mountPptxSlide(source, item, host, maxWidth, maxHeight, mode = "thumbnail") {
+    async function mountPptxSlide(source, item, host, maxWidth, maxHeight) {
       const handle = await createPptxSlideHandle(source, item.pageIndex);
       try {
         const shell = createPptxScaledShell(handle.element, source, maxWidth, maxHeight, item.rotation);
@@ -5515,18 +5435,13 @@ SOFTWARE.</pre>
         await handle.ready;
         // A completed render from an earlier grid must not replace or dispose
         // the handle belonging to the current thumbnail.
-        if (mode === "thumbnail" && !host.isConnected) {
+        if (!host.isConnected) {
           disposePptxHandle(handle);
           return null;
         }
-        if (mode === "thumbnail") {
-          const previous = state.pptxThumbnailHandles.get(item.id);
-          if (previous && previous !== handle) disposePptxHandle(previous);
-          state.pptxThumbnailHandles.set(item.id, handle);
-        } else if (mode === "preview") {
-          disposePreviewPptxHandle();
-          state.pptxPreviewHandle = handle;
-        }
+        const previous = state.pptxThumbnailHandles.get(item.id);
+        if (previous && previous !== handle) disposePptxHandle(previous);
+        state.pptxThumbnailHandles.set(item.id, handle);
         return handle;
       } catch (error) {
         disposePptxHandle(handle);
@@ -6011,11 +5926,7 @@ SOFTWARE.</pre>
         elements.pageRangesInput.focus();
         return;
       }
-      const pages = state.pages.filter((_, index) => indices.has(index));
-      state.selected = new Set(pages.map((page) => page.id));
-      state.lastSelectedId = pages.at(-1).id;
-      refreshSelectionUi();
-      elements.pageRangesDialog.close();
+      finishPageRangeSelection(state.pages.filter((_, index) => indices.has(index)));
     }
 
     function normalizePageSearchText(text, preserveCase = false) {
@@ -6097,7 +6008,10 @@ SOFTWARE.</pre>
     function selectMatchingPages(predicate) {
       if (state.isBusy || !state.pages.length) return;
       cancelPointerDrag();
-      const pages = state.pages.filter(predicate);
+      finishPageRangeSelection(state.pages.filter(predicate));
+    }
+
+    function finishPageRangeSelection(pages) {
       state.selected = new Set(pages.map(page => page.id));
       state.lastSelectedId = pages.at(-1)?.id || null;
       refreshSelectionUi();
@@ -6149,7 +6063,7 @@ SOFTWARE.</pre>
         const pdfjsDoc = await task.promise;
         const docId = makeId();
         const item = { id:makeId(), docId, pageIndex:0, rotation:0 };
-        state.documents.set(docId, { id:docId, kind:"pdf", blank:true, name:t("blankName"), size:bytes.length, buffer, pdfjsDoc, pageCount:1 });
+        state.documents.set(docId, { id:docId, kind:"pdf", blank:true, name:t("blankName"), size:bytes.length, buffer, pdfjsDoc });
         const index = state.pages.reduce((last, page, i) => state.selected.has(page.id) ? i : last, -1);
         state.pages.splice(index < 0 ? state.pages.length : index + 1, 0, item);
         state.selected = new Set([item.id]);
@@ -6317,7 +6231,7 @@ SOFTWARE.</pre>
         return;
       }
       if (doc.kind === "pptx") {
-        const handle = await mountPptxSlide(doc, item, frame, frameWidth, frameHeight, "thumbnail");
+        const handle = await mountPptxSlide(doc, item, frame, frameWidth, frameHeight);
         if (!handle) return;
         if (!frame.isConnected || !state.pages.some((page) => page.id === pageId)) {
           if (state.pptxThumbnailHandles.get(item.id) === handle) state.pptxThumbnailHandles.delete(item.id);
@@ -6339,19 +6253,7 @@ SOFTWARE.</pre>
       const viewport = pdfPage.getViewport({ scale, rotation });
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d", { alpha: false });
-      canvas.width = Math.max(1, Math.floor(viewport.width * pixelRatio));
-      canvas.height = Math.max(1, Math.floor(viewport.height * pixelRatio));
-      canvas.style.width = `${Math.floor(viewport.width)}px`;
-      canvas.style.height = `${Math.floor(viewport.height)}px`;
-
-      const task = pdfPage.render({
-        canvasContext: context,
-        viewport,
-        transform: pixelRatio === 1 ? null : [pixelRatio, 0, 0, pixelRatio, 0, 0],
-        background: "rgb(255,255,255)"
-      });
+      const { canvas, task } = startPdfPageRender(pdfPage, viewport, pixelRatio);
       activeThumbnailRenders.set(frame, task);
       await task.promise;
 
@@ -6360,6 +6262,22 @@ SOFTWARE.</pre>
       frame.dataset.rendered = "true";
       updateThumbnailWatermark(frame);
       updateThumbnailPageNumber(frame);
+    }
+
+    function startPdfPageRender(pdfPage, viewport, pixelRatio) {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d", { alpha: false });
+      canvas.width = Math.max(1, Math.floor(viewport.width * pixelRatio));
+      canvas.height = Math.max(1, Math.floor(viewport.height * pixelRatio));
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+      const task = pdfPage.render({
+        canvasContext: context,
+        viewport,
+        transform: pixelRatio === 1 ? null : [pixelRatio, 0, 0, pixelRatio, 0, 0],
+        background: "rgb(255,255,255)"
+      });
+      return { canvas, task };
     }
 
     const PREVIEW_ZOOM_MIN = 0.75;
@@ -6526,6 +6444,7 @@ SOFTWARE.</pre>
       const token = ++state.previewRenderToken;
       try { state.previewRenderTask?.cancel(); } catch {}
       state.previewRenderTask = null;
+      disposePreviewPptxHandle();
       const keepExistingPage = previewDetailRerender && !elements.previewCanvasHost.hidden;
       previewDetailRerender = false;
       elements.previewLoading.hidden = keepExistingPage;
@@ -6546,10 +6465,21 @@ SOFTWARE.</pre>
         if (doc.kind === "pptx") {
           const stageWidth = Math.max(260, elements.previewStage.clientWidth - 40);
           const stageHeight = Math.max(300, elements.previewStage.clientHeight - 40);
-          disposePreviewPptxHandle();
-          await mountPptxSlide(doc, item, elements.previewCanvasHost, stageWidth, stageHeight, "preview");
-          if (token !== state.previewRenderToken || !elements.previewDialog.open) { disposePreviewPptxHandle(); return; }
-          mountPreviewContent(elements.previewCanvasHost.firstElementChild);
+          const handle = await createPptxSlideHandle(doc, item.pageIndex);
+          if (token !== state.previewRenderToken || !elements.previewDialog.open) {
+            disposePptxHandle(handle);
+            return;
+          }
+          state.pptxPreviewHandle = handle;
+          try {
+            const shell = createPptxScaledShell(handle.element, doc, stageWidth, stageHeight, item.rotation);
+            elements.previewCanvasHost.replaceChildren(shell);
+            await handle.ready;
+            if (token === state.previewRenderToken && elements.previewDialog.open) mountPreviewContent(shell);
+          } catch (error) {
+            if (state.pptxPreviewHandle === handle) disposePreviewPptxHandle();
+            throw error;
+          }
           return;
         }
         if (!doc.pdfjsDoc) throw new Error(t("previewError"));
@@ -6564,19 +6494,7 @@ SOFTWARE.</pre>
         const viewport = pdfPage.getViewport({ scale, rotation });
         const pixelRatio = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, previewZoom));
 
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d", { alpha: false });
-        canvas.width = Math.max(1, Math.floor(viewport.width * pixelRatio));
-        canvas.height = Math.max(1, Math.floor(viewport.height * pixelRatio));
-        canvas.style.width = `${Math.floor(viewport.width)}px`;
-        canvas.style.height = `${Math.floor(viewport.height)}px`;
-
-        const renderTask = pdfPage.render({
-          canvasContext: context,
-          viewport,
-          transform: pixelRatio === 1 ? null : [pixelRatio, 0, 0, pixelRatio, 0, 0],
-          background: "rgb(255,255,255)"
-        });
+        const { canvas, task: renderTask } = startPdfPageRender(pdfPage, viewport, pixelRatio);
         state.previewRenderTask = renderTask;
         await renderTask.promise;
         if (token !== state.previewRenderToken || !elements.previewDialog.open) return;
@@ -6804,7 +6722,7 @@ SOFTWARE.</pre>
 
         const cleanup = () => {
           elements.passwordForm.removeEventListener("submit", onSubmit);
-          elements.passwordCancelButton.removeEventListener("click", onCancelClick);
+          elements.passwordCancelButton.removeEventListener("click", cancel);
           elements.passwordDialog.removeEventListener("cancel", onDialogCancel);
         };
         const finish = (fn, value) => {
@@ -6820,14 +6738,13 @@ SOFTWARE.</pre>
           finish(resolve, elements.passwordInput.value);
         };
         const cancel = () => finish(reject, new PasswordPromptCancelledError());
-        const onCancelClick = () => cancel();
         const onDialogCancel = (event) => {
           event.preventDefault();
           cancel();
         };
 
         elements.passwordForm.addEventListener("submit", onSubmit);
-        elements.passwordCancelButton.addEventListener("click", onCancelClick);
+        elements.passwordCancelButton.addEventListener("click", cancel);
         elements.passwordDialog.addEventListener("cancel", onDialogCancel);
         if (!elements.passwordDialog.open) elements.passwordDialog.showModal();
         requestAnimationFrame(() => elements.passwordInput.focus());
@@ -6990,9 +6907,7 @@ SOFTWARE.</pre>
       state.documents.set(docId, source);
       try {
         const image = await decodeImageRenderable(source);
-        source.imageWidth = image.width || image.naturalWidth;
-        source.imageHeight = image.height || image.naturalHeight;
-        if (!source.imageWidth || !source.imageHeight) throw new Error(t("loadFailed"));
+        if (!(image.width || image.naturalWidth) || !(image.height || image.naturalHeight)) throw new Error(t("loadFailed"));
         await normalizeMirroredImageForExport(source);
       } catch (error) {
         state.documents.delete(docId);
@@ -7015,9 +6930,7 @@ SOFTWARE.</pre>
         kind: "pptx",
         name: file.name,
         size: file.size,
-        buffer,
-        presentation,
-        pageCount: slideCount
+        presentation
       });
       for (let pageIndex = 0; pageIndex < slideCount; pageIndex++) {
         state.pages.push({ id: makeId(), docId, pageIndex, rotation: 0 });
@@ -7076,8 +6989,7 @@ SOFTWARE.</pre>
             size: file.size,
             buffer,
             pdfjsDoc,
-            unsavedFeatures,
-            pageCount: pdfjsDoc.numPages
+            unsavedFeatures
           });
 
           for (let pageIndex = 0; pageIndex < pdfjsDoc.numPages; pageIndex++) {
@@ -7253,12 +7165,6 @@ SOFTWARE.</pre>
 
     async function rasterizePptxElement(element, width, height) {
       const clone = await preparePptxCloneForRaster(element);
-      clone.style.transform = "none";
-      clone.style.position = "relative";
-      clone.style.left = "0";
-      clone.style.top = "0";
-      clone.style.width = `${width}px`;
-      clone.style.height = `${height}px`;
       const serialized = new XMLSerializer().serializeToString(clone);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * PPTX_RASTER_SCALE}" height="${height * PPTX_RASTER_SCALE}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden;background:white">${serialized}</div></foreignObject></svg>`;
 
@@ -7282,11 +7188,7 @@ SOFTWARE.</pre>
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise((resolve, reject) => {
-        try {
-          canvas.toBlob((value) => value ? resolve(value) : reject(new Error(t("pptxExportFailed"))), "image/jpeg", 0.92);
-        } catch (error) {
-          reject(error);
-        }
+        canvas.toBlob((value) => value ? resolve(value) : reject(new Error(t("pptxExportFailed"))), "image/jpeg", 0.92);
       });
       return new Uint8Array(await blob.arrayBuffer());
     }
@@ -7318,7 +7220,6 @@ SOFTWARE.</pre>
             x: segmentRect.left - rootRect.left,
             y: segmentRect.top - rootRect.top,
             width: segmentRect.width,
-            height: segmentRect.height,
             fontSize: parseFloat(style.fontSize) || Math.max(8, segmentRect.height * 0.8)
           });
           segmentStart = end;
@@ -7400,21 +7301,21 @@ SOFTWARE.</pre>
       const { beginText, endText, setFontAndSize, setTextMatrix, showText, PDFHexString } = PDFLib;
       for (const line of lines) {
         const chars = Array.from(line.text);
+        const size = Math.max(1, line.fontSize * PPTX_POINT_SCALE);
+        const advance = line.width * PPTX_POINT_SCALE / chars.length || size;
+        const y = pageHeight - (line.y + line.fontSize * 0.92) * PPTX_POINT_SCALE;
         let cursor = 0;
         while (cursor < chars.length) {
           const font = fonts.find((candidate) => candidate.charToCode.has(chars[cursor]));
-          if (!font) { cursor += 1; continue; }
           let end = cursor;
           let hex = "";
           while (end < chars.length && font.charToCode.has(chars[end])) {
             hex += font.charToCode.get(chars[end]).toString(16).padStart(2, "0");
             end += 1;
           }
-          const size = Math.max(1, line.fontSize * PPTX_POINT_SCALE);
-          const x = line.x * PPTX_POINT_SCALE;
-          const y = pageHeight - (line.y + line.fontSize * 0.92) * PPTX_POINT_SCALE;
+          const x = line.x * PPTX_POINT_SCALE + cursor * advance;
           page.pushOperators(
-            beginText(), setFontAndSize(font.key, size), setTextMatrix(1, 0, 0, 1, x, y),
+            beginText(), setFontAndSize(font.key, size), setTextMatrix(advance / size, 0, 0, 1, x, y),
             showText(PDFHexString.of(hex)), endText()
           );
           cursor = end;
@@ -7434,10 +7335,32 @@ SOFTWARE.</pre>
         const stroke = style.stroke === "none" ? null : pptxCssColor(style.stroke);
         if ((fill || stroke) && !pptxVectorPathIsOpaque(path, slideElement, style, fill, stroke)) return;
       }
+      if (!paths.length) return;
+      const bounds = [];
+      const textBounds = [];
+      const paintsOutsideBox = style => ["boxShadow", "textShadow", "filter", "clipPath", "maskImage", "outlineStyle"]
+        .some(key => style[key] && style[key] !== "none");
+      for (const element of [slideElement, ...slideElement.querySelectorAll("*")]) {
+        if (element.closest("defs")) continue;
+        // Effects can paint outside the reported bounds. Prefer the composited raster.
+        if (paintsOutsideBox(getComputedStyle(element))) return;
+        bounds.push([element, element.getBoundingClientRect()]);
+        for (const child of element.childNodes) {
+          if (child.nodeType !== 3 || !child.nodeValue?.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(child);
+          textBounds.push(...range.getClientRects());
+        }
+      }
+      const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const contains = (outer, inner) => outer.left <= inner.left && outer.top <= inner.top &&
+        outer.right >= inner.right && outer.bottom >= inner.bottom;
       for (const path of paths) {
         const svg = path.closest("svg");
         if (!svg || path.closest("defs") || path.hasAttribute("transform") || path.closest("g[transform]")) continue;
-        if (svg.querySelector("linearGradient,radialGradient,pattern,filter,mask,clipPath,image,foreignObject,text")) continue;
+        if (svg.querySelector("linearGradient,radialGradient,pattern,filter,mask,clipPath,image,foreignObject,text,use")) continue;
+        // Repainting an isolated path is safe; repainting a whole stack of overlapping graphics is not.
+        if (svg.children.length !== 1 || svg.children[0] !== path) continue;
         const viewBox = svg.viewBox?.baseVal;
         const rect = svg.getBoundingClientRect();
         if (!viewBox?.width || !viewBox?.height || !rect.width || !rect.height) continue;
@@ -7450,6 +7373,24 @@ SOFTWARE.</pre>
         if (!fill && !stroke) continue;
         if (!pptxVectorPathIsOpaque(path, slideElement, style, fill, stroke)) continue;
         const borderWidthPx = parseFloat(style.strokeWidth) || 0;
+        const pad = stroke ? borderWidthPx * Math.max(1, Number(style.strokeMiterlimit) || 4) * scaleX / 2 : 0;
+        const pathBox = path.getBoundingClientRect();
+        const painted = { left: pathBox.left - pad, right: pathBox.right + pad, top: pathBox.top - pad, bottom: pathBox.bottom + pad };
+        if (!contains(rect, painted) || !contains(rootRect, painted)) continue;
+        const ancestors = new Set();
+        let unsupported = false;
+        for (let element = path; element; element = element.parentElement) {
+          ancestors.add(element);
+          const computed = getComputedStyle(element);
+          if ((computed.transform && computed.transform !== "none") || computed.visibility === "hidden" ||
+              computed.display === "none" || (element !== path && !contains(element.getBoundingClientRect(), painted))) {
+            unsupported = true;
+            break;
+          }
+          if (element === slideElement) break;
+        }
+        if (unsupported || textBounds.some(box => overlaps(painted, box)) ||
+            bounds.some(([element, box]) => !ancestors.has(element) && overlaps(painted, box))) continue;
         try {
           page.drawSvgPath(path.getAttribute("d"), {
             x: (rect.left - rootRect.left - viewBox.x * scaleX) * PPTX_POINT_SCALE,
@@ -7937,8 +7878,7 @@ SOFTWARE.</pre>
     function createPdfNavigation() {
       const { PDFArray, PDFDict, PDFHexString, PDFName, PDFNull, PDFNumber, PDFRef, PDFString } = PDFLib;
       const name = PDFName.of;
-      const lookup = (context, value) => context.lookup(value);
-      const read = (context, dict, key) => lookup(context, dict?.get(name(key)));
+      const read = (context, dict, key) => context.lookup(dict?.get(name(key)));
       const text = value => value instanceof PDFString || value instanceof PDFHexString || value instanceof PDFName ? value.decodeText() : null;
       const number = value => value instanceof PDFNumber && Number.isFinite(value.asNumber()) ? value.asNumber() : null;
       // PDF objects can be shared between split parts by the existing source cache.
@@ -7964,7 +7904,7 @@ SOFTWARE.</pre>
             const entries = read(source.context, node, "Annots");
             if (!(entries instanceof PDFArray)) continue;
             const refs = entries.asArray();
-            const other = refs.filter(ref => !isLink(source.context, lookup(source.context, ref)));
+            const other = refs.filter(ref => !isLink(source.context, source.context.lookup(ref)));
             if (other.length === refs.length) continue;
             restored.push([node, node.get(key)]);
             if (other.length) node.set(key, source.context.obj(other));
@@ -7993,12 +7933,12 @@ SOFTWARE.</pre>
           const entries = read(context, node, "Names");
           if (entries instanceof PDFArray) {
             for (let i = 0; i + 1 < entries.size(); i += 2) {
-              const key = text(lookup(context, entries.get(i)));
+              const key = text(context.lookup(entries.get(i)));
               if (key !== null) result.set(key, entries.get(i + 1));
             }
           }
           const kids = read(context, node, "Kids");
-          if (kids instanceof PDFArray) for (const ref of kids.asArray()) stack.push(lookup(context, ref));
+          if (kids instanceof PDFArray) for (const ref of kids.asArray()) stack.push(context.lookup(ref));
         }
         return result;
       }
@@ -8006,12 +7946,12 @@ SOFTWARE.</pre>
       function localTarget(source, raw, firstCopies, current, normalized) {
         const { context } = source;
         const index = sourceIndex(source);
-        let dest = lookup(context, raw);
+        let dest = context.lookup(raw);
         for (let depth = 0; depth < 8 && dest && !(dest instanceof PDFArray); depth++) {
           if (dest instanceof PDFDict) dest = read(context, dest, "D");
           else {
             const key = text(dest);
-            dest = key === null ? null : lookup(context, namedDestinations(source).get(key));
+            dest = key === null ? null : context.lookup(namedDestinations(source).get(key));
           }
         }
         if (!(dest instanceof PDFArray) || !dest.size()) return null;
@@ -8023,11 +7963,11 @@ SOFTWARE.</pre>
         if (!page) return null;
         const fit = [page.ref, name("Fit")];
         if (normalized) return fit; // Old coordinates no longer describe the fitted paper.
-        const mode = lookup(context, dest.get(1));
+        const mode = context.lookup(dest.get(1));
         const modeText = mode instanceof PDFName ? text(mode) : "";
         const arity = new Map([["XYZ",3],["Fit",0],["FitH",1],["FitV",1],["FitR",4],["FitB",0],["FitBH",1],["FitBV",1]]).get(modeText);
         if (arity === undefined || dest.size() !== arity + 2) return fit;
-        const params = dest.asArray().slice(2).map(value => lookup(context, value));
+        const params = dest.asArray().slice(2).map(value => context.lookup(value));
         if (params.some(value => number(value) === null && (value !== PDFNull || modeText === "FitR"))) return fit;
         return [page.ref, name(modeText), ...params.map(value => value === PDFNull ? PDFNull : PDFNumber.of(number(value)))];
       }
@@ -8063,7 +8003,7 @@ SOFTWARE.</pre>
         const { context } = source;
         const raw = read(context, annotation, "Rect");
         if (!(raw instanceof PDFArray) || raw.size() !== 4) return null;
-        let [x1, y1, x2, y2] = raw.asArray().map(value => number(lookup(context, value)));
+        let [x1, y1, x2, y2] = raw.asArray().map(value => number(context.lookup(value)));
         if ([x1, y1, x2, y2].includes(null)) return null;
         if (normalized) {
           const view = getPdfPageView(entry.before);
@@ -8093,7 +8033,7 @@ SOFTWARE.</pre>
           if (!(annotations instanceof PDFArray)) continue;
           for (const ref of annotations.asArray()) {
             try {
-              const annotation = lookup(context, ref);
+              const annotation = context.lookup(ref);
               if (!isLink(context, annotation)) continue;
               const action = navigationAction(source, annotation, firstCopies, entry, normalized);
               const rect = action && annotationRect(source, annotation, entry, normalized);
@@ -8101,7 +8041,7 @@ SOFTWARE.</pre>
               const originalBorder = read(context, annotation, "Border");
               const borderStyle = read(context, annotation, "BS");
               const width = borderStyle instanceof PDFDict ? number(read(context, borderStyle, "W")) : null;
-              const border = originalBorder instanceof PDFArray ? originalBorder.asArray().slice(0,3).map(value => number(lookup(context, value))) : [];
+              const border = originalBorder instanceof PDFArray ? originalBorder.asArray().slice(0,3).map(value => number(context.lookup(value))) : [];
               entry.page.node.addAnnot(output.context.register(output.context.obj({
                 Type: "Annot", Subtype: "Link", Rect: rect,
                 Border: width !== null ? [0,0,Math.max(0,width)] : border.length === 3 && border.every(value => value !== null && value >= 0) ? border : [0,0,0],
@@ -8127,7 +8067,7 @@ SOFTWARE.</pre>
               const title = text(read(context, node, "Title"));
               const action = navigationAction(source, node, firstCopies, null, normalized);
               const color = read(context, node, "C");
-              const components = color instanceof PDFArray && color.size() === 3 ? color.asArray().map(x => number(lookup(context,x))) : null;
+              const components = color instanceof PDFArray && color.size() === 3 ? color.asArray().map(x => number(context.lookup(x))) : null;
               if (title && (action || children.length)) entries.push({
                 title, action, children,
                 expanded: (number(read(context,node,"Count")) ?? 0) >= 0,
@@ -8344,7 +8284,6 @@ SOFTWARE.</pre>
         const compressionBefore = bytes.length;
         if (compressImages) {
           // The first save flushes pending image embeds and supplies an exact baseline and fallback.
-          const before = bytes.length;
           elements.busyTitle.textContent = t("compressingImages");
           elements.busyDetail.textContent = "";
           try {
@@ -8353,11 +8292,11 @@ SOFTWARE.</pre>
           } catch (error) { console.warn("Optional image compression skipped", error); }
           // Stopping also ends the optional step above. Do not continue with the uncompressed PDF.
           await checkpoint(0.95);
-          if (bytes.length < before) {
-            const precise = formatBytes(before) === formatBytes(bytes.length);
+          if (bytes.length < compressionBefore) {
+            const precise = formatBytes(compressionBefore) === formatBytes(bytes.length);
             const sizeLabel = size => precise ? size.toLocaleString() + " B" : formatBytes(size);
             compressionMessage = t(protectOutput ? "compressionResultEncrypted" : "compressionResult",
-              { before: sizeLabel(before), after: sizeLabel(bytes.length) });
+              { before: sizeLabel(compressionBefore), after: sizeLabel(bytes.length) });
           } else {
             compressionMessage = t("compressionNoSavings");
           }
@@ -8665,7 +8604,7 @@ SOFTWARE.</pre>
       $("#splitBoundaries").replaceChildren();
       adjustBreaks.hidden = true;
       $("#splitOnePageButton").setAttribute("aria-pressed", "false");
-      $("#splitSummary").textContent = $("#splitHint").textContent = "";
+      $("#splitResult").textContent = $("#splitSummary").textContent = $("#splitHint").textContent = "";
       if (method !== "manual") {
         splitDraft.starts.clear();
         splitDraft.titles = new Map();
@@ -8918,16 +8857,7 @@ SOFTWARE.</pre>
       return preview;
     }
 
-    function getDropIndex(clientX, clientY, movingIds) {
-      const candidates = Array.from(elements.pagesGrid.querySelectorAll(".page-card"))
-        .filter((card) => !movingIds.has(card.dataset.pageId))
-        .map((card, index) => ({ card, index, rect: card.getBoundingClientRect() }));
-
-      elements.pagesGrid.querySelectorAll(".drop-before, .drop-after").forEach((card) => {
-        card.classList.remove("drop-before", "drop-after");
-      });
-      if (!candidates.length) return 0;
-
+    function groupDropRows(candidates) {
       const rows = [];
       for (const candidate of candidates) {
         let row = rows.find((item) => Math.abs(item.top - candidate.rect.top) < 12);
@@ -8940,6 +8870,20 @@ SOFTWARE.</pre>
       }
       rows.sort((a, b) => a.top - b.top);
       rows.forEach((row) => row.items.sort((a, b) => a.rect.left - b.rect.left));
+      return rows;
+    }
+
+    function getDropIndex(clientX, clientY, movingIds) {
+      const candidates = Array.from(elements.pagesGrid.querySelectorAll(".page-card"))
+        .filter((card) => !movingIds.has(card.dataset.pageId))
+        .map((card, index) => ({ card, index, rect: card.getBoundingClientRect() }));
+
+      elements.pagesGrid.querySelectorAll(".drop-before, .drop-after").forEach((card) => {
+        card.classList.remove("drop-before", "drop-after");
+      });
+      if (!candidates.length) return 0;
+
+      const rows = groupDropRows(candidates);
 
       let selectedRow = rows[0];
       if (clientY <= rows[0].top) {
@@ -8975,6 +8919,7 @@ SOFTWARE.</pre>
       const x = clientX - pointerDrag.offsetX;
       const y = clientY - pointerDrag.offsetY;
       pointerDrag.preview.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) rotate(.45deg) scale(1.012)`;
+      if (!pointerDrag.moved) return;
 
       const previousTimestamp = pointerDrag.lastFrameTimestamp || timestamp;
       const elapsedSeconds = Math.min(.034, Math.max(.001, (timestamp - previousTimestamp) / 1000));
@@ -9043,6 +8988,8 @@ SOFTWARE.</pre>
       pointerDrag.dropIndex = initialDropIndex;
       pointerDrag.preview = createPointerDragPreview(card, movingIds.size);
       pointerDrag.latestPoint = { clientX: event.clientX, clientY: event.clientY };
+      pointerDrag.activationPoint = pointerDrag.latestPoint;
+      pointerDrag.moved = pointerDrag.pointerType !== "touch";
       document.documentElement.classList.add("is-sorting");
       document.body.classList.add("is-sorting");
       if (pointerDrag.pointerType === "touch") document.body.classList.add("is-touch-sorting");
@@ -9058,6 +9005,12 @@ SOFTWARE.</pre>
     function finishPointerDrag(event, cancelled = false) {
       if (!pointerDrag) return;
       const drag = pointerDrag;
+      const valid = drag.active && !cancelled && !state.isBusy && drag.revision === state.pageRevision;
+      if (valid && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+        drag.moved ||= Math.hypot(event.clientX - drag.activationPoint.clientX, event.clientY - drag.activationPoint.clientY) >= 4;
+        // A release can arrive before the animation frame for the last move.
+        if (drag.moved) drag.dropIndex = getDropIndex(event.clientX, event.clientY, drag.movingIds);
+      }
       pointerDrag = null;
       if (drag.activationTimer) clearTimeout(drag.activationTimer);
       if (drag.pointerType !== "touch") {
@@ -9069,7 +9022,7 @@ SOFTWARE.</pre>
       state.suppressClickUntil = Date.now() + 320;
       // A drag owns only the page revision it started with. Never let a late
       // pointer-up restore pages or metadata replaced by an intervening edit.
-      if (cancelled || state.isBusy || drag.revision !== state.pageRevision) {
+      if (!valid || !drag.moved) {
         renderGrid();
         return;
       }
@@ -9185,6 +9138,7 @@ SOFTWARE.</pre>
         if (distance >= TOUCH_SCROLL_CANCEL_DISTANCE) cancelPointerDrag();
         return; // Quick swipes remain native page scrolling.
       }
+      pointerDrag.moved ||= Math.hypot(touch.clientX - pointerDrag.activationPoint.clientX, touch.clientY - pointerDrag.activationPoint.clientY) >= 4;
       event.preventDefault();
       requestPointerDragFrame();
     }, { passive: false });
@@ -9197,11 +9151,7 @@ SOFTWARE.</pre>
       if (!pointerDrag || pointerDrag.pointerType !== "touch") return;
       const touch = Array.from(event.changedTouches).find(item => item.identifier === pointerDrag.pointerId);
       if (!touch) return;
-      if (pointerDrag.active) {
-        if (event.cancelable) event.preventDefault();
-        // A fast release can precede the frame queued by the last touchmove.
-        pointerDrag.dropIndex = getDropIndex(touch.clientX, touch.clientY, pointerDrag.movingIds);
-      }
+      if (pointerDrag.active && event.cancelable) event.preventDefault();
       finishPointerDrag(touch, false);
     }, { capture: true, passive: false });
 
@@ -9218,16 +9168,6 @@ SOFTWARE.</pre>
       const activeTouchDrag = pointerDrag?.active && pointerDrag.pointerType === "touch";
       if (activeTouchDrag || event.target.closest(".page-card")) event.preventDefault();
     }, true);
-
-    elements.pagesGrid.addEventListener("pointerup", (event) => {
-      if (!pointerDrag || pointerDrag.pointerType === "touch" || event.pointerId !== pointerDrag.pointerId) return;
-      finishPointerDrag(event, false);
-    });
-
-    elements.pagesGrid.addEventListener("pointercancel", (event) => {
-      if (!pointerDrag || pointerDrag.pointerType === "touch" || event.pointerId !== pointerDrag.pointerId) return;
-      finishPointerDrag(event, true);
-    });
 
     // Window-level endings also clean up mouse/pen drags outside the grid.
     // Touch endings are handled above by their own identifier and lifecycle.
@@ -9804,7 +9744,7 @@ SOFTWARE.</pre>
       updateUiState();
     });
     $("#paperSizeCancel").addEventListener("click", () => $("#paperSizeDialog").close());
-    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog"), $("#pageNumberDialog"), $("#interleavePagesDialog"), batchDialog, newWorkspaceDialog]) {
+    for (const dialog of [$("#pageInsertDialog"), $("#paperSizeDialog"), $("#pageNumberDialog"), $("#interleavePagesDialog"), batchDialog, newWorkspaceDialog, elements.pageRangesDialog, elements.outputPasswordDialog]) {
       dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;
         const {left,right,top,bottom} = dialog.getBoundingClientRect();
@@ -9814,14 +9754,6 @@ SOFTWARE.</pre>
     $("#pageRangesForm").addEventListener("submit", applyPageRanges);
     elements.pageRangesInput.addEventListener("input", clearPageRangesError);
     $("#pageRangesCancel").addEventListener("click", () => elements.pageRangesDialog.close());
-    elements.pageRangesDialog.addEventListener("click", (event) => {
-      const dialog = elements.pageRangesDialog;
-      if (event.target !== dialog) return;
-      const { left, right, top, bottom } = dialog.getBoundingClientRect();
-      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-        dialog.close();
-      }
-    });
     elements.outputPasswordEnabled.addEventListener("change", () => { updateOutputPasswordFields(); showOutputPasswordError(""); });
     elements.outputPasswordInput.addEventListener("input", () => showOutputPasswordError(""));
     elements.outputPasswordVisibilityButton.addEventListener("click", () => togglePasswordVisibility(elements.outputPasswordInput, elements.outputPasswordVisibilityButton, "outputPasswordVisibilityIcon"));
@@ -9831,14 +9763,6 @@ SOFTWARE.</pre>
     elements.outputPasswordCancelButton.addEventListener("click", () => { resetOutputPasswordVisibility(); elements.outputPasswordDialog.close(); });
     elements.outputPasswordDialog.addEventListener("cancel", () => { resetOutputPasswordVisibility(); showOutputPasswordError(""); });
     elements.outputPasswordDialog.addEventListener("close", resetOutputPasswordVisibility);
-    elements.outputPasswordDialog.addEventListener("click", (event) => {
-      const dialog = elements.outputPasswordDialog;
-      if (event.target !== dialog) return;
-      const { left, right, top, bottom } = dialog.getBoundingClientRect();
-      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-        dialog.close();
-      }
-    });
 
     elements.deleteConfirmCancelButton.addEventListener("click", () => {
       pendingDeleteAction = null;
@@ -10008,6 +9932,7 @@ SOFTWARE.</pre>
     elements.helpButton.addEventListener("click", () => elements.helpDialog.showModal());
     elements.closeHelpButton.addEventListener("click", () => elements.helpDialog.close());
     elements.helpDialog.addEventListener("click", (event) => {
+      if (event.target !== elements.helpDialog) return;
       const rect = elements.helpDialog.getBoundingClientRect();
       const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
       if (outside) elements.helpDialog.close();
@@ -10071,7 +9996,6 @@ SOFTWARE.</pre>
 
 
 // mobile-enhancements: integrated
-    /* Mobile UX and live-sort enhancements injected by build-offline.ps1. */
     (() => {
       const mobileText = (ja, en) => currentLanguage === "ja" ? ja : en;
       const mobileIcon = {
@@ -10095,10 +10019,8 @@ SOFTWARE.</pre>
             return [item.dataset.pageId, {
               left: rect.left,
               top: rect.top,
-              right: rect.right,
               bottom: rect.bottom,
-              width: rect.width,
-              height: rect.height
+              width: rect.width
             }];
           }))
         };
@@ -10181,18 +10103,7 @@ SOFTWARE.</pre>
           return 0;
         }
 
-        const rows = [];
-        for (const candidate of candidates) {
-          let row = rows.find((item) => Math.abs(item.top - candidate.rect.top) < 12);
-          if (!row) {
-            row = { top: candidate.rect.top, bottom: candidate.rect.bottom, items: [] };
-            rows.push(row);
-          }
-          row.bottom = Math.max(row.bottom, candidate.rect.bottom);
-          row.items.push(candidate);
-        }
-        rows.sort((a, b) => a.top - b.top);
-        rows.forEach((row) => row.items.sort((a, b) => a.rect.left - b.rect.left));
+        const rows = groupDropRows(candidates);
 
         let insertionIndex = 0;
         if (clientY >= rows.at(-1).bottom) {
@@ -10245,28 +10156,6 @@ SOFTWARE.</pre>
         return new RegExp(`^${parts.join("\\d+")}$`).test(message);
       }
 
-      // Keep a monotonic edit revision so an old toast can never undo a newer edit.
-      let editRevision = 0;
-      const originalPushHistoryForRevision = pushHistory;
-      pushHistory = function enhancedPushHistory(snapshot) {
-        editRevision += 1;
-        return originalPushHistoryForRevision(snapshot);
-      };
-      const originalUndoForRevision = undo;
-      undo = function enhancedUndo() {
-        editRevision += 1;
-        return originalUndoForRevision();
-      };
-      const originalRedoForRevision = redo;
-      redo = function enhancedRedo() {
-        editRevision += 1;
-        return originalRedoForRevision();
-      };
-      // The desktop toolbar registered these click handlers before this enhancement
-      // was injected, so count those direct clicks explicitly as well.
-      elements.undoButton.addEventListener("click", () => { editRevision += 1; }, true);
-      elements.redoButton.addEventListener("click", () => { editRevision += 1; }, true);
-
       const originalShowToast = showToast;
 
       showToast = function enhancedShowToast(message, type = "info", duration = 4500) {
@@ -10279,7 +10168,7 @@ SOFTWARE.</pre>
         originalShowToast(message, type, undoable ? Math.max(duration, 5200) : duration);
         if (!undoable) return;
 
-        const undoRevision = editRevision;
+        const undoRevision = state.pageRevision;
         const toast = elements.toastRegion.lastElementChild;
         if (!toast || toast.querySelector(".toast-action")) return;
         toast.classList.add("undoable");
@@ -10289,7 +10178,7 @@ SOFTWARE.</pre>
         action.textContent = t("undo");
         action.addEventListener("click", () => {
           toast.remove();
-          if (editRevision !== undoRevision) {
+          if (state.pageRevision !== undoRevision) {
             showToast(mobileText("この操作はすでに古くなっています", "This undo is no longer available"), "info", 1800);
             return;
           }
@@ -10481,6 +10370,7 @@ SOFTWARE.</pre>
       });
       mobileToolsClose.addEventListener("click", () => mobileToolsDialog.close());
       mobileToolsDialog.addEventListener("click", (event) => {
+        if (event.target !== mobileToolsDialog) return;
         const rect = mobileToolsDialog.getBoundingClientRect();
         const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
         if (outside) mobileToolsDialog.close();
@@ -10939,11 +10829,6 @@ SOFTWARE.</pre>
         about.querySelectorAll('details[open]').forEach(node => { node.open = false; });
       }
       panel.addEventListener('close', resetAbout);
-      if (panel.tagName === 'DIV') {
-        new MutationObserver(() => {
-          if (!panel.getClientRects().length) resetAbout();
-        }).observe(panel, {attributes:true, attributeFilter:['hidden','class','style','aria-hidden']});
-      }
       copy.addEventListener('click', async () => {
         clearFeedback();
         const current = action;

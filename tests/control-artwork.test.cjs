@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
-const targets=process.env.PDF_ORGANIZER_HTML?[process.env.PDF_ORGANIZER_HTML]:['src/index.template.html','pdf-organizer.html'].map(p=>path.join(root,p));
+const targets = [...new Set(['src/index.template.html', 'pdf-organizer.html', process.env.PDF_ORGANIZER_HTML].filter(Boolean).map(file => path.resolve(root, file)))];
 for(const filename of targets){
  const html=fs.readFileSync(filename,'utf8'),prefix=path.relative(root,filename)+': ';
  test(prefix+'drop area has no decorative tinted background layer',()=>{
