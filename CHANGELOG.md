@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.15.5 - 2026-12-29
+
+- Keep content from excluded pages out of saved PDFs when pages are connected through form fields, actions or shared resources, and remove leftover objects after changing the paper size.
+- Preserve PDF layer visibility and draw form values that had no stored appearance.
+- Detect and remove files attached to individual pages.
+- Keep PowerPoint slide background images in exported PDFs.
+- Identify images by their contents and ignore invalid PDF page rotations.
+- Release PDF documents that are no longer needed, and use a background PDF worker when the app is opened as a local file.
+- Keep the selection when Escape cancels a drag, and discard a password that was still being applied when its dialog closed.
+
 ## 1.15.4 - 2026-12-29
 
 - Preserve PowerPoint slide stacking during PDF export, prevent stale previews from disposing the current slide, and position searchable text runs across font subsets correctly.

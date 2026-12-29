@@ -497,6 +497,18 @@ for (const filename of targets) {
       assert.equal(h.app.drag(), null, event); assert.deepEqual(order(h), [0, 1, 2, 3]); assert.equal(h.app.state.history.length, history);
     }
   });
+  test(prefix + 'Escape during a drag cancels only the drag and keeps the selection', async () => {
+    const h = await setup(filename);
+    const before = selected(h);
+    assert.ok(before.length);
+    h.app.startDrag(h.app.state.pages[1].id, 3);
+    h.key({ key: 'Escape' });
+    h.cancel('keydown');
+    assert.equal(h.app.drag(), null);
+    assert.deepEqual(selected(h), before);
+    h.key({ key: 'Escape' });
+    assert.deepEqual(selected(h), []);
+  });
   test(prefix + 'toolbar and mobile More have localized, accessible move controls', () => {
     const source = fs.readFileSync(filename, 'utf8');
     for (const [id, key] of [['moveStartButton', 'moveSelectionStart'], ['moveEndButton', 'moveSelectionEnd']]) {
@@ -605,7 +617,7 @@ for (const filename of targets) {
     const state = h.app.state;
     const docId = state.pages[0].docId;
     let disposed = 0;
-    state.documents.get(docId).pdfjsDoc.destroy = () => { disposed += 1; };
+    state.documents.get(docId).pdfjsDoc.loadingTask = { destroy: async () => { disposed += 1; } };
     h.app.selectAll();
     h.app.deleteSelected();
     assert.equal(state.pages.length, 4, 'All selected pages require confirmation');

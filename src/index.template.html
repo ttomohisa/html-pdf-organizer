@@ -2570,7 +2570,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.4</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.5</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" role="region" aria-labelledby="saveActionsTitle" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -3167,7 +3167,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.4</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.5</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">本体ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -3439,18 +3439,38 @@ body.is-sorting .page-card.drag-source {
     const pdfjsLib = await import(pdfJsBlobUrl);
     let pdfWorkerPromise = null;
     let localPdfWorker = null;
+    // Resolves to null when a direct worker cannot start, leaving PDF.js to use its own fallback.
+    async function startLocalPdfWorker() {
+      let port = null;
+      try {
+        port = new Worker(pdfjsLib.GlobalWorkerOptions.workerSrc, { type: "module" });
+        const ready = await new Promise(resolve => {
+          const timer = setTimeout(() => finish(false), 10000);
+          const onMessage = event => finish(event.data?.action === "ready" && event.data.data instanceof Uint8Array);
+          const onError = event => { event.preventDefault?.(); finish(false); };
+          function finish(result) {
+            clearTimeout(timer);
+            port.removeEventListener("message", onMessage);
+            port.removeEventListener("error", onError);
+            resolve(result);
+          }
+          port.addEventListener("message", onMessage);
+          port.addEventListener("error", onError);
+        });
+        if (ready) return new pdfjsLib.PDFWorker({ port });
+      } catch {}
+      port?.terminate();
+      return null;
+    }
     function ensurePdfWorker() {
       if (!pdfWorkerPromise) {
         pdfWorkerPromise = (async () => {
           const runtime = await gunzipBase64Text(embeddedText("vendorPdfWorkerGzipBase64"));
           const source = buildWorkerPrelude() + "\n" + runtime;
           pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
-          // On file: pages WebKit rejects a second blob import from PDF.js's worker wrapper.
+          // On file: pages PDF.js's worker wrapper fails to import the blob worker.
           // Give PDF.js the embedded worker directly and share it across local documents.
-          if (location.protocol === "file:" && navigator.vendor === "Apple Computer, Inc.") {
-            const port = new Worker(pdfjsLib.GlobalWorkerOptions.workerSrc, { type: "module" });
-            localPdfWorker = new pdfjsLib.PDFWorker({ port });
-          }
+          if (location.protocol === "file:") localPdfWorker = await startLocalPdfWorker();
         })().catch(error => { pdfWorkerPromise = null; throw error; });
       }
       return pdfWorkerPromise;
@@ -4535,8 +4555,9 @@ body.is-sorting .page-card.drag-source {
       for (const [id, source] of state.documents) {
         if (referenced.has(id)) continue;
         state.documents.delete(id);
-        if (source.pdfjsDoc?.destroy) {
-          try { Promise.resolve(source.pdfjsDoc.destroy()).catch((error) => console.warn("PDF dispose failed", error)); }
+        const loadingTask = source.pdfjsDoc?.loadingTask;
+        if (loadingTask?.destroy) {
+          try { Promise.resolve(loadingTask.destroy()).catch((error) => console.warn("PDF dispose failed", error)); }
           catch (error) { console.warn("PDF dispose failed", error); }
         }
         if (source.imageRenderablePromise) {
@@ -5325,8 +5346,10 @@ body.is-sorting .page-card.drag-source {
       elements.outputPasswordError.hidden = !message;
     }
 
+    let outputPasswordRequest = 0;
     function openOutputPasswordDialog() {
       if (state.isBusy) return;
+      outputPasswordRequest += 1;
       resetOutputPasswordVisibility();
       const available = !!globalThis.crypto?.subtle;
       elements.outputPasswordUnavailable.hidden = available;
@@ -5346,6 +5369,7 @@ body.is-sorting .page-card.drag-source {
     async function applyOutputPasswordSettings(event) {
       event.preventDefault();
       if (state.isBusy) return;
+      const request = ++outputPasswordRequest;
       const enabled = elements.outputPasswordEnabled.checked && !elements.outputPasswordEnabled.disabled;
       if (!enabled) {
         const hadPassword = outputProtection.enabled;
@@ -5372,13 +5396,17 @@ body.is-sorting .page-card.drag-source {
         elements.outputPasswordConfirmInput.select();
         return;
       }
+      // Closing or reopening the dialog while the library loads abandons this request.
+      const stale = () => request !== outputPasswordRequest || !elements.outputPasswordDialog.open;
       try {
         await ensurePdfEncrypt();
       } catch (error) {
         console.error(error);
+        if (stale()) return;
         showOutputPasswordError(error?.message || t("outputPasswordProtectionFailed"));
         return;
       }
+      if (stale()) return;
       outputProtection.enabled = true;
       outputProtection.password = password;
       elements.outputPasswordDialog.close();
@@ -6787,16 +6815,31 @@ body.is-sorting .page-card.drag-source {
       return await unlocked.save({ useObjectStreams: true });
     }
 
-    async function isPdfEncrypted(buffer) {
+    async function probePdf(buffer) {
+      let probe;
       try {
-        const probe = await PDFDocument.load(new Uint8Array(buffer.slice(0)), {
+        probe = await PDFDocument.load(new Uint8Array(buffer.slice(0)), {
           ignoreEncryption: true,
           updateMetadata: false
         });
-        return probe.isEncrypted === true;
       } catch {
-        return false;
+        return { encrypted: false, pageAttachments: false };
       }
+      const encrypted = probe.isEncrypted === true;
+      let pageAttachments = false;
+      try {
+        // PDF.js lists only document-level attachments.
+        const { PDFArray, PDFDict, PDFName } = PDFLib;
+        const annots = PDFName.of("Annots"), subtype = PDFName.of("Subtype"), attachment = PDFName.of("FileAttachment");
+        pageAttachments = probe.getPages().some(page => {
+          const entries = probe.context.lookup(page.node.get(annots));
+          return entries instanceof PDFArray && entries.asArray().some(ref => {
+            const annotation = probe.context.lookup(ref);
+            return annotation instanceof PDFDict && probe.context.lookup(annotation.get(subtype)) === attachment;
+          });
+        });
+      } catch {}
+      return { encrypted, pageAttachments };
     }
 
     // Lists what a saved copy cannot keep. An unreadable part is treated as absent, so it cannot block the import.
@@ -6857,8 +6900,9 @@ body.is-sorting .page-card.drag-source {
 
       // Check before removing a password, which rebuilds the file.
       const unsavedFeatures = await detectUnsavedFeatures(pdfjsDoc);
-      const encryptedWithoutPrompt = !passwordWasRequested && await isPdfEncrypted(buffer);
-      if (!passwordWasRequested && !encryptedWithoutPrompt) {
+      const probe = passwordWasRequested ? null : await probePdf(buffer);
+      if (probe?.pageAttachments && !unsavedFeatures.includes("attachments")) unsavedFeatures.push("attachments");
+      if (probe && !probe.encrypted) {
         return { buffer, pdfjsDoc, unsavedFeatures };
       }
 
@@ -6871,6 +6915,7 @@ body.is-sorting .page-card.drag-source {
           unlockedBytes.byteOffset,
           unlockedBytes.byteOffset + unlockedBytes.byteLength
         );
+        if (!unsavedFeatures.includes("attachments") && (await probePdf(unlockedBytes)).pageAttachments) unsavedFeatures.push("attachments");
         const unlockedTask = openTask(unlockedBuffer);
         const unlockedDoc = await unlockedTask.promise;
         return { buffer: unlockedBuffer, pdfjsDoc: unlockedDoc, unsavedFeatures };
@@ -6883,12 +6928,13 @@ body.is-sorting .page-card.drag-source {
     }
 
     async function addImageForEditing(file, buffer) {
-      const name = file.name.toLowerCase();
-      const mime = file.type === "image/png" || name.endsWith(".png")
-        ? "image/png"
-        : file.type === "image/webp" || name.endsWith(".webp")
-          ? "image/webp"
-          : "image/jpeg";
+      // Trust the file contents over its name. Other decodable formats are converted on export.
+      const head = new Uint8Array(buffer, 0, Math.min(12, buffer.byteLength));
+      const ascii = (from, to) => String.fromCharCode(...head.subarray(from, to));
+      const mime = head[0] === 0xff && head[1] === 0xd8 ? "image/jpeg"
+        : ascii(0, 8) === "\x89PNG\r\n\x1a\n" ? "image/png"
+        : ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP" ? "image/webp"
+        : "application/octet-stream";
       const exifOrientation = mime === "image/jpeg" ? getJpegExifOrientation(buffer) : 1;
       const docId = makeId();
       const source = {
@@ -7132,9 +7178,9 @@ body.is-sorting .page-card.drag-source {
         } catch (error) { console.warn("Could not inline PPTX SVG image", error); }
       }
 
-      // Tiled picture fills are represented by CSS background-image: url(blob:…). 
-      const sourceNodes = sourceElement.querySelectorAll("*");
-      const cloneNodes = clone.querySelectorAll("*");
+      // Slide backgrounds and tiled picture fills are represented by CSS background-image: url(blob:…).
+      const sourceNodes = [sourceElement, ...sourceElement.querySelectorAll("*")];
+      const cloneNodes = [clone, ...clone.querySelectorAll("*")];
       for (let index = 0; index < sourceNodes.length; index++) {
         const background = sourceNodes[index]?.style?.backgroundImage || "";
         const match = background.match(/url\(["']?(blob:[^)"']+)["']?\)/i);
@@ -7893,27 +7939,650 @@ body.is-sorting .page-card.drag-source {
       const isLink = (context, annotation) =>
         annotation instanceof PDFDict && read(context, annotation, "Subtype") === name("Link");
 
-      async function copyPages(output, source, indices) {
-        // Strip raw Link actions before copying, so an internal link cannot
-        // pull unexported source pages into the output's object graph.
-        const restored = [];
-        const key = name("Annots");
-        try {
-          for (const i of new Set(indices)) {
-            const node = source.getPage(i).node;
-            const entries = read(source.context, node, "Annots");
-            if (!(entries instanceof PDFArray)) continue;
-            const refs = entries.asArray();
-            const other = refs.filter(ref => !isLink(source.context, source.context.lookup(ref)));
-            if (other.length === refs.length) continue;
-            restored.push([node, node.get(key)]);
-            if (other.length) node.set(key, source.context.obj(other));
-            else node.delete(key);
+      const { PDFBool, PDFCatalog, PDFContentStream, PDFPage, PDFPageLeaf, PDFPageTree, PDFRawStream, PDFStream } = PDFLib;
+      const dictOf = (context, dict, key) => { const value = read(context, dict, key); return value instanceof PDFDict ? value : null; };
+      const listOf = (context, dict, key) => { const value = read(context, dict, key); return value instanceof PDFArray ? value.asArray() : []; };
+      const subtypeOf = (context, dict) => read(context, dict, "Subtype");
+      const isAttachment = (context, dict) => dict instanceof PDFDict && subtypeOf(context, dict) === name("FileAttachment");
+      const isDropped = (context, dict) => {
+        if (!(dict instanceof PDFDict)) return false;
+        if (isLink(context, dict) || isAttachment(context, dict)) return true;
+        return subtypeOf(context, dict) === name("Popup") && isAttachment(context, read(context, dict, "Parent"));
+      };
+      const blockedTypes = new Set(["Page", "Pages", "Catalog", "Outlines", "StructTreeRoot", "StructElem", "Thread", "Bead", "DPart", "DPartRoot", "EmbeddedFile"].map(type => name(type)));
+      const pageOnlyKeys = new Set(["Parent", "B", "DPart", "AF"].map(key => name(key)));
+      const resourceMaps = new Set(["XObject", "Font", "ExtGState", "ColorSpace", "Pattern", "Shading", "Properties"].map(key => name(key)));
+
+      // Per-export state, shared by repeated copies of the same source.
+      const sessions = new Map();
+      const layers = { groups: [], on: [], off: [], order: [], radio: [], locked: [], usage: [] };
+
+      function structureIndex(source) {
+        const index = sourceIndex(source);
+        if (index.structure) return index.structure;
+        const { context, catalog } = source;
+        const annotations = new Set(), fields = new Set();
+        const stack = listOf(context, dictOf(context, catalog, "AcroForm"), "Fields").slice();
+        for (const page of source.getPages()) {
+          for (const ref of listOf(context, page.node, "Annots")) {
+            const annotation = context.lookup(ref);
+            if (!(annotation instanceof PDFDict)) continue;
+            annotations.add(annotation);
+            if (subtypeOf(context, annotation) === name("Widget") && annotation.get(name("Parent"))) stack.push(annotation.get(name("Parent")));
           }
-          return await output.copyPages(source, indices);
-        } finally {
-          for (const [node, original] of restored) node.set(key, original);
         }
+        while (stack.length) {
+          const node = context.lookup(stack.pop());
+          if (!(node instanceof PDFDict) || fields.has(node) || node instanceof PDFPageLeaf) continue;
+          fields.add(node);
+          for (const kid of listOf(context, node, "Kids")) stack.push(kid);
+          if (node.get(name("Parent"))) stack.push(node.get(name("Parent")));
+        }
+        const roots = new Set([catalog, read(context, catalog, "Outlines"), read(context, catalog, "AcroForm"), read(context, catalog, "Names"), read(context, catalog, "StructTreeRoot")].filter(value => value instanceof PDFDict));
+        return index.structure = { annotations, fields, roots, names: new Map() };
+      }
+
+      function inherited(context, dict, key) {
+        const seen = new Set();
+        for (let node = dict; node instanceof PDFDict && !seen.has(node); node = read(context, node, "Parent")) {
+          seen.add(node);
+          const value = read(context, node, key);
+          if (value !== undefined && value !== PDFNull) return value;
+        }
+        return undefined;
+      }
+
+      // Collects every name a content stream mentions. Extra names only keep more resources.
+      function streamNames(context, index, stream) {
+        const known = index.names.get(stream);
+        if (known) return known;
+        let bytes;
+        if (stream instanceof PDFRawStream) {
+          const params = read(context, stream.dict, "DecodeParms");
+          for (const entry of params instanceof PDFArray ? params.asArray() : [params]) {
+            const value = context.lookup(entry);
+            if (value instanceof PDFDict && (number(read(context, value, "Predictor")) ?? 1) > 1) throw new Error("Unsupported predictor");
+          }
+          bytes = PDFLib.decodePDFRawStream(stream).decode();
+        } else if (stream instanceof PDFContentStream) bytes = stream.getUnencodedContents();
+        else throw new Error("Unsupported content stream");
+        const names = new Set();
+        const ends = byte => byte <= 32 || byte === 40 || byte === 41 || byte === 60 || byte === 62 || byte === 91 || byte === 93 || byte === 123 || byte === 125 || byte === 47 || byte === 37;
+        for (let i = bytes.indexOf(47); i >= 0; i = bytes.indexOf(47, i)) {
+          let value = "";
+          for (i++; i < bytes.length && !ends(bytes[i]) && value.length < 256; i++) {
+            if (bytes[i] === 35) {
+              const hex = String.fromCharCode(bytes[i + 1] ?? 0, bytes[i + 2] ?? 0);
+              if (/^[0-9a-fA-F]{2}$/.test(hex)) { value += String.fromCharCode(parseInt(hex, 16)); i += 2; continue; }
+            }
+            value += String.fromCharCode(bytes[i]);
+          }
+          names.add(value);
+        }
+        index.names.set(stream, names);
+        return names;
+      }
+
+      // Returns the names used by all content reachable from the exported pages, or null to keep everything.
+      function usedResourceNames(source, index, pages) {
+        const { context } = source;
+        const used = new Set(), visited = new Set();
+        const scan = stream => { for (const value of streamNames(context, index, stream)) used.add(value); };
+        const walkContent = (stream, fallback) => {
+          if (!(stream instanceof PDFStream) || visited.has(stream)) return;
+          visited.add(stream);
+          scan(stream);
+          walkResources(dictOf(context, stream.dict, "Resources") || fallback);
+        };
+        const entries = (resources, key) => dictOf(context, resources, key)?.entries() || [];
+        function walkResources(resources) {
+          if (!resources || visited.has(resources)) return;
+          visited.add(resources);
+          for (const [, ref] of entries(resources, "Pattern")) {
+            const pattern = context.lookup(ref);
+            if (pattern instanceof PDFStream) walkContent(pattern, resources);
+          }
+          for (const [, ref] of entries(resources, "ExtGState")) {
+            const state = context.lookup(ref);
+            if (state instanceof PDFDict) walkContent(read(context, dictOf(context, state, "SMask"), "G"), resources);
+          }
+          for (const [, ref] of entries(resources, "Font")) {
+            const font = context.lookup(ref);
+            if (!(font instanceof PDFDict) || visited.has(font) || subtypeOf(context, font) !== name("Type3")) continue;
+            visited.add(font);
+            for (const [, proc] of dictOf(context, font, "CharProcs")?.entries() || []) walkContent(context.lookup(proc), null);
+            walkResources(dictOf(context, font, "Resources"));
+          }
+          // Nested forms can reveal more names in the same shared dictionary.
+          const pending = entries(resources, "XObject").map(([key, ref]) => [key.decodeText(), context.lookup(ref)])
+            .filter(([, object]) => object instanceof PDFStream && subtypeOf(context, object.dict) !== name("Image"));
+          let progressed = true;
+          while (progressed) {
+            progressed = false;
+            for (const [key, object] of pending) {
+              if (!used.has(key) || visited.has(object)) continue;
+              walkContent(object, resources);
+              progressed = true;
+            }
+          }
+        }
+        try {
+          const shared = [];
+          for (const page of pages) {
+            const contents = read(context, page.node, "Contents");
+            for (const ref of contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : []) {
+              const stream = context.lookup(ref);
+              if (stream instanceof PDFStream) scan(stream);
+              else if (stream !== undefined && stream !== PDFNull) return null;
+            }
+            const resources = context.lookup(page.node.getInheritableAttribute(name("Resources")));
+            if (resources instanceof PDFDict) shared.push(resources);
+          }
+          for (const page of pages) {
+            for (const ref of listOf(context, page.node, "Annots")) {
+              const annotation = context.lookup(ref);
+              if (!(annotation instanceof PDFDict) || isDropped(context, annotation)) continue;
+              for (const [, value] of dictOf(context, annotation, "AP")?.entries() || []) {
+                const appearance = context.lookup(value);
+                if (appearance instanceof PDFStream) walkContent(appearance, null);
+                else if (appearance instanceof PDFDict) for (const [, state] of appearance.entries()) walkContent(context.lookup(state), null);
+              }
+            }
+          }
+          // A later resource dictionary may add names used in an earlier one, so repeat until stable.
+          let size = -1;
+          while (size !== used.size) {
+            size = used.size;
+            for (const item of [...visited]) if (item instanceof PDFDict) visited.delete(item);
+            for (const resources of shared) walkResources(resources);
+            for (const item of [...visited]) if (item instanceof PDFStream) walkResources(dictOf(context, item.dict, "Resources"));
+          }
+          return used;
+        } catch { return null; }
+      }
+
+      function createSession(source, exported) {
+        const pages = source.getPages();
+        const { context } = source;
+        const index = structureIndex(source);
+        const kept = new Set(), keptPages = new Set();
+        for (const i of exported) {
+          keptPages.add(pages[i].node);
+          for (const ref of listOf(context, pages[i].node, "Annots")) {
+            const annotation = context.lookup(ref);
+            if (!(annotation instanceof PDFDict) || isDropped(context, annotation)) continue;
+            kept.add(annotation);
+            if (subtypeOf(context, annotation) !== name("Widget") && !index.fields.has(annotation)) {
+              const popup = read(context, annotation, "Popup");
+              if (popup instanceof PDFDict) kept.add(popup);
+              continue;
+            }
+            for (let node = read(context, annotation, "Parent"); node instanceof PDFDict && !kept.has(node); node = read(context, node, "Parent")) kept.add(node);
+          }
+        }
+        const partial = exported.size < pages.length;
+        const used = partial ? usedResourceNames(source, index, [...exported].map(i => pages[i])) : null;
+        return { index, kept, keptPages, partial, used, firstCopies: new Map(), layerCopies: new Map() };
+      }
+
+      function isBlocked(source, session, object) {
+        const { context } = source;
+        if (object instanceof PDFStream) return blockedTypes.has(read(context, object.dict, "Type"));
+        if (!(object instanceof PDFDict)) return false;
+        if (object instanceof PDFPageLeaf || object instanceof PDFPageTree || object instanceof PDFCatalog) return true;
+        const { index, kept, keptPages, partial } = session;
+        if (index.roots.has(object) || blockedTypes.has(read(context, object, "Type"))) return true;
+        if (kept.has(object)) return false;
+        if (index.annotations.has(object) || isDropped(context, object)) return true;
+        if (partial && index.fields.has(object)) return true;
+        if (object.get(name("Pg")) && (object.get(name("S")) || object.get(name("K")) || read(context, object, "Type") === name("OBJR"))) return true;
+        if (partial && read(context, object, "Type") === name("Annot")) {
+          const owner = read(context, object, "P");
+          if (owner instanceof PDFPageLeaf && !keptPages.has(owner)) return true;
+        }
+        return false;
+      }
+
+      function isEmbeddedFiles(context, dict) {
+        const files = dictOf(context, dict, "EF");
+        return !!files && (read(context, dict, "Type") === name("Filespec") || !!dict.get(name("F")) || !!dict.get(name("UF"))) &&
+          files.entries().some(([, value]) => context.lookup(value) instanceof PDFStream);
+      }
+
+      function deadAction(source, session, action) {
+        const { context } = source;
+        if (!(action instanceof PDFDict) || read(context, action, "S") !== name("GoTo")) return false;
+        const dest = read(context, action, "D");
+        if (!(dest instanceof PDFArray) || !dest.size()) return false;
+        const target = context.lookup(dest.get(0));
+        return target instanceof PDFPageLeaf && !session.keptPages.has(target);
+      }
+
+      function createCopier(output, source, session) {
+        const { context } = source, dest = output.context;
+        const mapped = new Map(session.layerCopies);
+        const blocked = Symbol("blocked");
+        const maps = new Set(), xobjectMaps = new Set(), resourceDicts = new Set();
+        const markResources = value => {
+          const resources = context.lookup(value);
+          if (!(resources instanceof PDFDict)) return;
+          resourceDicts.add(resources);
+          for (const [key, entry] of resources.entries()) {
+            const map = context.lookup(entry);
+            if (!resourceMaps.has(key) || !(map instanceof PDFDict)) continue;
+            maps.add(map);
+            if (key === name("XObject")) xobjectMaps.add(map);
+          }
+        };
+        function copyEntries(original, copy) {
+          const isMap = maps.has(original);
+          const prune = session.used && xobjectMaps.has(original);
+          const files = !isMap && original.get(name("EF")) && isEmbeddedFiles(context, original);
+          const field = session.partial && session.kept.has(original) && (subtypeOf(context, original) === name("Widget") || session.index.fields.has(original));
+          for (const [key, value] of original.entries()) {
+            if (prune && !session.used.has(key.decodeText())) continue;
+            if (!isMap) {
+              if (files && (key === name("EF") || key === name("RF"))) continue;
+              if (key === name("AF") && !resourceDicts.has(original) && read(context, original, "AF") instanceof PDFArray) continue;
+              if (key === name("Resources")) markResources(value);
+              if (key === name("A") && session.kept.has(original) && deadAction(source, session, context.lookup(value))) continue;
+              if (key === name("Kids") && field) {
+                const kids = [];
+                for (const kid of listOf(context, original, "Kids")) {
+                  if (!session.kept.has(context.lookup(kid))) continue;
+                  const copied = copyValue(kid);
+                  if (copied !== blocked) kids.push(copied);
+                }
+                copy.set(key, dest.obj(kids));
+                continue;
+              }
+            }
+            const copied = copyValue(value);
+            if (copied !== blocked) copy.set(key, copied);
+          }
+          return copy;
+        }
+        function copyValue(value) {
+          if (mapped.has(value)) return mapped.get(value);
+          if (value instanceof PDFRef) {
+            const target = context.lookup(value);
+            if (target !== undefined && isBlocked(source, session, target)) { mapped.set(value, blocked); return blocked; }
+            const ref = dest.nextRef();
+            mapped.set(value, ref);
+            if (target !== undefined) dest.assign(ref, copyValue(target));
+            return ref;
+          }
+          if (value instanceof PDFDict) {
+            if (isBlocked(source, session, value)) return blocked;
+            const copy = value.clone(dest);
+            for (const key of copy.keys()) copy.delete(key);
+            mapped.set(value, copy);
+            return copyEntries(value, copy);
+          }
+          if (value instanceof PDFArray) {
+            const copy = PDFArray.withContext(dest);
+            mapped.set(value, copy);
+            for (const item of value.asArray()) {
+              const copied = copyValue(item);
+              copy.push(copied === blocked ? PDFNull : copied);
+            }
+            return copy;
+          }
+          if (value instanceof PDFStream) {
+            if (isBlocked(source, session, value)) return blocked;
+            const copy = value.clone(dest);
+            for (const key of copy.dict.keys()) copy.dict.delete(key);
+            mapped.set(value, copy);
+            copyEntries(value.dict, copy.dict);
+            return copy;
+          }
+          return value.clone();
+        }
+        function copyPage(node) {
+          const copy = node.clone(dest);
+          for (const key of copy.keys()) copy.delete(key);
+          mapped.set(node, copy);
+          for (const key of PDFPageLeaf.InheritableEntries.map(entry => name(entry))) {
+            if (node.get(key)) continue;
+            const value = node.getInheritableAttribute(key);
+            if (!value) continue;
+            if (key === name("Resources")) markResources(value);
+            const copied = copyValue(value);
+            if (copied !== blocked) copy.set(key, copied);
+          }
+          for (const [key, value] of node.entries()) {
+            if (pageOnlyKeys.has(key)) continue;
+            if (key === name("Annots")) {
+              const annotations = read(context, node, "Annots");
+              if (annotations instanceof PDFArray) {
+                const kept = annotations.asArray().filter(ref => !isDropped(context, context.lookup(ref))).map(copyValue).filter(ref => ref !== blocked);
+                if (kept.length || !annotations.size()) copy.set(key, dest.obj(kept));
+                continue;
+              }
+            }
+            if (key === name("Resources")) markResources(value);
+            const copied = copyValue(value);
+            if (copied !== blocked) copy.set(key, copied);
+          }
+          return copy;
+        }
+        return { mapped, copyPage, copied: ref => { const value = mapped.get(ref); return value === blocked ? undefined : value; } };
+      }
+
+      function collectLayers(output, source, session, copier) {
+        const { context, catalog } = source, dest = output.context;
+        const properties = dictOf(context, catalog, "OCProperties");
+        const config = dictOf(context, properties, "D");
+        if (!config) return;
+        const groups = new Map();
+        for (const ref of listOf(context, properties, "OCGs")) {
+          if (!(ref instanceof PDFRef) || session.layerCopies.has(ref) || groups.has(ref)) continue;
+          const copy = copier.copied(ref);
+          if (copy instanceof PDFRef && dest.lookup(copy) instanceof PDFDict) groups.set(ref, copy);
+        }
+        if (!groups.size) return;
+        const on = new Set(listOf(context, config, "ON")), off = new Set(listOf(context, config, "OFF"));
+        const baseOff = read(context, config, "BaseState") === name("OFF");
+        for (const [ref, copy] of groups) {
+          session.layerCopies.set(ref, copy);
+          layers.groups.push(copy);
+          (!off.has(ref) && (on.has(ref) || !baseOff) ? layers.on : layers.off).push(copy);
+        }
+        const remap = (value, key) => listOf(context, value, key).map(ref => groups.get(ref)).filter(Boolean);
+        const seen = new Set();
+        const order = (items, depth) => {
+          const result = [];
+          for (const item of items) {
+            if (groups.has(item)) { result.push(groups.get(item)); continue; }
+            const value = context.lookup(item);
+            if (value instanceof PDFArray && depth < 10 && !seen.has(value)) {
+              seen.add(value);
+              const nested = order(value.asArray(), depth + 1);
+              if (nested.some(entry => !(entry instanceof PDFString || entry instanceof PDFHexString))) result.push(dest.obj(nested));
+            } else if (depth && !result.length && (value instanceof PDFString || value instanceof PDFHexString)) result.push(value.clone());
+          }
+          return result;
+        };
+        layers.order.push(...order(listOf(context, config, "Order"), 0));
+        layers.locked.push(...remap(config, "Locked"));
+        for (const item of listOf(context, config, "RBGroups")) {
+          const group = context.lookup(item);
+          const refs = group instanceof PDFArray ? group.asArray().map(ref => groups.get(ref)).filter(Boolean) : [];
+          if (refs.length) layers.radio.push(dest.obj(refs));
+        }
+        for (const item of listOf(context, config, "AS")) {
+          const usage = context.lookup(item);
+          if (!(usage instanceof PDFDict)) continue;
+          const event = read(context, usage, "Event");
+          if (!(event instanceof PDFName)) continue;
+          const entry = { Event: event, Category: listOf(context, usage, "Category").map(ref => context.lookup(ref)).filter(value => value instanceof PDFName) };
+          if (usage.get(name("OCGs"))) {
+            entry.OCGs = remap(usage, "OCGs");
+            if (!entry.OCGs.length) continue;
+          }
+          layers.usage.push(dest.obj(entry));
+        }
+        const mode = read(context, config, "ListMode");
+        if (mode instanceof PDFName) layers.mode ||= mode;
+        const intent = read(context, config, "Intent");
+        if (intent instanceof PDFName) layers.intent ||= intent;
+        else if (intent instanceof PDFArray) layers.intent ||= dest.obj(intent.asArray().map(ref => context.lookup(ref)).filter(value => value instanceof PDFName));
+      }
+
+      function writeLayers(output) {
+        if (!layers.groups.length) return;
+        const config = { BaseState: "ON", ON: layers.on, OFF: layers.off };
+        if (layers.order.length) config.Order = layers.order;
+        if (layers.radio.length) config.RBGroups = layers.radio;
+        if (layers.locked.length) config.Locked = layers.locked;
+        if (layers.usage.length) config.AS = layers.usage;
+        if (layers.mode) config.ListMode = layers.mode;
+        if (layers.intent) config.Intent = layers.intent;
+        output.catalog.set(name("OCProperties"), output.context.obj({ OCGs: layers.groups, D: config }));
+      }
+
+      // The output has no AcroForm, so viewers cannot build missing field appearances later.
+      let formFont = null;
+      const fmt = value => String(Math.round(value * 1000) / 1000);
+      const toRgb = parts => {
+        if (!parts || !parts.every(part => part !== null && Number.isFinite(part))) return null;
+        const c = parts.map(part => Math.max(0, Math.min(1, part)));
+        if (c.length === 1) return [c[0], c[0], c[0]];
+        if (c.length === 3) return c;
+        if (c.length === 4) return c.slice(0, 3).map(part => 1 - Math.min(1, part + c[3]));
+        return null;
+      };
+      const fill = rgb => rgb.map(fmt).join(" ") + " rg";
+      const clean = value => value.replace(/[\t\u00a0]/g, " ").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").normalize("NFC");
+
+      function wrapLine(line, width, measure) {
+        if (measure(line) <= width) return [line];
+        const result = [];
+        let current = "";
+        for (const token of line.match(/[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]|[^\s\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+\s*|\s+/gu) || []) {
+          if (current && measure((current + token).trimEnd()) > width) { result.push(current.trimEnd()); current = ""; }
+          if (measure(token.trimEnd()) > width) {
+            for (const char of token) {
+              if (current && measure(current + char) > width) { result.push(current); current = ""; }
+              current += char;
+            }
+          } else current += token;
+        }
+        if (current || !result.length) result.push(current.trimEnd());
+        return result;
+      }
+
+      async function writeAppearance(output, source, widget, target, form, rebuild) {
+        const { context } = source, dest = output.context;
+        const type = inherited(context, widget, "FT");
+        if (type !== name("Tx") && type !== name("Ch") && type !== name("Btn")) return;
+        const flags = number(inherited(context, widget, "Ff")) ?? 0;
+        const rect = listOf(context, widget, "Rect").map(value => number(context.lookup(value)));
+        if (rect.length !== 4 || rect.includes(null)) return;
+        const boxWidth = Math.abs(rect[2] - rect[0]), boxHeight = Math.abs(rect[3] - rect[1]);
+        if (!(boxWidth > 0 && boxHeight > 0)) return;
+        const style = dictOf(context, widget, "MK");
+        const turn = (((number(read(context, style, "R")) ?? 0) % 360) + 360) % 360;
+        const rotation = turn % 90 === 0 ? turn : 0;
+        const [width, height] = rotation % 180 ? [boxHeight, boxWidth] : [boxWidth, boxHeight];
+        const matrix = { 0: [1, 0, 0, 1, 0, 0], 90: [0, 1, -1, 0, boxWidth, 0], 180: [-1, 0, 0, -1, boxWidth, boxHeight], 270: [0, -1, 1, 0, 0, boxHeight] }[rotation];
+        const color = key => toRgb(listOf(context, style, key).map(value => number(context.lookup(value))));
+        const background = color("BG"), border = color("BC");
+        const borderStyle = dictOf(context, widget, "BS");
+        const borderWidth = !border ? 0 : Math.max(0, borderStyle ? number(read(context, borderStyle, "W")) ?? 1 : number(context.lookup(listOf(context, widget, "Border")[2])) ?? 1);
+        const circle = (cx, cy, r) => {
+          const k = r * 0.5523, p = (x, y) => fmt(cx + x) + " " + fmt(cy + y);
+          return `${p(r, 0)} m ${p(r, k)} ${p(k, r)} ${p(0, r)} c ${p(-k, r)} ${p(-r, k)} ${p(-r, 0)} c ${p(-r, -k)} ${p(-k, -r)} ${p(0, -r)} c ${p(k, -r)} ${p(r, -k)} ${p(r, 0)} c h`;
+        };
+        const frame = round => {
+          const shape = inset => round ? circle(width / 2, height / 2, Math.max(0, Math.min(width, height) / 2 - inset))
+            : `${fmt(inset)} ${fmt(inset)} ${fmt(Math.max(0, width - inset * 2))} ${fmt(Math.max(0, height - inset * 2))} re`;
+          return (background ? `${fill(background)} ${shape(0)} f\n` : "") +
+            (borderWidth > 0 ? `${fmt(borderWidth)} w ${border.map(fmt).join(" ")} RG ${shape(borderWidth / 2)} S\n` : "");
+        };
+        const da = (text(inherited(context, widget, "DA")) ?? text(read(context, form, "DA")) ?? "").slice(0, 512);
+        const fixedSize = Math.max(0, Number(/(-?[\d.]+)\s+Tf/.exec(da)?.[1]) || 0);
+        let ink = [0, 0, 0];
+        for (const match of da.matchAll(/((?:-?[\d.]+\s+){1,4})(g|rg|k)(?=\s|$)/g)) ink = toRgb(match[1].trim().split(/\s+/).map(Number)) || ink;
+        const stream = (content, resources = {}) => dest.register(dest.flateStream(content, { Type: "XObject", Subtype: "Form", BBox: [0, 0, width, height], Matrix: matrix, Resources: resources }));
+        const existing = read(context, dictOf(context, widget, "AP"), "N");
+        const value = inherited(context, widget, "V");
+
+        if (type === name("Btn")) {
+          if (flags & 65536) return; // Push buttons carry no value.
+          const radio = !!(flags & 32768);
+          const states = existing instanceof PDFDict ? existing.entries() : [];
+          const state = read(context, widget, "AS");
+          let current = state instanceof PDFName ? state : value instanceof PDFName ? value : name("Off");
+          const onEntry = states.find(([key]) => key === current && key !== name("Off")) || states.find(([key]) => key !== name("Off"));
+          if (onEntry && context.lookup(onEntry[1]) instanceof PDFStream) {
+            if (!(state instanceof PDFName)) target.set(name("AS"), current === onEntry[0] ? current : name("Off"));
+            return;
+          }
+          let on = onEntry?.[0];
+          if (!on) {
+            if (radio) {
+              const kids = listOf(context, dictOf(context, widget, "Parent"), "Kids").map(kid => context.lookup(kid));
+              const position = kids.indexOf(widget);
+              if (position < 0 || !(inherited(context, widget, "Opt") instanceof PDFArray)) return;
+              on = name(String(position));
+              const option = text(context.lookup(inherited(context, widget, "Opt").get(position)));
+              if (option !== null && text(current) === option) current = on;
+            } else on = current !== name("Off") ? current : name("Yes");
+          }
+          const size = Math.min(width, height), cx = width / 2, cy = height / 2;
+          const mark = radio ? `${fill(ink)} ${circle(cx, cy, size * 0.22)} f\n`
+            : `${ink.map(fmt).join(" ")} RG ${fmt(size * 0.12)} w 1 J 1 j ${fmt(cx - size * 0.28)} ${fmt(cy)} m ${fmt(cx - size * 0.08)} ${fmt(cy - size * 0.22)} l ${fmt(cx + size * 0.3)} ${fmt(cy + size * 0.24)} l S\n`;
+          const normal = dest.obj({ Off: stream(`q\n${frame(radio)}Q`) });
+          normal.set(on, stream(`q\n${frame(radio)}${mark}Q`));
+          target.set(name("AP"), dest.obj({ N: normal }));
+          target.set(name("AS"), current === on ? on : name("Off"));
+          return;
+        }
+
+        if (!rebuild) return;
+        const isChoice = type === name("Ch");
+        if (!isChoice && flags & 8192) return; // Never draw password fields.
+        const values = (value instanceof PDFArray ? value.asArray() : [value]).map(item => text(context.lookup(item))).filter(item => item !== null);
+        const options = isChoice ? (inherited(context, widget, "Opt") instanceof PDFArray ? inherited(context, widget, "Opt").asArray() : []).map(item => {
+          const option = context.lookup(item);
+          if (option instanceof PDFArray) { const key = text(context.lookup(option.get(0))) ?? ""; return { key, label: clean(text(context.lookup(option.get(1))) ?? key) }; }
+          const key = text(option) ?? "";
+          return { key, label: clean(key) };
+        }) : [];
+        const list = isChoice && !(flags & 131072);
+        const multiline = !isChoice && !!(flags & 4096);
+        const maxLength = number(inherited(context, widget, "MaxLen")) ?? 0;
+        const comb = !isChoice && !multiline && (flags & 16777216) && maxLength > 0 && maxLength <= 1000 ? Math.floor(maxLength) : 0;
+        const align = number(inherited(context, widget, "Q") ?? read(context, form, "Q")) ?? 0;
+        let content = clean(isChoice ? options.find(option => option.key === values[0])?.label || values[0] || "" : values[0] || "");
+        content = multiline ? content.trimEnd() : content.replace(/[\r\n]+/g, " ").trimEnd();
+        const sample = list ? options.map(option => option.label).join("") : content;
+        if (value !== undefined && !values.length && !(value instanceof PDFArray)) return;
+
+        const font = formFont ||= output.embedStandardFont(PDFLib.StandardFonts.Helvetica);
+        let canvas = null, painter = null, scale = 1;
+        try { font.encodeText(sample.replace(/[\r\n]/g, "")); }
+        catch {
+          // Standard PDF fonts cannot encode scripts such as Japanese, so draw those as an image.
+          if (typeof document === "undefined") return;
+          canvas = document.createElement("canvas");
+          scale = Math.min(3, 4096 / Math.max(width, height), Math.sqrt(4e6 / (width * height)));
+          canvas.width = Math.max(1, Math.ceil(width * scale));
+          canvas.height = Math.max(1, Math.ceil(height * scale));
+          painter = canvas.getContext("2d");
+          if (!painter) return;
+        }
+        const family = "sans-serif";
+        const measure = (line, size) => {
+          if (!painter) return font.widthOfTextAtSize(line, size);
+          painter.font = `${size}px ${family}`;
+          return painter.measureText(line).width;
+        };
+        const pad = 2, inner = Math.max(1, width - pad * 2);
+        const runs = [];
+        let marks = "";
+        const place = (line, size, y) => {
+          const free = inner - measure(line, size);
+          runs.push({ line, size, y, x: pad + (align === 1 ? free / 2 : align === 2 ? free : 0) });
+        };
+        if (list) {
+          const size = fixedSize || Math.max(4, Math.min(12, (height - 1) / Math.max(1, options.length) / 1.35));
+          const step = size * 1.35, visible = Math.max(1, Math.floor(height / step));
+          const chosen = options.map((option, i) => values.includes(option.key) ? i : -1).filter(i => i >= 0);
+          const first = chosen.length ? Math.max(0, Math.min(chosen[0], chosen.at(-1) - visible + 1)) : 0;
+          for (let i = first; i < Math.min(options.length, first + visible + 1); i++) {
+            const bottom = height - (i - first + 1) * step;
+            if (chosen.includes(i)) marks += `0.6 0.757 0.855 rg 1 ${fmt(bottom)} ${fmt(width)} ${fmt(step)} re f\n`;
+            place(options[i].label.replace(/[\r\n]+/g, " "), size, bottom + size * 0.35);
+          }
+        } else if (content && multiline) {
+          const layout = size => content.split(/\r\n?|\n/).flatMap(line => wrapLine(line, inner, part => measure(part, size)));
+          let size = fixedSize || 12, lines = layout(size);
+          while (!fixedSize && size > 4 && lines.length * size * 1.2 > height - 2) { size = Math.max(4, size - 1); lines = layout(size); }
+          lines.forEach((line, i) => { const y = height - 1 - size - i * size * 1.2; if (y > -size) place(line, size, y); });
+        } else if (content) {
+          const chars = Array.from(content).slice(0, comb || undefined);
+          const unit = comb ? Math.max(...chars.map(char => measure(char, 1))) : measure(content, 1);
+          const room = comb ? width / comb : inner;
+          const size = fixedSize || Math.max(1, Math.min((height - 2) / 1.35, unit > 0 ? room / unit : Infinity));
+          const y = (height - size * 0.93) / 2 + size * 0.21;
+          if (comb) {
+            const cell = width / comb, spare = Math.max(0, comb - chars.length);
+            const offset = align === 1 ? Math.floor(spare / 2) : align === 2 ? spare : 0;
+            chars.forEach((char, i) => runs.push({ line: char, size, y, x: (offset + i) * cell + (cell - measure(char, size)) / 2 }));
+          } else place(content, size, y);
+        }
+        let body = `q\n${frame(false)}q 0 0 ${fmt(width)} ${fmt(height)} re W n\n${marks}`;
+        let resources = {};
+        if (runs.length && painter) {
+          painter.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+          painter.fillStyle = `rgb(${ink.map(part => Math.round(part * 255)).join(",")})`;
+          for (const run of runs) { painter.font = `${run.size}px ${family}`; painter.fillText(run.line, run.x, height - run.y); }
+          const image = await output.embedPng(canvas.toDataURL("image/png"));
+          resources = { XObject: { Im0: image.ref } };
+          body += `${fmt(width)} 0 0 ${fmt(height)} 0 0 cm /Im0 Do\n`;
+        } else if (runs.length) {
+          resources = { Font: { F0: font.ref } };
+          body += `BT ${fill(ink)}\n` + runs.map(run => `/F0 ${fmt(run.size)} Tf 1 0 0 1 ${fmt(run.x)} ${fmt(run.y)} Tm ${font.encodeText(run.line)} Tj\n`).join("") + "ET\n";
+        }
+        target.set(name("AP"), dest.obj({ N: stream(body + "Q Q", resources) }));
+      }
+
+      async function copyPages(output, source, indices, exported = indices) {
+        await source.flush();
+        let session = sessions.get(source);
+        if (!session) sessions.set(source, session = createSession(source, new Set(exported)));
+        const { context } = source;
+        const copier = createCopier(output, source, session);
+        // Reserve every reference first, so links between exported pages point at the real copies.
+        for (const [ref, copy] of session.firstCopies) copier.mapped.set(ref, copy);
+        const pages = indices.map(i => source.getPage(i));
+        const refs = pages.map(page => { const ref = output.context.nextRef(); copier.mapped.set(page.ref, ref); return ref; });
+        const copies = pages.map((page, i) => {
+          const node = copier.copyPage(page.node);
+          output.context.assign(refs[i], node);
+          if (!session.firstCopies.has(page.ref)) session.firstCopies.set(page.ref, refs[i]);
+          return PDFPage.of(node, refs[i], output);
+        });
+        try { collectLayers(output, source, session, copier); } catch { /* Malformed layer settings are optional. */ }
+        const form = dictOf(context, source.catalog, "AcroForm");
+        const rebuild = read(context, form, "NeedAppearances") === PDFBool.True;
+        const done = new Set();
+        for (const page of pages) {
+          for (const ref of listOf(context, page.node, "Annots")) {
+            const widget = context.lookup(ref);
+            if (!(widget instanceof PDFDict) || done.has(widget) || subtypeOf(context, widget) !== name("Widget")) continue;
+            done.add(widget);
+            const target = copier.copied(widget);
+            if (target instanceof PDFDict) {
+              try { await writeAppearance(output, source, widget, target, form, rebuild); } catch { /* Keep the original appearance. */ }
+            }
+          }
+        }
+        return copies;
+      }
+
+      // Paper normalization replaces pages; drop the objects only the replaced pages used.
+      async function removeUnusedObjects(output) {
+        await output.flush();
+        const { context } = output;
+        const reached = new Set(), seen = new Set();
+        const stack = [context.trailerInfo.Root, context.trailerInfo.Info, context.pushGraphicsStateContentStreamRef, context.popGraphicsStateContentStreamRef];
+        while (stack.length) {
+          let object = stack.pop();
+          if (object instanceof PDFRef) {
+            if (reached.has(object)) continue;
+            reached.add(object);
+            object = context.lookup(object);
+          }
+          if (object instanceof PDFStream) object = object.dict;
+          if (!(object instanceof PDFDict || object instanceof PDFArray) || seen.has(object)) continue;
+          seen.add(object);
+          if (object instanceof PDFArray) for (const item of object.asArray()) stack.push(item);
+          else for (const [, item] of object.entries()) stack.push(item);
+        }
+        for (const [ref] of context.enumerateIndirectObjects()) if (!reached.has(ref)) context.delete(ref);
       }
 
       function namedDestinations(source) {
@@ -8115,6 +8784,7 @@ body.is-sorting .page-card.drag-source {
 
       function apply(output, targetPages, pdfSources, originals, normalized) {
         if (!pdfSources.size) return;
+        writeLayers(output);
         const groups = new Map(), finalPages = output.getPages();
         for (let i = 0; i < targetPages.length; i++) {
           const item = targetPages[i], source = pdfSources.get(item.docId);
@@ -8132,7 +8802,7 @@ body.is-sorting .page-card.drag-source {
         }
         try { writeOutlines(output, outlines); } catch { /* Nonessential navigation. */ }
       }
-      return {copyPages, apply};
+      return {copyPages, apply, removeUnusedObjects};
     }
 
     async function normalizeOutputPaper(output, size) {
@@ -8194,15 +8864,19 @@ body.is-sorting .page-card.drag-source {
             seen.add(item.pageIndex);
             return true;
           });
-          const firstCopies = await navigation.copyPages(output, sourceDoc, unique.map(item => item.pageIndex));
+          const exported = [...seen];
+          const firstCopies = await navigation.copyPages(output, sourceDoc, exported);
           const firstById = new Map(unique.map((item, index) => [item.id, firstCopies[index]]));
           const copiedPages = [];
           for (const item of items) {
-            copiedPages.push(firstById.get(item.id) || (await navigation.copyPages(output, sourceDoc, [item.pageIndex]))[0]);
+            copiedPages.push(firstById.get(item.id) || (await navigation.copyPages(output, sourceDoc, [item.pageIndex], exported))[0]);
           }
           copiedPages.forEach((copiedPage, index) => {
             const item = items[index];
-            const baseRotation = copiedPage.getRotation()?.angle || 0;
+            // PDF.js ignores rotations that are not multiples of 90 degrees.
+            let baseRotation = 0;
+            try { baseRotation = copiedPage.getRotation()?.angle || 0; } catch {}
+            if (baseRotation % 90 !== 0) baseRotation = 0;
             copiedPage.setRotation(degrees(normalizeRotation(baseRotation + item.rotation)));
             copiedByPageId.set(item.id, copiedPage);
           });
@@ -8278,6 +8952,7 @@ body.is-sorting .page-card.drag-source {
           }
         }
 
+        if (paperSize && paperSize !== "original") await navigation.removeUnusedObjects(output);
         let bytes = await output.save({ useObjectStreams: true });
         await checkpoint(pagesEnd);
         let compressionMessage = "";
@@ -9978,6 +10653,12 @@ body.is-sorting .page-card.drag-source {
         event.preventDefault();
         deleteSelected();
       } else if (event.key === "Escape") {
+        // Escape during a drag only cancels the drag and keeps the selection.
+        if (pointerDrag?.active) {
+          event.preventDefault();
+          finishPointerDrag(event, true);
+          return;
+        }
         clearSelection();
       }
     });
