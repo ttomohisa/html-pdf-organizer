@@ -44,7 +44,10 @@ for (const file of targets) {
       assert.deepEqual(Buffer.from(prepared.buffer),png);
       assert.deepEqual(apng,original);
     }
-    assert.throws(()=>ctx.preparePngForImport(buffer(png.subarray(0,-3))),/load failed/);
+    assert.equal(ctx.preparePngForImport(buffer(png.subarray(0,-3))).rasterize, true,
+      'a damaged end marker on a decodable still uses a fresh PNG, not the damaged bytes');
+    assert.throws(()=>ctx.preparePngForImport(buffer(animations[0].subarray(0,-3))),/load failed/);
+    assert.throws(()=>ctx.preparePngForImport(buffer(png.subarray(0,31))),/load failed/);
   });
   test(file+': PNG + APNG read little/big-endian Exif, strip orientation exactly once; JPEG keeps matching orientation',()=>{
     for(const little of [true,false]) for(let n=1;n<=8;n++) {

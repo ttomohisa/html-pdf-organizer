@@ -4642,13 +4642,14 @@ body.is-sorting .page-card.drag-source {
     // distinct from every animation frame. Preserve those chunks (and their CRCs).
     function preparePngForImport(buffer) {
       const view = new DataView(buffer);
-      let orientation = 1, offset = 8, removed = 0;
+      let orientation = 1, offset = 8, removed = 0, hasImageData = false;
       const omit = [];
       while (offset + 12 <= view.byteLength) {
         const length = view.getUint32(offset);
         const next = offset + 12 + length;
-        if (next > view.byteLength) throw new Error(t("loadFailed"));
+        if (next > view.byteLength) break;
         const type = view.getUint32(offset + 4);
+        if (type === 0x49444154) hasImageData = true; // IDAT
         let skip = type === 0x6163544c || type === 0x6663544c || type === 0x66644154; // acTL, fcTL, fdAT
         if (type === 0x65584966) { // eXIf: TIFF directly, without JPEG's Exif prefix
           orientation = readTiffOrientation(new DataView(buffer, offset + 8, length));
@@ -4668,6 +4669,10 @@ body.is-sorting .page-card.drag-source {
         still.set(source.subarray(from, offset), to);
         return { buffer: still.buffer, orientation };
       }
+      // Some older still PNGs have a damaged end marker but intact image data.
+      // If the browser can decode one, re-encode those pixels at import instead
+      // of rejecting an existing input or handing damaged bytes to the PDF writer.
+      if (hasImageData && !removed) return { buffer, orientation: 1, rasterize: true };
       throw new Error(t("loadFailed"));
     }
 
@@ -4718,8 +4723,7 @@ body.is-sorting .page-card.drag-source {
       return doc.imageRenderablePromise;
     }
 
-    async function normalizeMirroredImageForExport(doc) {
-      if (!exifOrientationIsMirrored(doc.exifOrientation)) return;
+    async function rasterizeImageForExport(doc) {
       const image = await decodeImageRenderable(doc);
       const canvas = document.createElement("canvas");
       canvas.width = image.width || image.naturalWidth;
@@ -7016,7 +7020,7 @@ body.is-sorting .page-card.drag-source {
           try { source.imageRenderablePromise = Promise.resolve(orientPngPreview(image, exifOrientation)); }
           finally { image.close?.(); }
         }
-        await normalizeMirroredImageForExport(source);
+        if (png?.rasterize || exifOrientationIsMirrored(exifOrientation)) await rasterizeImageForExport(source);
       } catch (error) {
         state.documents.delete(docId);
         throw error;

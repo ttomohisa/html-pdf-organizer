@@ -229,7 +229,7 @@ for (const filename of targets) {
     let id = 0;
     const ctx = contextWith(source, ['addImageForEditing', 'preparePngForImport', 'readTiffOrientation'], {
       state, makeId: () => String(id++), t: key => key, getJpegExifOrientation: () => 6, exifOrientationRotation: o => o === 6 ? 90 : 0,
-      decodeImageRenderable: async () => ({ width: 1, height: 1 }), normalizeMirroredImageForExport: async () => {}
+      decodeImageRenderable: async () => ({ width: 1, height: 1 }), exifOrientationIsMirrored: () => false, rasterizeImageForExport: async () => {}
     });
     const load = async (bytes, name, type) => { await ctx.addImageForEditing({ name, type, size: bytes.length }, toBuffer(Buffer.from(bytes, 'latin1'))); return [...state.documents.values()].at(-1); };
     assert.equal((await load('RIFF\0\0\0\0WEBPVP8 ', 'a.jpg', 'image/jpeg')).mime, 'image/webp');
