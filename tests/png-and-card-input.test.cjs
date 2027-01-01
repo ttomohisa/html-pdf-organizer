@@ -65,8 +65,9 @@ for (const file of targets) {
     const pick=(id,event={},remember)=>{const e={detail:1,...event};ctx.selectPage(id,ctx.isTouchCardClick(e,id,remember)?{ctrlKey:true}:e);};
     const ids=()=>Array.from(state.selected);
     pick('a',{pointerType:'touch'});pick('b',{pointerType:'touch'});assert.deepEqual(ids(),['a','b']);
-    pick('a',{}, {id:'a',type:'touch'});assert.deepEqual(ids(),['b']);
-    pick('a',{pointerType:'mouse'}, {id:'a',type:'touch'});assert.deepEqual(ids(),['a']);
+    // WebKit dispatches a compatibility click identified as mouse after touch pointerdown.
+    pick('a',{pointerType:'mouse'}, {id:'a',type:'touch'});assert.deepEqual(ids(),['b']);
+    pick('a',{pointerType:'mouse'}, {id:'a',type:'mouse'});assert.deepEqual(ids(),['a']);
     pick('c',{pointerType:'mouse',shiftKey:true});assert.deepEqual(ids(),['a','b','c']);
     pick('b',{pointerType:'pen',ctrlKey:true});assert.deepEqual(ids(),['a','c']);
     pick('d',{detail:0},{id:'d',type:'touch'});assert.deepEqual(ids(),['d']);

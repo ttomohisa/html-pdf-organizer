@@ -9997,8 +9997,8 @@ body.is-sorting .page-card.drag-source {
       }
     });
 
-    // Older browsers send a MouseEvent for a tap. Remember the pointer for this
-    // card only; an attached mouse must still replace selection on a touch device.
+    // WebKit can report a mouse click after a real touch pointerdown. Use the
+    // original pointer for this card; an attached mouse still has its own pointerdown.
     let lastCardPointer = null;
     elements.pagesGrid.addEventListener("pointerdown", event => {
       lastCardPointer = { id: event.target.closest(".page-card")?.dataset.pageId, type: event.pointerType };
@@ -10006,12 +10006,14 @@ body.is-sorting .page-card.drag-source {
 
     function isTouchCardClick(event, id, lastPointer) {
       if (event.detail === 0 || event.shiftKey || event.ctrlKey || event.metaKey) return false;
-      if (event.pointerType) return event.pointerType === "touch";
       if (lastPointer?.id === id && lastPointer.type) return lastPointer.type === "touch";
+      if (event.pointerType) return event.pointerType === "touch";
       return event.sourceCapabilities?.firesTouchEvents ?? window.matchMedia("(pointer: coarse)").matches;
     }
 
     elements.pagesGrid.addEventListener("click", (event) => {
+      const pointer = lastCardPointer;
+      lastCardPointer = null;
       if (state.isBusy || Date.now() < state.suppressClickUntil) return;
       const card = event.target.closest(".page-card");
       if (!card) return;
@@ -10034,7 +10036,7 @@ body.is-sorting .page-card.drag-source {
         if (action === "delete") deleteSelected();
         return;
       }
-      selectPage(card.dataset.pageId, isTouchCardClick(event, card.dataset.pageId, lastCardPointer)
+      selectPage(card.dataset.pageId, isTouchCardClick(event, card.dataset.pageId, pointer)
         ? { ctrlKey: true } : event);
     });
 
