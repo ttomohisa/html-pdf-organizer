@@ -44,8 +44,12 @@ for (const file of targets) {
       assert.deepEqual(Buffer.from(prepared.buffer),png);
       assert.deepEqual(apng,original);
     }
-    assert.equal(ctx.preparePngForImport(buffer(png.subarray(0,-3))).rasterize, true,
-      'a damaged end marker on a decodable still uses a fresh PNG, not the damaged bytes');
+    for(let missing=1; missing<=12; missing++) {
+      assert.deepEqual(Buffer.from(ctx.preparePngForImport(buffer(png.subarray(0,-missing))).buffer),png,
+        'only the incomplete IEND is repaired; the static image bytes stay intact');
+    }
+    const badTail=Buffer.from(png.subarray(0,-3)); badTail[badTail.length-1]^=255;
+    assert.throws(()=>ctx.preparePngForImport(buffer(badTail)),/load failed/);
     assert.throws(()=>ctx.preparePngForImport(buffer(animations[0].subarray(0,-3))),/load failed/);
     assert.throws(()=>ctx.preparePngForImport(buffer(png.subarray(0,31))),/load failed/);
   });

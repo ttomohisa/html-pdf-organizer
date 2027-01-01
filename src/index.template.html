@@ -4669,10 +4669,19 @@ body.is-sorting .page-card.drag-source {
         still.set(source.subarray(from, offset), to);
         return { buffer: still.buffer, orientation };
       }
-      // Some older still PNGs have a damaged end marker but intact image data.
-      // If the browser can decode one, re-encode those pixels at import instead
-      // of rejecting an existing input or handing damaged bytes to the PDF writer.
-      if (hasImageData && !removed) return { buffer, orientation: 1, rasterize: true };
+      // If only IEND is truncated, the pixel data is already complete. Restore
+      // the fixed end marker before decoding; some decoders paint a blank bitmap
+      // without raising an error for this otherwise readable PNG.
+      if (hasImageData && !removed) {
+        const end = Uint8Array.of(0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130);
+        const tail = new Uint8Array(buffer, offset);
+        if (tail.length < end.length && tail.every((byte, i) => byte === end[i])) {
+          const repaired = new Uint8Array(offset + end.length);
+          repaired.set(new Uint8Array(buffer, 0, offset));
+          repaired.set(end, offset);
+          return { buffer: repaired.buffer, orientation: 1 };
+        }
+      }
       throw new Error(t("loadFailed"));
     }
 
@@ -7020,7 +7029,7 @@ body.is-sorting .page-card.drag-source {
           try { source.imageRenderablePromise = Promise.resolve(orientPngPreview(image, exifOrientation)); }
           finally { image.close?.(); }
         }
-        if (png?.rasterize || exifOrientationIsMirrored(exifOrientation)) await rasterizeImageForExport(source);
+        if (exifOrientationIsMirrored(exifOrientation)) await rasterizeImageForExport(source);
       } catch (error) {
         state.documents.delete(docId);
         throw error;
