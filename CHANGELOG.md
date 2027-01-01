@@ -2,7 +2,7 @@
 
 ## 1.15.6 - 2027-01-01
 
-- Tap to select multiple pages in either orientation. Mouse and keyboard selection no longer depend on the window width.
+- Tap to select multiple pages in either orientation. Mouse clicks keep desktop selection even in narrow windows; keyboard activation retains the tap-like toggle on touch-first devices.
 - Match PNG orientation in the preview and saved PDF and import animated PNGs as their default still image.
 - Isolate GitHub Pages deployment artifacts by run attempt so a retry uses the intended upload.
 

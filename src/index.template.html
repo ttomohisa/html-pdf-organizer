@@ -10056,7 +10056,10 @@ body.is-sorting .page-card.drag-source {
       if (!card || event.target.closest("button, select")) return;
       if (event.key === " " || event.key === "Enter") {
         event.preventDefault();
-        selectPage(card.dataset.pageId, event);
+        // On a touch-first device the focused card retains its tap-like keyboard
+        // toggle. A mouse-first desktop keeps its keyboard behavior even when narrow.
+        const toggle = !event.shiftKey && window.matchMedia("(pointer: coarse)").matches;
+        selectPage(card.dataset.pageId, toggle ? { ctrlKey: true } : event);
       }
     });
 
