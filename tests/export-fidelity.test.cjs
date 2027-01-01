@@ -227,13 +227,13 @@ for (const filename of targets) {
   test(prefix + 'image format comes from the file contents', async () => {
     const state = { documents: new Map(), pages: [] };
     let id = 0;
-    const ctx = contextWith(source, ['addImageForEditing'], {
+    const ctx = contextWith(source, ['addImageForEditing', 'preparePngForImport', 'readTiffOrientation'], {
       state, makeId: () => String(id++), t: key => key, getJpegExifOrientation: () => 6, exifOrientationRotation: o => o === 6 ? 90 : 0,
-      decodeImageRenderable: async () => ({ width: 1, height: 1 }), normalizeMirroredImageForExport: async () => {}
+      decodeImageRenderable: async () => ({ width: 1, height: 1 }), exifOrientationIsMirrored: () => false, rasterizeImageForExport: async () => {}
     });
     const load = async (bytes, name, type) => { await ctx.addImageForEditing({ name, type, size: bytes.length }, toBuffer(Buffer.from(bytes, 'latin1'))); return [...state.documents.values()].at(-1); };
     assert.equal((await load('RIFF\0\0\0\0WEBPVP8 ', 'a.jpg', 'image/jpeg')).mime, 'image/webp');
-    assert.equal((await load('\x89PNG\r\n\x1a\n0000', 'a.jpg', 'image/jpeg')).exportMime, 'image/png');
+    assert.equal((await load(Buffer.from(tinyPng.split(',')[1], 'base64'), 'a.jpg', 'image/jpeg')).exportMime, 'image/png');
     const jpeg = await load('\xff\xd8\xff\xe0', 'a.png', 'image/png');
     assert.equal(jpeg.mime, 'image/jpeg');
     assert.equal(jpeg.exifRotation, 90);

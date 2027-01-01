@@ -51,7 +51,7 @@ async function save(page, selector, includeText = false) {
   }, {data: bytes.toString('base64'), includeText});
 }
 async function run(browser) {
-  const context = await browser.newContext({locale:'ja-JP', viewport:{width:1440,height:900},offline:true});
+  const context = await browser.newContext({locale:'ja-JP', viewport:{width:1440,height:900},hasTouch:true,offline:true});
   try {
     const page = await context.newPage();
     await page.goto(app);
@@ -202,17 +202,17 @@ async function run(browser) {
     for (const b of await mobileActions.all()) assert.ok(await b.isVisible(), 'All five original actions stay visible');
     for (const b of await dock.locator('.mobile-history-button').all()) assert.ok(await b.isVisible(), 'Undo and redo stay visible');
     assert.equal(await page.locator('#mobileSelectionActions').count(),0);
-    await page.locator('.page-card').first().locator('.thumb-frame').click();
+    await page.locator('.page-card').first().locator('.thumb-frame').tap();
     await count(page,6,2);
     assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), ['3','5']);
-    await page.locator('.page-card').nth(1).locator('.thumb-frame').click();
+    await page.locator('.page-card').nth(1).locator('.thumb-frame').tap();
     await count(page,6,3);
     assert.deepEqual(await page.locator('.page-card.selected .page-order').allTextContents(), ['2','3','5']);
     assert.deepEqual(await buttonGeometry(),originalGeometry,'Action positions are stable across selection changes');
     await dock.locator('.mobile-clear-selection').click();
     await count(page,6,0);
     assert.deepEqual(await buttonGeometry(),originalGeometry,'Clearing selection does not move actions');
-    await page.locator('.page-card').first().locator('.thumb-frame').click();
+    await page.locator('.page-card').first().locator('.thumb-frame').tap();
     await count(page,6,1);
     assert.deepEqual(await buttonGeometry(),originalGeometry);
     if (process.env.PDF_ORGANIZER_SCREENSHOTS) {
@@ -831,9 +831,34 @@ async function runWorkspace(browser) {
   }
 }
 
+async function runLandscapeImageImport(browser) {
+  // The mouse and touch co-exist: input, not the viewport or device, chooses the behavior.
+  const context = await browser.newContext({locale:'en-US', viewport:{width:844,height:390},hasTouch:true,offline:true});
+  try {
+    const page=await context.newPage(); await page.goto(app);
+    await page.locator('#initialDropIcon svg').waitFor();
+    const fixtures=[
+      ['oriented.png','image/png','iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAYAAACddGYaAAAAGmVYSWZNTQAqAAAACAABARIAAwAAAAEABgAAAAAAANZnS2kAAAATSURBVHicY/zAJVfPAAVMDEgAACZKAZuAG4mPAAAAAElFTkSuQmCC'],
+      ['poster.apng','image/apng','iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAYAAACddGYaAAAACGFjVEwAAAACAAAAAPONk3AAAAATSURBVHicY/zAJVfPAAVMDEgAACZKAZuAG4mPAAAAGmZjVEwAAAAAAAAAAwAAAAIAAAAAAAAAAAABAAQAADUocVIAAAAXZmRBVAAAAAF4nGNk+CDynwEKmBiQAAAuhAIHcZgqSwAAABpmY1RMAAAAAgAAAAMAAAACAAAAAAAAAAAAAQAEAADYvqK7AAAAF2ZkQVQAAAADeJxjZBD60MAABUwMSAAAIo4BhnyE3K8AAAAASUVORK5CYII=']
+    ];
+    await page.setInputFiles('#fileInput',fixtures.map(([name,mimeType,s])=>({name,mimeType,buffer:Buffer.from(s,'base64')})));
+    await count(page,2,0);
+    const thumbs=page.locator('.page-card .thumb-frame'), corner={position:{x:32,y:32}};
+    await thumbs.nth(0).tap(corner); await thumbs.nth(1).tap(corner); await count(page,2,2);
+    const sizes=await save(page,'#saveSelectedButton');
+    const wide=([w,h,rotation])=> rotation%180 ? h>w : w>h;
+    assert.deepEqual(sizes.map(wide),[false,true],'EXIF image and separate APNG poster both export at the displayed orientation');
+    await page.setViewportSize({width:320,height:640});
+    await thumbs.nth(0).click(corner); await count(page,2,1);
+    await thumbs.nth(1).click(corner); await count(page,2,1);
+    await thumbs.nth(0).click({...corner,modifiers:['Control']}); await count(page,2,2);
+  } finally { await context.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({headless:true, executablePath: process.env.PDF_ORGANIZER_CHROMIUM || undefined});
   try {
+    await runLandscapeImageImport(browser);
     await runWorkspace(browser);
     await runFileReorder(browser);
     await runPageSearch(browser);

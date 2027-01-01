@@ -2570,7 +2570,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.5</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.6</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" role="region" aria-labelledby="saveActionsTitle" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -2622,7 +2622,7 @@ body.is-sorting .page-card.drag-source {
 
   <div id="pptxExportSandbox" aria-hidden="true"></div>
 
-  <input class="sr-only" id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pdf,.jpg,.jpeg,.png,.webp,.pptx" multiple hidden>
+  <input class="sr-only" id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/apng,image/webp,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pdf,.jpg,.jpeg,.png,.apng,.webp,.pptx" multiple hidden>
 
   <div class="busy-overlay" id="busyOverlay" hidden role="status" aria-live="assertive">
     <div class="busy-card">
@@ -3156,6 +3156,7 @@ body.is-sorting .page-card.drag-source {
         <li data-i18n="limitPassword">元のパスワードは引き継ぎません。保護するには「保存設定」で新しいパスワードを指定します（AES-256）。パスワードを指定して分割保存すると、各PDFが保護されます。ZIP自体は暗号化されません。</li>
         <li data-i18n="limitMetadata">添付ファイルとフォームは、保存したPDFに引き継がれません。該当するPDFを開くと一覧の上に表示します。未対応のしおりも残らないことがあります。</li>
         <li data-i18n="limitSignature">電子署名の付いたPDFを編集すると、署名は無効になります。</li>
+        <li data-i18n="limitApng">アニメーションPNGは静止画1枚として取り込みます。</li>
         <li data-i18n="limitPptx">PowerPointはフォントや図形などの見た目が元ファイルと異なる場合があります。</li>
         <li data-i18n="limitMemory">ページ数が多いPDFや大きな画像は、端末のメモリが足りず処理できないことがあります。</li>
       </ul>
@@ -3167,7 +3168,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.5</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.6</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">本体ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -4026,6 +4027,7 @@ body.is-sorting .page-card.drag-source {
         limitPassword: "元のパスワードは引き継ぎません。保護するには「保存設定」で新しいパスワードを指定します（AES-256）。パスワードを指定して分割保存すると、各PDFが保護されます。ZIP自体は暗号化されません。",
         limitMetadata: "添付ファイルとフォームは、保存したPDFに引き継がれません。該当するPDFを開くと一覧の上に表示します。未対応のしおりも残らないことがあります。",
         limitSignature: "電子署名の付いたPDFを編集すると、署名は無効になります。",
+        limitApng: "アニメーションPNGは静止画1枚として取り込みます。",
         limitPptx: "PowerPointはフォントや図形などの見た目が元ファイルと異なる場合があります。",
         limitMemory: "ページ数が多いPDFや大きな画像は、端末のメモリが足りず処理できないことがあります。",
         aboutLibraries: "使用ライブラリ",
@@ -4418,6 +4420,7 @@ body.is-sorting .page-card.drag-source {
         limitPassword: "The original PDF password does not carry over. Set a password in Save settings to protect the output with AES-256. For split downloads, this protects each PDF, not the ZIP.",
         limitMetadata: "Attachments and working form fields do not carry over to the saved PDF. A notice above the page list shows when a file has them. Unsupported bookmarks may also be missing.",
         limitSignature: "Editing a digitally signed PDF invalidates the signature.",
+        limitApng: "Animated PNGs are imported as one still image.",
         limitPptx: "PowerPoint fonts, shapes, and other visual details may differ from the original.",
         limitMemory: "Large PDFs and images can exceed your device’s available memory.",
         aboutLibraries: "Libraries used",
@@ -4532,7 +4535,7 @@ body.is-sorting .page-card.drag-source {
     const isImageFile = (file) => {
       if (!file) return false;
       const name = file.name.toLowerCase();
-      return file.type === "image/jpeg" || file.type === "image/png" || file.type === "image/webp" || /\.(jpe?g|png|webp)$/.test(name);
+      return file.type === "image/jpeg" || file.type === "image/png" || file.type === "image/apng" || file.type === "image/webp" || /\.(jpe?g|a?png|webp)$/.test(name);
     };
     const isPptxFile = (file) => {
       if (!file) return false;
@@ -4597,6 +4600,22 @@ body.is-sorting .page-card.drag-source {
       return { x: (pageWidth - width) / 2, y: (pageHeight - height) / 2, width, height };
     }
 
+    function readTiffOrientation(view) {
+      if (view.byteLength < 8) return 1;
+      const little = view.getUint16(0) === 0x4949;
+      if ((!little && view.getUint16(0) !== 0x4d4d) || view.getUint16(2, little) !== 42) return 1;
+      const ifd = view.getUint32(4, little);
+      if (ifd < 8 || ifd + 2 > view.byteLength) return 1;
+      const count = view.getUint16(ifd, little);
+      for (let i = 0, pos = ifd + 2; i < count && pos + 12 <= view.byteLength; i++, pos += 12) {
+        if (view.getUint16(pos, little) !== 0x0112 || view.getUint16(pos + 2, little) !== 3 ||
+            view.getUint32(pos + 4, little) !== 1) continue;
+        const value = view.getUint16(pos + 8, little);
+        return value >= 1 && value <= 8 ? value : 1;
+      }
+      return 1;
+    }
+
     function getJpegExifOrientation(buffer) {
       try {
         const view = new DataView(buffer);
@@ -4611,26 +4630,76 @@ body.is-sorting .page-card.drag-source {
           if (length < 2 || offset + length > view.byteLength) break;
           if (marker === 0xe1 && length >= 10 &&
               view.getUint32(offset + 2, false) === 0x45786966 && view.getUint16(offset + 6, false) === 0) {
-            const tiff = offset + 8;
-            const little = view.getUint16(tiff, false) === 0x4949;
-            if (!little && view.getUint16(tiff, false) !== 0x4d4d) return 1;
-            if (view.getUint16(tiff + 2, little) !== 0x2a) return 1;
-            const ifd0 = tiff + view.getUint32(tiff + 4, little);
-            if (ifd0 + 2 > view.byteLength) return 1;
-            const count = view.getUint16(ifd0, little);
-            for (let i = 0; i < count; i++) {
-              const entry = ifd0 + 2 + i * 12;
-              if (entry + 12 > view.byteLength) break;
-              if (view.getUint16(entry, little) === 0x0112) {
-                const orientation = view.getUint16(entry + 8, little);
-                return orientation >= 1 && orientation <= 8 ? orientation : 1;
-              }
-            }
+            return readTiffOrientation(new DataView(buffer, offset + 8, length - 8));
           }
           offset += length;
         }
       } catch {}
       return 1;
+    }
+
+    // An APNG's ordinary IDAT chunks encode a complete still; it can be a poster
+    // distinct from every animation frame. Preserve those chunks (and their CRCs).
+    function preparePngForImport(buffer) {
+      const view = new DataView(buffer);
+      let orientation = 1, offset = 8, removed = 0, hasImageData = false;
+      const omit = [];
+      while (offset + 12 <= view.byteLength) {
+        const length = view.getUint32(offset);
+        const next = offset + 12 + length;
+        if (next > view.byteLength) break;
+        const type = view.getUint32(offset + 4);
+        if (type === 0x49444154) hasImageData = true; // IDAT
+        let skip = type === 0x6163544c || type === 0x6663544c || type === 0x66644154; // acTL, fcTL, fdAT
+        if (type === 0x65584966) { // eXIf: TIFF directly, without JPEG's Exif prefix
+          orientation = readTiffOrientation(new DataView(buffer, offset + 8, length));
+          skip = orientation !== 1; // draw this orientation ourselves, exactly once
+        }
+        if (skip) { omit.push([offset, next]); removed += next - offset; }
+        offset = next;
+        if (type !== 0x49454e44) continue; // IEND
+        if (!removed) return { buffer, orientation };
+        const source = new Uint8Array(buffer);
+        const still = new Uint8Array(offset - removed);
+        let from = 0, to = 0;
+        for (const [start, end] of omit) {
+          still.set(source.subarray(from, start), to);
+          to += start - from; from = end;
+        }
+        still.set(source.subarray(from, offset), to);
+        return { buffer: still.buffer, orientation };
+      }
+      // If only IEND is truncated, the pixel data is already complete. Restore
+      // the fixed end marker before decoding; some decoders paint a blank bitmap
+      // without raising an error for this otherwise readable PNG.
+      if (hasImageData && !removed) {
+        const end = Uint8Array.of(0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130);
+        const tail = new Uint8Array(buffer, offset);
+        if (tail.length < end.length && tail.every((byte, i) => byte === end[i])) {
+          const repaired = new Uint8Array(offset + end.length);
+          repaired.set(new Uint8Array(buffer, 0, offset));
+          repaired.set(end, offset);
+          return { buffer: repaired.buffer, orientation: 1 };
+        }
+      }
+      throw new Error(t("loadFailed"));
+    }
+
+    function orientPngPreview(image, orientation) {
+      const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
+      const canvas = document.createElement("canvas");
+      canvas.width = orientation >= 5 ? h : w;
+      canvas.height = orientation >= 5 ? w : h;
+      const transforms = {
+        2: [-1, 0, 0, 1, w, 0], 3: [-1, 0, 0, -1, w, h], 4: [1, 0, 0, -1, 0, h],
+        5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, h, 0],
+        7: [0, -1, -1, 0, h, w], 8: [0, -1, 1, 0, 0, w]
+      };
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error(t("loadFailed"));
+      context.setTransform(...transforms[orientation]);
+      context.drawImage(image, 0, 0);
+      return canvas;
     }
 
     function exifOrientationRotation(orientation) {
@@ -4663,8 +4732,7 @@ body.is-sorting .page-card.drag-source {
       return doc.imageRenderablePromise;
     }
 
-    async function normalizeMirroredImageForExport(doc) {
-      if (!exifOrientationIsMirrored(doc.exifOrientation)) return;
+    async function rasterizeImageForExport(doc) {
       const image = await decodeImageRenderable(doc);
       const canvas = document.createElement("canvas");
       canvas.width = image.width || image.naturalWidth;
@@ -6935,7 +7003,8 @@ body.is-sorting .page-card.drag-source {
         : ascii(0, 8) === "\x89PNG\r\n\x1a\n" ? "image/png"
         : ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP" ? "image/webp"
         : "application/octet-stream";
-      const exifOrientation = mime === "image/jpeg" ? getJpegExifOrientation(buffer) : 1;
+      const png = mime === "image/png" ? preparePngForImport(buffer) : null;
+      const exifOrientation = png ? png.orientation : mime === "image/jpeg" ? getJpegExifOrientation(buffer) : 1;
       const docId = makeId();
       const source = {
         id: docId,
@@ -6943,7 +7012,7 @@ body.is-sorting .page-card.drag-source {
         name: file.name,
         size: file.size,
         mime,
-        buffer,
+        buffer: png ? png.buffer : buffer,
         exifOrientation,
         exifRotation: exifOrientationRotation(exifOrientation),
         exportBuffer: null,
@@ -6954,7 +7023,13 @@ body.is-sorting .page-card.drag-source {
       try {
         const image = await decodeImageRenderable(source);
         if (!(image.width || image.naturalWidth) || !(image.height || image.naturalHeight)) throw new Error(t("loadFailed"));
-        await normalizeMirroredImageForExport(source);
+        // PNG eXIf support varies by decoder. The PNG now has unrotated pixels
+        // and no orientation hint, so the preview does not depend on the browser.
+        if (png && exifOrientation !== 1) {
+          try { source.imageRenderablePromise = Promise.resolve(orientPngPreview(image, exifOrientation)); }
+          finally { image.close?.(); }
+        }
+        if (exifOrientationIsMirrored(exifOrientation)) await rasterizeImageForExport(source);
       } catch (error) {
         state.documents.delete(docId);
         throw error;
@@ -9935,7 +10010,23 @@ body.is-sorting .page-card.drag-source {
       }
     });
 
+    // WebKit can report a mouse click after a real touch pointerdown. Use the
+    // original pointer for this card; an attached mouse still has its own pointerdown.
+    let lastCardPointer = null;
+    elements.pagesGrid.addEventListener("pointerdown", event => {
+      lastCardPointer = { id: event.target.closest(".page-card")?.dataset.pageId, type: event.pointerType };
+    }, true);
+
+    function isTouchCardClick(event, id, lastPointer) {
+      if (event.detail === 0 || event.shiftKey || event.ctrlKey || event.metaKey) return false;
+      if (lastPointer?.id === id && lastPointer.type) return lastPointer.type === "touch";
+      if (event.pointerType) return event.pointerType === "touch";
+      return event.sourceCapabilities?.firesTouchEvents ?? window.matchMedia("(pointer: coarse)").matches;
+    }
+
     elements.pagesGrid.addEventListener("click", (event) => {
+      const pointer = lastCardPointer;
+      lastCardPointer = null;
       if (state.isBusy || Date.now() < state.suppressClickUntil) return;
       const card = event.target.closest(".page-card");
       if (!card) return;
@@ -9958,7 +10049,7 @@ body.is-sorting .page-card.drag-source {
         if (action === "delete") deleteSelected();
         return;
       }
-      selectPage(card.dataset.pageId, window.matchMedia("(max-width: 760px)").matches
+      selectPage(card.dataset.pageId, isTouchCardClick(event, card.dataset.pageId, pointer)
         ? { ctrlKey: true } : event);
     });
 
@@ -9978,8 +10069,10 @@ body.is-sorting .page-card.drag-source {
       if (!card || event.target.closest("button, select")) return;
       if (event.key === " " || event.key === "Enter") {
         event.preventDefault();
-        selectPage(card.dataset.pageId, window.matchMedia("(max-width: 760px)").matches && !event.shiftKey
-          ? { ctrlKey: true } : event);
+        // On a touch-first device the focused card retains its tap-like keyboard
+        // toggle. A mouse-first desktop keeps its keyboard behavior even when narrow.
+        const toggle = !event.shiftKey && window.matchMedia("(pointer: coarse)").matches;
+        selectPage(card.dataset.pageId, toggle ? { ctrlKey: true } : event);
       }
     });
 
