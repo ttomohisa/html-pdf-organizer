@@ -53,7 +53,7 @@ Start with **Merge files**, **Split PDF**, **Search & extract**, or **Compress P
 1. Add one or more PDF, JPG, PNG, WebP, or PowerPoint (PPTX) files. You can drag and drop them together in one batch.
 2. PDF pages, images, and PowerPoint slides appear in the same card list. Drag cards to change the order.
 3. Select multiple pages and drag one selected card to move the group together. Use **Move to start** or **Move to end** under **More → Reorder** to move the group directly to an edge while keeping its current page order.
-4. On mobile, tap cards to add or remove them from the selection. Use **Clear** next to the selection count to clear all selected pages. The toolbar keeps selection, rotation, delete, undo and redo in their usual positions; additional editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
+4. Tap cards to add or remove them from the selection, in portrait or landscape. With a mouse, click one card, Ctrl/Cmd-click individual cards, or Shift-click a range. Use **Clear** next to the selection count to clear all selected pages. The toolbar keeps selection, rotation, delete, undo and redo in their usual positions; additional editing actions are under **More**. Briefly hold a card before moving it; a normal vertical swipe scrolls the page.
 5. Rotate or delete on a selected card to affect the whole selection. On an unselected card the action affects only that page. Choose `Fit`, `Fill`, or `Original Size` on individual image cards. Select two or more images to change their placement together from a selected card’s menu or **More**. Other page types are unchanged. Undo restores the original placements in one step.
 6. Check the page counts on the save buttons. If you select pages, **Save selected** becomes the primary action. **Save all** remains available. With one source file, the default filename adds `_organized.pdf` to the original name without its extension. With multiple source files, it defaults to `organized.pdf`.
 
@@ -219,6 +219,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 ## Limitations
 
 - Password-protected PDFs can be opened with the correct password. The input password is not automatically carried over to the output, so set an output password at export time if protection is still required.
+- JPEG and PNG orientation is respected in the preview and saved PDF. An animated PNG contributes one page: the file’s default still image, which can differ from the first animation frame.
 - PDF has no standard native WebP image filter, so WebP is converted locally before embedding. Alpha/lossless WebP uses PNG; opaque lossy WebP uses high-quality JPEG.
 - Editing a digitally signed PDF invalidates its signature.
 - Bookmarks and links that use unsupported actions are not carried over. Attachments are not saved. Form fields can no longer be filled in, and existing entries disappear if you standardize the paper size.

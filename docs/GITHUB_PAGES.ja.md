@@ -34,8 +34,8 @@ GitHubで次のリポジトリを作成します。
 
 次のどちらかで開始できます。
 
-- `main` ブランチへプッシュする
-- **Actions → Deploy GitHub Pages → Run workflow** を選択する
+- Pull Requestを `main` にマージする
+- 同じ内容を再公開する場合は **Actions → Deploy GitHub Pages → Run workflow** で `main` を選択する
 
 ワークフローでは次の処理が行われます。
 
@@ -58,15 +58,10 @@ https://ttomohisa.github.io/html-pdf-organizer/
 
 ## 更新の流れ
 
-通常は次のファイルを変更して `main` へプッシュするだけです。
-
-- UIや機能：`src/index.template.html`
-- 内包する依存パッケージのバージョンとパス：`versions.json`
-- 埋め込み処理：`build-offline.ps1`
-
-`main` へのプッシュごとに、Pages用HTMLが自動で再生成・公開されます。`dist/index.html` を手動でコミットする必要はありません。
-
-Pull Requestでは **Build offline HTML** がビルドと回帰テストを実行します。同じリポジトリからのPull Requestでは、認証情報が設定されていれば別のワークフローがCloudflareにプレビューを公開します。本番のPagesは `main` へのプッシュまたはPagesワークフローの手動実行で更新されます。Pull Requestを `main` にマージすると、別の **Release after merge** がマージコミットをビルド・検査し、`app.config.json` の未使用バージョンでタグとGitHub Releaseを作成して `pdf-organizer.html` を添付します。
+1. 作業ブランチで `src/index.template.html` などの対象ファイルを編集します。リリース時は `app.config.json` を未使用のバージョンに上げ、テンプレートのバージョン表示と `CHANGELOG.md` も更新します。
+2. PowerShellで `./build-offline.ps1`（Windowsでは `build-offline.bat` でも可）を実行します。リポジトリ直下で `Copy-Item dist/index.html pdf-organizer.html -Force` を実行し、続けて `node --test` を実行します（CIはNode.js 24）。
+3. 再生成したルートの `pdf-organizer.html` をソース変更と一緒にコミットし、Pull Requestを作成します。`dist/index.html` 自体はコミットしません。**Build offline HTML** がビルドと検査を行います。同じリポジトリからのPull Requestは、認証情報が設定されていればCloudflareプレビューでも確認できます。
+4. Pull Requestを `main` にマージすると、**Deploy GitHub Pages** がサイトを公開します。別の **Release after merge** はマージコミットをビルド・検査し、そのコミットに `v<バージョン>` タグを作成して、GitHub Releaseに `pdf-organizer.html` を添付します。既存タグは上書きしません。Pagesの手動再公開だけではタグもReleaseも作成されません。
 
 ## デモ版のプライバシー
 
@@ -87,6 +82,10 @@ GitHub Pages版は、ページを開くためにGitHubのサーバーからHTML�
 - `.github/workflows/deploy-pages.yml` がリポジトリに含まれているか確認します。
 - リポジトリのActionsが無効化されていないか確認します。
 - Organization配下の場合は、OrganizationのActions・Pagesポリシーも確認します。
+
+### デプロイだけ再実行したい
+
+デプロイジョブだけが失敗した場合は **Re-run failed jobs** で、検査済みのビルドを使って再公開できます。Pages用の成果物は実行回ごとに別名で作成します。ビルド成果物の保存期間（1日）が過ぎた場合は **Re-run all jobs** でビルドからやり直してください。
 
 ### ビルド時にnpm取得で失敗する
 
