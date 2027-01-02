@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.7 - 2027-01-02
+
+- Switch the bundled PDF writer from pdf-lib 1.17.1 to @cantoo/pdf-lib 2.11.1; keep the existing page-copying, form and layer handling, PDF.js password-unlock flow, and separate AES-256 output protection.
+- Keep Japanese and other non-WinAnsi form values visible by checking font coverage before regenerating missing appearances.
+- Update Playwright and Wrangler used by CI and preview deployment, and embed the new writer’s third-party notices.
+
 ## 1.15.6 - 2027-01-01
 
 - Tap to select multiple pages in either orientation. Mouse clicks keep desktop selection even in narrow windows; keyboard activation retains the tap-like toggle on touch-first devices.

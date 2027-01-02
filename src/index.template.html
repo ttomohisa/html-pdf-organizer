@@ -16,7 +16,7 @@
 
     This application uses:
     - PDF.js (Apache-2.0) https://github.com/mozilla/pdf.js
-    - pdf-lib (MIT) https://github.com/Hopding/pdf-lib
+    - @cantoo/pdf-lib (MIT) https://github.com/cantoo-scribe/pdf-lib
     - @pdfsmaller/pdf-encrypt (MIT) https://github.com/smither777/pdf-encrypt
 
     The PDF data selected by the user is processed locally in the browser.
@@ -2570,7 +2570,7 @@ body.is-sorting .page-card.drag-source {
     </section>
   </main>
 
-  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.6</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer data-bk-footer class="app-footer"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.15.7</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/html-pdf-organizer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="export-bar" id="exportBar" role="region" aria-labelledby="saveActionsTitle" hidden>
     <div class="export-paper-summary" id="exportPaperSummary" role="status" hidden></div>
@@ -3168,7 +3168,7 @@ body.is-sorting .page-card.drag-source {
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.6</dd></div>
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">1.15.7</dd></div>
           <div class="about-row"><dt data-i18n="appLicense">本体ライセンス</dt><dd>MIT License</dd></div>
           <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
         </dl>
@@ -3176,7 +3176,7 @@ body.is-sorting .page-card.drag-source {
           <h3 id="aboutLibrariesTitle" data-i18n="aboutLibraries">使用ライブラリ</h3>
           <ul>
             <li>PDF.js (Apache-2.0)</li>
-            <li>pdf-lib (MIT)</li>
+            <li>@cantoo/pdf-lib (MIT)</li>
             <li>@pdfsmaller/pdf-encrypt (MIT)</li>
             <li>@aiden0z/pptx-renderer (Apache-2.0)</li>
           </ul>
@@ -3278,14 +3278,14 @@ body.is-sorting .page-card.drag-source {
       await new Promise((resolve, reject) => {
         pdfLibScript.src = pdfLibBlobUrl;
         pdfLibScript.onload = resolve;
-        pdfLibScript.onerror = () => reject(new Error("Failed to initialize the embedded pdf-lib module."));
+        pdfLibScript.onerror = () => reject(new Error("Failed to initialize the embedded @cantoo/pdf-lib module."));
         document.head.append(pdfLibScript);
       });
     } finally {
       pdfLibScript.remove();
       URL.revokeObjectURL(pdfLibBlobUrl);
     }
-    if (!window.PDFLib) throw new Error("The embedded pdf-lib module did not expose window.PDFLib.");
+    if (!window.PDFLib) throw new Error("The embedded @cantoo/pdf-lib module did not expose window.PDFLib.");
 
     let pdfEncryptLoadPromise = null;
     async function ensurePdfEncrypt() {
@@ -6863,7 +6863,7 @@ body.is-sorting .page-card.drag-source {
       // PDF.js intentionally keeps encryption when rebuilding a PDF from a
       // single source document. Add one tiny unencrypted bridge page so the
       // rebuild is treated as a merge, then remove that bridge page with
-      // pdf-lib. The result is an ordinary unencrypted PDF used by the rest of
+      // @cantoo/pdf-lib. The result is an ordinary unencrypted PDF used by the rest of
       // the app; the password itself is never stored in application state.
       const bridgeBytes = await getUnlockBridgeBytes();
       const pageIndices = Array.from({ length: pdfjsDoc.numPages }, (_, index) => index);
@@ -7690,7 +7690,7 @@ body.is-sorting .page-card.drag-source {
       const center = view.toPdfPoint(mark.cx, mark.cy);
       const angle = view.rotation + mark.angle;
       const radians = angle * Math.PI / 180;
-      // pdf-lib rotates an image around its lower-left corner.
+      // @cantoo/pdf-lib rotates an image around its lower-left corner.
       page.drawImage(image, {
         x: center.x - (mark.width * Math.cos(radians) - mark.height * Math.sin(radians)) / 2,
         y: center.y - (mark.width * Math.sin(radians) + mark.height * Math.cos(radians)) / 2,
@@ -8537,8 +8537,9 @@ body.is-sorting .page-card.drag-source {
 
         const font = formFont ||= output.embedStandardFont(PDFLib.StandardFonts.Helvetica);
         let canvas = null, painter = null, scale = 1;
-        try { font.encodeText(sample.replace(/[\r\n]/g, "")); }
-        catch {
+        // Cantoo replaces unsupported glyphs with question marks instead of throwing.
+        const supportedCodePoints = new Set(font.getCharacterSet());
+        if (Array.from(sample.replace(/[\r\n]/g, "")).some(char => !supportedCodePoints.has(char.codePointAt(0)))) {
           // Standard PDF fonts cannot encode scripts such as Japanese, so draw those as an image.
           if (typeof document === "undefined") return;
           canvas = document.createElement("canvas");
@@ -9015,7 +9016,7 @@ body.is-sorting .page-card.drag-source {
           if (xmp instanceof PDFLib.PDFRef) output.context.delete(xmp);
           output.catalog.delete(key);
         } else {
-          output.setProducer("PDF Organizer / pdf-lib");
+          output.setProducer("PDF Organizer / @cantoo/pdf-lib");
           output.setCreator("PDF Organizer");
           output.setModificationDate(new Date());
           if (pdfMetadata?.mode === "custom") {

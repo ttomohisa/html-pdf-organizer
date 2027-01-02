@@ -81,7 +81,7 @@ async function main(){
  assert.ok(await libs.isVisible(),label+': libraries are shown inside app information');
  assert.equal((await libs.locator('h3').textContent()).trim(),language==='ja'?'使用ライブラリ':'Libraries used');
  assert.deepEqual(await libs.locator('li').allTextContents(),[
-   'PDF.js (Apache-2.0)','pdf-lib (MIT)','@pdfsmaller/pdf-encrypt (MIT)','@aiden0z/pptx-renderer (Apache-2.0)'
+   'PDF.js (Apache-2.0)','@cantoo/pdf-lib (MIT)','@pdfsmaller/pdf-encrypt (MIT)','@aiden0z/pptx-renderer (Apache-2.0)'
  ]);
  const license=page.locator('.license-details > summary');
  await license.click();
