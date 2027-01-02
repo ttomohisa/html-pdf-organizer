@@ -82,7 +82,7 @@ jobs:
       run: |
         mkdir -p "$RUNNER_TEMP/preview-control"
         cd "$RUNNER_TEMP/preview-control"
-        npm install --prefix . --ignore-scripts --no-audit --no-fund --package-lock=false wrangler@4.135.0
+        npm install --prefix . --ignore-scripts --no-audit --no-fund --package-lock=false wrangler@4.177.0
     - name: Check Cloudflare credentials
       uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
       with:
@@ -150,7 +150,7 @@ jobs:
     - name: Install pinned Playwright and browsers outside the checkout
       run: |
         tools="$RUNNER_TEMP/preview-browser"
-        npm install --prefix "$tools" --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.58.2
+        npm install --prefix "$tools" --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.66.1
         "$tools/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
     - name: Verify published HTML, controls and network activity in three browsers
       env:

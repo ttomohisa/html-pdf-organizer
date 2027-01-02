@@ -188,11 +188,18 @@ for (const filename of targets) {
     const drawn = [];
     const painter = { measureText: line => ({ width: line.length * 10 }), setTransform() {}, fillText: line => drawn.push(line) };
     const app = runtime(source, { document: { createElement: () => ({ getContext: () => painter, toDataURL: () => tinyPng }) } });
-    await app.add('a', await formDoc([{ FT: 'Tx', T: str('a'), V: PDFHexString.fromText('山田太郎') }]));
-    const out = await app.output([0]);
-    const appearance = read(out, read(out, annots(out)[0], 'AP'), 'N');
-    assert.deepEqual(drawn, ['山田太郎']);
-    assert.ok(read(out, read(out, appearance.dict, 'Resources'), 'XObject').get(n('Im0')) instanceof PDFRef);
+    for (const value of ['山田太郎', 'Élodie? 山田太郎 😀']) {
+      await app.add('a', await formDoc([{ FT: 'Tx', T: str('a'), V: PDFHexString.fromText(value) }]));
+      const out = await app.output([0]);
+      const appearance = read(out, read(out, annots(out)[0], 'AP'), 'N');
+      assert.equal(drawn.pop(), value, 'Unsupported glyphs must be drawn, not substituted');
+      assert.ok(read(out, read(out, appearance.dict, 'Resources'), 'XObject').get(n('Im0')) instanceof PDFRef);
+    }
+    await app.add('a', await formDoc([{ FT: 'Tx', T: str('a'), V: PDFHexString.fromText('Élodie?') }]));
+    const latin = await app.output([0]);
+    const appearance = read(latin, read(latin, annots(latin)[0], 'AP'), 'N');
+    assert.deepEqual(drawn, [], 'Supported accented Latin and literal question marks remain text');
+    assert.ok(read(latin, read(latin, appearance.dict, 'Resources'), 'Font').get(n('F0')) instanceof PDFRef);
   });
 
   test(prefix + 'file attachment annotations are detected and removed', async () => {

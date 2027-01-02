@@ -209,7 +209,7 @@ build-offline.bat -ForceDownload
 - `connect-src 'none'` を含むContent Security Policy
 - Main ThreadとPDF.js Workerの外部 `fetch` 拒否
 - HTML内データだけを返す仮想アセットローダー
-- Blob URLから読み込むPDF.js本体、pdf-lib、Worker
+- Blob URLから読み込むPDF.js本体、@cantoo/pdf-lib、Worker
 
 GitHub Pages版ではページを開くためのHTML配信は発生しますが、読み込んだPDFの内容はアプリから外部へ送信されません。完全にネットワークを切って使う場合は、生成済みの `dist/index.html` をローカルで開いてください。
 
@@ -234,7 +234,7 @@ HTML内の `pdf-organizer.invalid` は仮想アセット識別用の内部キー
 | --- | ---: | --- | --- |
 | PDF.js | 6.5.438 | Apache-2.0 | PDF読み込み、サムネイル、プレビュー |
 | @aiden0z/pptx-renderer | 1.4.0 | Apache-2.0 | PPTX解析、DOM/SVGプレビュー |
-| pdf-lib | 1.17.1 | MIT | ページ複製、回転、PDF生成 |
+| @cantoo/pdf-lib | 2.11.1 | MIT | ページ複製、回転、PDF生成 |
 | @pdfsmaller/pdf-encrypt | 1.2.0 | MIT | 出力PDFのAES-256パスワード保護 |
 
 ドラッグ処理は外部ライブラリを使わず、Pointer EventsとTouch Eventsで実装しています。詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を確認してください。

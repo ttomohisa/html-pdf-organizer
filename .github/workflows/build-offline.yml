@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           $testTools = Join-Path $env:RUNNER_TEMP "mobile-label-tests"
-          npm install --prefix $testTools --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.58.2
+          npm install --prefix $testTools --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.66.1
           if ($LASTEXITCODE -ne 0) { throw "Playwright installation failed." }
           $env:NODE_PATH = Join-Path $testTools "node_modules"
           & (Join-Path $testTools "node_modules/.bin/playwright.cmd") install chromium

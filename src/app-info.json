@@ -31,9 +31,14 @@
       "sha256": "461a6ef53b130d22623d3db7a8d28d68cc55c86b1e6bfa1becce803d5331a3a0"
     },
     {
-      "name": "pdf-lib 1.17.1",
+      "name": "@cantoo/pdf-lib 2.11.1",
       "file": "licenses/bundled/pdf-lib-LICENSE.md",
       "sha256": "d27c33d1aef0584515b54f3ca9bda600bfddb036bcd84e34d0f552518e328439"
+    },
+    {
+      "name": "@cantoo/pdf-lib 2.11.1 · bundled component notices",
+      "file": "licenses/bundled/cantoo-pdf-lib-components.txt",
+      "sha256": "f1178d22585f01dff72c72ebf74a4420b2e8c2d2f694ec28a5a147f7228845bf"
     },
     {
       "name": "pdfjs-dist 6.5.438 · cmaps/LICENSE",
@@ -101,8 +106,8 @@
       "sha256": "756a19bcae2ee13dec0ad50581c02b91958ccdc149b45a632694f17840c1f288"
     },
     {
-      "component": "pdf-lib 1.17.1",
-      "sha256": "a7cc1eaf12e41e612a7be581162a63b18118aefc01e90f6a1f35347b1f324a1c"
+      "component": "@cantoo/pdf-lib 2.11.1",
+      "sha256": "ac92ff4a16a1cb89779c649f627f6fad8b37ceaca87a8a1eef98fa5fd47d5fe1"
     },
     {
       "component": "pdfjs-dist 6.5.438",

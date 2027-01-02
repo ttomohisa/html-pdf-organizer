@@ -36,3 +36,24 @@ test('About license is injected from the original LICENSE into every standalone 
     assert.equal(body(read(file)), expected, file + ': full original license is HTML-encoded');
   }
 });
+
+// The About receipt must identify the actual writer and all other pinned package archives.
+test('distribution manifests match the pinned packages and source receipts', () => {
+  const versions = JSON.parse(read('versions.json'));
+  const receipts = new Map(JSON.parse(read('src/app-info.json')).sources.map(item => [item.component, item.sha256]));
+  for (const file of ['pdf-organizer.html', 'dist/index.html'].filter(file => fs.existsSync(path.join(root, file)))) {
+    const html = read(file);
+    const match = html.match(/id="embeddedDependencyManifest">([^<]+)<\/script>/);
+    assert.ok(match, file);
+    const manifest = JSON.parse(match[1]);
+    for (const [key, pin] of Object.entries(versions)) {
+      const dep = manifest.dependencies[key];
+      assert.equal(dep.package, pin.package, key);
+      assert.equal(dep.version, pin.version, key);
+      assert.equal(dep.embeddedEntry, pin.entry, key);
+      const hash = receipts.get(`${pin.package} ${pin.version}`);
+      assert.ok(hash, key + ' source receipt');
+      assert.equal(dep.tarballSha256, hash, key + ' archive hash');
+    }
+  }
+});

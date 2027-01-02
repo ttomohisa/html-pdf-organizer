@@ -210,7 +210,7 @@ The generated HTML includes:
 - A Content Security Policy containing `connect-src 'none'`
 - External `fetch` blocking in both the main thread and PDF.js worker
 - A virtual asset loader that serves only data embedded in the HTML
-- Blob URLs for the embedded PDF.js module, pdf-lib, and worker
+- Blob URLs for the embedded PDF.js module, @cantoo/pdf-lib, and worker
 
 The GitHub Pages version requires an initial HTML request, but the PDF content selected by the user is not transmitted by the app. For use with the network completely disconnected, open the generated `dist/index.html` locally.
 
@@ -235,7 +235,7 @@ The GitHub Pages version requires an initial HTML request, but the PDF content s
 | --- | ---: | --- | --- |
 | PDF.js | 6.5.438 | Apache-2.0 | Loading, thumbnails, and preview |
 | @aiden0z/pptx-renderer | 1.4.0 | Apache-2.0 | PPTX parsing and DOM/SVG preview |
-| pdf-lib | 1.17.1 | MIT | Page copying, rotation, and export |
+| @cantoo/pdf-lib | 2.11.1 | MIT | Page copying, rotation, and export |
 | @pdfsmaller/pdf-encrypt | 1.2.0 | MIT | AES-256 password protection for exported PDFs |
 
 Drag and drop uses Pointer Events and Touch Events directly, without a drag library. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.

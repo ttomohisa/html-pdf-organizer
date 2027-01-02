@@ -1,7 +1,7 @@
 {
   "pdfLib": {
-    "package": "pdf-lib",
-    "version": "1.17.1",
+    "package": "@cantoo/pdf-lib",
+    "version": "2.11.1",
     "entry": "dist/pdf-lib.min.js"
   },
   "pdfJs": {
